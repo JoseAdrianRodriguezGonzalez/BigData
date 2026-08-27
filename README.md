@@ -20,3 +20,5 @@ This is the repository where will live the projects from big data
 >   * https://onlinelibrary.wiley.com/doi/10.1155/2015/246139, aqui utilizan hadoop y mapreduce
 >   * https://www.jmlr.org/papers/volume10/boulle09a/boulle09a.pdf      
 
+>[!CAUTION]
+> En el gitignore, viene que la carpeta denominada "data" y el contenido dentro de ella, no sera subido a github. Cuando trabajen con los datasets, guarden sus conjuntos ahí 
