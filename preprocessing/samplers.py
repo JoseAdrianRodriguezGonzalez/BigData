@@ -106,7 +106,7 @@ def hard_negative_sampling(data, frac=1.0, target_col=None, pattern=None, **kwar
     logging.warning("Hard negative sampling: Requires a model to identify hard negatives.")
     return data
 
-# Registro de métodos
+
 SAMPLING_METHODS = {
     "random": random_sampling,
     "balanced": balanced_sampling,
