@@ -2,6 +2,7 @@ import pandas as pd
 import logging
 import glob
 import os
+import pyarrow.parquet as pq 
 
 logging.basicConfig(level=logging.INFO)
 
@@ -22,23 +23,26 @@ def explore_parquet(base_path, prefix="train"):
     for file in files:
         print(f"Processing: {os.path.basename(file)}")
         # Read chunks to avoid memory issues
-        df = pd.read_parquet(file)
+        parquet_file = pq.ParquetFile(file)
 
         # Update total rows
-        total_rows += len(df)
+        total_rows += parquet_file.metadata.num_rows
+        schema = parquet_file.schema_arrow 
 
         # Data types
-        for col in df.columns:
-            if col not in dtypes_info:
-                dtypes_info[col] = str(df[col].dtype)
-
+        for batch  in parquet_file.iter_batches(batch_size=100000):
+            df = batch.to_pandas()
+            na_counts=df.isna().sum()
         # Missing values
-        na_counts = df.isna().sum()
-        for col, count in na_counts.items():
-            missing_counts[col] = missing_counts.get(col, 0) + count
+        
+            for col, count in na_counts.items():
+                if col not in dtypes_info:
+                    dtypes_info[col] = str(df[col].dtype)
+
+                missing_counts[col] = missing_counts.get(col, 0) + count
 
         # Free memory
-        del df
+            del df
 
     print(f"\nTotal rows across all files: {total_rows}")
     print("\nData types by column:")

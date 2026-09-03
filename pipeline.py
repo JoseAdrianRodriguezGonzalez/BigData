@@ -12,7 +12,7 @@ logging.basicConfig(level=logging.INFO, format='%(message)s')
 
 SUPPORTED_DATASETS = ['KDD', 'HIGGS', 'RLCP', 'EPSILON']
 BASE_PATH = os.path.join(os.getcwd(), "data")
-CSV_FILENAMES = {"KDD": "kdd_complete.csv", "HIGGS": "HIGGS.csv", "RLCP": "rlcp_complete.csv"}
+CSV_FILENAMES = {"KDD": "kdd_complete.csv", "HIGGS": "HIGGS.csv.gz", "RLCP": "rlcp_complete.csv"}
 
 def run_interactive_pipeline():
     # 1. Dataset Selection
@@ -107,6 +107,11 @@ def run_interactive_pipeline():
         output_file = os.path.join(dataset_path, f"sampling_{int(frac*100)}.csv")
         sampled_data.to_csv(output_file, index=False)
         logging.info(f"\nSampled data saved to {output_file}.")
+    elif isinstance(sampled_data, str):
+    # EPSILON casp
+        output_file = sampled_data
+        logging.info(
+            f"\nSampled data was already saved to {output_file}.")
     else:
         output_file = os.path.join(dataset_path, f"sampling_{int(frac*100)}.parquet")
         if sampled_data is not None:

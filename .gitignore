@@ -1,7 +1,8 @@
 # Ignore datasets
 *.csv
 *.parquet
-
+*.csv.gz
+*.data.gz
 # Python cache files
 __pycache__/
 .pytest_cache/
