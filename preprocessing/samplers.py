@@ -2,40 +2,62 @@ import os
 import gc
 import logging
 import pandas as pd
+import pyarrow as pa 
+import pyarrow.parquet as pq 
 
-
-def _process_epsilon_chunks(folder_path, frac, target_col, pattern, sampling_func, **kwargs):
+def _process_epsilon_chunks(folder_path, frac, target_col, pattern, sampling_func, batch_size=100000,**kwargs):
     out_dir = os.path.join(folder_path, f"sampled_{int(frac*100)}")
     os.makedirs(out_dir, exist_ok=True)
 
     files = [f for f in os.listdir(folder_path) if f.endswith('.parquet')]
-    sampled_list = []
-
-    for file in files:
-        logging.info(f"Processing batch file: {file}")
-        file_path = os.path.join(folder_path, file)
-        df = pd.read_parquet(file_path, engine='pyarrow')
-
-        sampled_df = sampling_func(
-            data=df, 
-            frac=frac, 
-            target_col=target_col, 
-            pattern=pattern, 
-            **kwargs
+    if not files:
+        logging.warning(
+            f"No Parquet files found in {folder_path}"
         )
-        sampled_list.append(sampled_df)
+        return None
+    output_file = os.path.join(
+        out_dir,
+        f"epsilon_sampled_{int(frac * 100)}.parquet"
+    )
+    sampled_list = []
+    writer = None 
+    try: 
+        for file in files:
+            logging.info(f"Processing batch file: {file}")
+            file_path = os.path.join(folder_path, file)
+            parquet_file = pq.ParquetFile(file_path)
+            for batch in parquet_file.iter_batches(batch_size):
 
-        del df
-        del sampled_df
-        gc.collect()
+                df = batch.to_pandas()
 
-    final_sampled = pd.concat(sampled_list, ignore_index=True)
-
-    output_file = os.path.join(out_dir, f"epsilon_sampled_{int(frac*100)}.parquet")
-    final_sampled.to_parquet(output_file, engine='pyarrow', index=False)
+                sampled_df = sampling_func(
+                    data=df, 
+                    frac=frac, 
+                    target_col=target_col, 
+                    pattern=pattern, 
+                    **kwargs
+                )
+                if sampled_df is None or sampled_df.empty:
+                    del df
+                    del sampled_df
+                    continue 
+                table = pa.Table.from_pandas(sampled_df,
+                                             preserve_index=False)
+                if writer is None:
+                    writer = pq.ParquetWriter(output_file,table.schema)
+                writer.write_table(table)
+                del df
+                del sampled_df
+                del table
+                del batch 
+#            sampled_list.append(sampled_df)
+                gc.collect()
+    finally:
+        if writer is not None:
+            writer.close()
 
     logging.info(f"Final sampled dataset saved to: {output_file}")
-    return None
+    return output_file
 
 
 def random_sampling(data, frac=1.0, target_col=None, pattern=None, random_state=42, **kwargs):
@@ -52,7 +74,99 @@ def random_sampling(data, frac=1.0, target_col=None, pattern=None, random_state=
 
     logging.info(f"Random sampling: Extracting {frac*100}% of the dataset.")
     return data.sample(frac=frac, random_state=random_state)
+def balanced_epsilon_sampling(folder_path, frac, target_col, random_state=42, batch_size=100000,**kwargs):
+    files = [f for f in os.listdir(folder_path)
+        if f.endswith(".parquet")]
+    if not files:
+        raise ValueError(f"No Parquet files found in {folder_path}")
 
+    # ==========================================================
+    # PASADA 1: contar clases
+    # ==========================================================
+    class_counts = {}
+    logging.info("Balanced sampling: first pass — counting classes.")
+    for file in files:
+        file_path = os.path.join(folder_path, file)
+        parquet_file = pq.ParquetFile(file_path)
+
+        for batch in parquet_file.iter_batches(batch_size=batch_size,columns=[target_col]):
+            target = batch.to_pandas()[target_col]
+            counts = target.value_counts()
+            for label, count in counts.items():
+                class_counts[label] = (
+                    class_counts.get(label, 0) + int(count)
+                )
+    if not class_counts:
+        raise ValueError(f"No values found in target column '{target_col}'.")
+
+    minority_class = min(class_counts.values())
+    samples_per_class = int(minority_class * frac)
+    logging.info(f"Class distribution: {class_counts}")
+    logging.info(f"Minority class: {minority_class}")
+    logging.info(f"Target samples per class: "f"{samples_per_class}")
+    samples_collected = {label: 0
+        for label in class_counts
+    }
+    out_dir = os.path.join(folder_path,f"sampled_{int(frac*100)}")
+    os.makedirs(out_dir,exist_ok=True )
+    output_file= os.path.join(out_dir,f"epsilon_balanced_{int(frac*100)}.parquet")
+    writer = None 
+    logging.info("Balanced sampling: second pass — extracting samples.")
+    try:    
+        for file in files:
+            file_path = os.path.join(folder_path, file)
+            parquet_file = pq.ParquetFile(file_path)
+            for batch in parquet_file.iter_batches(
+                batch_size=batch_size
+            ):
+                df = batch.to_pandas()
+                sampled_groups=[]
+                for label in class_counts:
+                    remaining = (samples_per_class - samples_collected[label])
+                    if remaining <= 0:
+                        continue
+                    group = df[
+                        df[target_col] == label
+                    ]
+                    if group.empty:
+                        continue
+                    n = min(
+                        remaining,
+                        len(group)
+                    )
+                    sampled = group.sample(
+                        n=n,
+                        random_state=random_state
+                    )
+                    sampled_groups.append(sampled)
+                    samples_collected[label] += n
+
+                if sampled_groups:
+                    sampled_df= pd.concat(sampled_groups,ignore_index=True)
+                    table= pa.Table.from_pandas(sampled_df,
+                                                preserve_index=False)
+                    if writer is None:
+                        writer =pq.ParquetWriter(output_file,table)
+                    writer.write_table(table)
+                    del sampled_df    
+                    del table 
+                del sampled_groups
+                del df 
+                del batch 
+                gc.collect()
+                # cuenta si ya las muestras estanc ompletas)
+                if all(count >= samples_per_class for count in samples_collected.values()):
+                    break
+
+            if all(count >= samples_per_class for count in samples_collected.values()):
+                break   
+    finally:
+        if writer is not None:
+            writer.close()
+
+    logging.info(f"Samples collected: {samples_collected}")
+    logging.info( f"Balanced dataset saved to: {output_file}")
+    return output_file
 
 def balanced_sampling(data, frac=1.0, target_col=None, pattern=None, random_state=42, **kwargs):
     if isinstance(data, str) and os.path.isdir(data):
