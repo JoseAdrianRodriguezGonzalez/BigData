@@ -1,1 +1,18 @@
-/data/
+# Ignore datasets
+*.csv
+*.parquet
+*.csv.gz
+*.data.gz
+# Python cache files
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+*.pyd
+
+# Notebooks temporal files
+.ipynb_checkpoints/
+
+# Ignore system files
+.DS_Store
+Thumbs.db
