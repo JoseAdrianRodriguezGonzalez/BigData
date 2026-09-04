@@ -7,6 +7,7 @@ import pyarrow.parquet as pq
 from preprocessing.samplers import SAMPLING_METHODS
 from preprocessing.cleaners import preprocess_csv
 from preprocessing.explorers import explore_csv, explore_parquet
+from preprocessing.sampler_models.models import logistic_model, FellegiSunterClassifier
 
 logging.basicConfig(level=logging.INFO, format='%(message)s')
 
@@ -67,12 +68,40 @@ def run_interactive_pipeline():
 
     pattern = None
     target = None
+    model = None
 
     if sampling == "pattern":
         pattern = input("Enter the pattern query for pattern-based sampling (e.g., 'column_name == value'): ")
 
     elif sampling == "hard_negative":
-        print("Hard negative sampling requires a model to identify hard negatives. This will be a placeholder for now.")
+        if dataset_name == "EPSILON":
+            logging.error("Hard negative sampling is not supported for the EPSILON dataset.")
+            return
+
+        print("\nSelect a model for hard negative sampling:")
+        print("1. Logistic Regression")
+        print("2. Fellegi-Sunter (EM)")
+
+        while True:
+            try:
+                model_choice = int(input("Enter the number corresponding to your choice: "))
+                if model_choice == 1:
+                    model = logistic_model()
+                    break
+                elif model_choice == 2:
+                    model = FellegiSunterClassifier()
+                    break
+                print("Invalid choice. Please select either 1 or 2.")
+            except ValueError:
+                print("Invalid input. Please enter a number.")
+
+        while True:
+            target_input = input("Enter the target column name for hard negative sampling (or type 'exit' to exit): ").strip().lower()
+            if target_input == 'exit':
+                return
+
+            target = target_input
+            break # Validation of the target column will be done after loading the dataset.
         return
 
     # 3. Target Column for Balanced Sampling (if applicable)
@@ -100,15 +129,29 @@ def run_interactive_pipeline():
     sampler_func = SAMPLING_METHODS[sampling]
 
     logging.info(f"\nApplying {sampling} sampling on {dataset_name} dataset with {frac*100}% of data.")
-    sampled_data = sampler_func(data=cleaned_data, frac=frac, target_col=target, pattern=pattern)
+
+    kwargs = {}
+    if sampling == "hard_negative":
+        kwargs['model'] = model
+
+    sampled_data = sampler_func(data=cleaned_data, frac=frac, target_col=target, pattern=pattern, **kwargs)
 
     # Save the sampled data
-    if isinstance(sampled_data, pd.DataFrame):
+    if sampling == "hard_negative" and isinstance(sampled_data, tuple):
+        train_df, test_df = sampled_data
+        train_file = os.path.join(dataset_path, f"hard_negative_train_{int(frac*100)}.csv")
+        test_file = os.path.join(dataset_path, f"hard_negative_test_{int(frac*100)}.csv")
+        train_df.to_csv(train_file, index=False)
+        test_df.to_csv(test_file, index=False)
+        logging.info(f"\nHard negative sampled train data saved to {train_file}.")
+        logging.info(f"\nHard negative sampled test data saved to {test_file}.")
+        output_file = train_file 
+    elif isinstance(sampled_data, pd.DataFrame):
         output_file = os.path.join(dataset_path, f"sampling_{int(frac*100)}.csv")
         sampled_data.to_csv(output_file, index=False)
         logging.info(f"\nSampled data saved to {output_file}.")
     elif isinstance(sampled_data, str):
-    # EPSILON casp
+    # EPSILON case
         output_file = sampled_data
         logging.info(
             f"\nSampled data was already saved to {output_file}.")
