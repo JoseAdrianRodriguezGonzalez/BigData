@@ -1,9 +1,12 @@
 import os
 import gc
 import logging
+import numpy as np
 import pandas as pd
 import pyarrow as pa 
 import pyarrow.parquet as pq 
+
+from sampler_models.models import logistic_model, FellegiSunterClassifier
 
 def _process_epsilon_chunks(folder_path, frac, target_col, pattern, sampling_func, batch_size=100000,**kwargs):
     out_dir = os.path.join(folder_path, f"sampled_{int(frac*100)}")
@@ -216,9 +219,39 @@ def pattern_base_sampling(data, frac=1.0, target_col=None, pattern=None, **kwarg
     return data
 
 
-def hard_negative_sampling(data, frac=1.0, target_col=None, pattern=None, **kwargs):
-    logging.warning("Hard negative sampling: Requires a model to identify hard negatives.")
-    return data
+def hard_negative_sampling(data, model, frac=1.0, target_col=None, pattern=None, threshold=0.1, train_frac=0.8, **kwargs):
+    data_sample = data.sample(frac=frac, random_state=42)
+
+    if target_col not in data_sample.columns:
+        raise ValueError(f"Target column '{target_col}' not found in the dataset.")
+
+    X = data_sample.drop(columns=[target_col])
+    y = data_sample[target_col]
+
+    X = X.select_dtypes(include=[np.number])
+
+    if y.dtype == 'object' or y.dtype == 'string':
+        y = pd.factorize(y)[0]
+
+    logging.info("Training the model for hard negative sampling")
+    model.fit(X, y)
+
+    probs = model.predict_proba(X)[:, 1]
+    difficulty = np.abs(probs - 0.5)
+
+    hard_negatives = data_sample[(y == 0) & (difficulty < threshold)]
+    positives = data_sample[y == 1]
+
+    enriched_data = pd.concat([positives, hard_negatives])
+
+    if enriched_data.empty:
+        logging.warning("No hard negatives found or labels are not binary. Returning the original dataset.")
+        enriched_data = data_sample
+
+    train = enriched_data.sample(frac=train_frac, random_state=42)
+    test = enriched_data.drop(train.index)
+
+    return train, test
 
 
 SAMPLING_METHODS = {
