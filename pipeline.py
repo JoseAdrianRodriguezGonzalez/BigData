@@ -1,6 +1,7 @@
 import os
 import gc
 import logging
+import json
 import pandas as pd
 import pyarrow.parquet as pq
 
@@ -8,6 +9,7 @@ from preprocessing.samplers import SAMPLING_METHODS
 from preprocessing.cleaners import preprocess_csv
 from preprocessing.explorers import explore_csv, explore_parquet
 from preprocessing.sampler_models.models import logistic_model, FellegiSunterClassifier
+from preprocessing.auditors import audit_kdd, audit_higgs, audit_rlcp, audit_epsilon
 
 logging.basicConfig(level=logging.INFO, format='%(message)s')
 
@@ -34,10 +36,13 @@ def run_interactive_pipeline():
     dataset_path = os.path.join(BASE_PATH, dataset_name)
     cleaned_data = None
 
-    # Explore dataset
+    # 2. Exploración y Auditoría
     if dataset_name == "EPSILON":
-        explore_parquet(dataset_path, prefix="train")
-        cleaned_data = dataset_path 
+        explore_parquet(dataset_path, prefix="train", target_col="label")
+        explore_parquet(dataset_path, prefix="test", target_col="label")
+        # Auditoría por archivo
+        audit_report = audit_epsilon(dataset_path)
+        cleaned_data = dataset_path  # guardamos la ruta, no un DF
     else:
         file_name = CSV_FILENAMES[dataset_name]
         csv_file = os.path.join(dataset_path, file_name)
@@ -49,8 +54,24 @@ def run_interactive_pipeline():
         else:
             logging.error(f"The file {csv_file} does not exist. Please check the dataset path.")
             return
-            
-    # 2. Sampling Method Selection
+        
+        if dataset_name == "KDD":
+            audit_report = audit_kdd(cleaned_data)
+        elif dataset_name == "HIGGS":
+            audit_report = audit_higgs(cleaned_data)
+        elif dataset_name == "RLCP":
+            audit_report = audit_rlcp(cleaned_data)
+
+    logging.info(f"\nAuditoría de {dataset_name}:\n{audit_report}")
+
+    audit_file = os.path.join(dataset_path, f"audit_{dataset_name}.json")
+    
+    with open(audit_file, "w") as f:
+        json.dump(audit_report, f, indent=4, default=str)
+
+    logging.info(f"Auditoría guardada en {audit_file}")
+
+    # 3. Sampling Method Selection
     print("\nSelect a sampling method from the following options:")
     methods = list(SAMPLING_METHODS.keys())
     for idx, method in enumerate(methods, 1):
@@ -101,10 +122,9 @@ def run_interactive_pipeline():
                 return
 
             target = target_input
-            break # Validation of the target column will be done after loading the dataset.
+            break
         return
 
-    # 3. Target Column for Balanced Sampling (if applicable)
     elif sampling == "balanced":
         while True:
             target_input = input("Enter the target column name for balanced sampling (or type 'exit' to exit): ").strip().lower()
@@ -112,7 +132,7 @@ def run_interactive_pipeline():
                 return
 
             target = target_input
-            break # Validation of the target column will be done after loading the dataset.
+            break
 
     # 4. Percentage of Data to Sample
     while True:
@@ -136,7 +156,7 @@ def run_interactive_pipeline():
 
     sampled_data = sampler_func(data=cleaned_data, frac=frac, target_col=target, pattern=pattern, **kwargs)
 
-    # Save the sampled data
+    # 6. Save the sampled data
     if sampling == "hard_negative" and isinstance(sampled_data, tuple):
         train_df, test_df = sampled_data
         train_file = os.path.join(dataset_path, f"hard_negative_train_{int(frac*100)}.csv")
@@ -151,10 +171,8 @@ def run_interactive_pipeline():
         sampled_data.to_csv(output_file, index=False)
         logging.info(f"\nSampled data saved to {output_file}.")
     elif isinstance(sampled_data, str):
-    # EPSILON case
         output_file = sampled_data
-        logging.info(
-            f"\nSampled data was already saved to {output_file}.")
+        logging.info(f"\nSampled data was already saved to {output_file}.")
     else:
         output_file = os.path.join(dataset_path, f"sampling_{int(frac*100)}.parquet")
         if sampled_data is not None:
@@ -163,7 +181,7 @@ def run_interactive_pipeline():
         else:
             logging.info("Sampled data processed and saved in chunks within {dataset_path}.")
 
-    # 6. Clean the sampled data
+    # 7. Clean the sampled data
     if output_file.endswith('.csv') and os.path.exists(output_file):
         logging.info(f"\nCleaning the sampled CSV data from {output_file}.")
         raw_sample = pd.read_csv(output_file)
