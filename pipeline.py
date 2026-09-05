@@ -9,7 +9,9 @@ from preprocessing.samplers import SAMPLING_METHODS
 from preprocessing.cleaners import preprocess_csv
 from preprocessing.explorers import explore_csv, explore_parquet
 from preprocessing.sampler_models.models import logistic_model, FellegiSunterClassifier
-from preprocessing.auditors import audit_kdd, audit_higgs, audit_rlcp, audit_epsilon
+from preprocessing.auditors import (
+            audit_kdd, audit_higgs, audit_rlcp, audit_epsilon,
+            audit_random, audit_balanced, audit_pattern, audit_hard_negative)
 
 logging.basicConfig(level=logging.INFO, format='%(message)s')
 
@@ -36,13 +38,13 @@ def run_interactive_pipeline():
     dataset_path = os.path.join(BASE_PATH, dataset_name)
     cleaned_data = None
 
-    # 2. Exploración y Auditoría
+
+    # 2. Exploration and Audit
     if dataset_name == "EPSILON":
         explore_parquet(dataset_path, prefix="train", target_col="label")
         explore_parquet(dataset_path, prefix="test", target_col="label")
-        # Auditoría por archivo
         audit_report = audit_epsilon(dataset_path)
-        cleaned_data = dataset_path  # guardamos la ruta, no un DF
+        cleaned_data = dataset_path
     else:
         file_name = CSV_FILENAMES[dataset_name]
         csv_file = os.path.join(dataset_path, file_name)
@@ -69,7 +71,8 @@ def run_interactive_pipeline():
     with open(audit_file, "w") as f:
         json.dump(audit_report, f, indent=4, default=str)
 
-    logging.info(f"Auditoría guardada en {audit_file}")
+    logging.info(f"Audit saved in {audit_file}")
+
 
     # 3. Sampling Method Selection
     print("\nSelect a sampling method from the following options:")
@@ -134,6 +137,7 @@ def run_interactive_pipeline():
             target = target_input
             break
 
+
     # 4. Percentage of Data to Sample
     while True:
         try:
@@ -145,6 +149,7 @@ def run_interactive_pipeline():
         except ValueError:
             print("Invalid input. Please enter a numeric value.")
 
+
     # 5. Making Sampling Decisions
     sampler_func = SAMPLING_METHODS[sampling]
 
@@ -155,6 +160,7 @@ def run_interactive_pipeline():
         kwargs['model'] = model
 
     sampled_data = sampler_func(data=cleaned_data, frac=frac, target_col=target, pattern=pattern, **kwargs)
+
 
     # 6. Save the sampled data
     if sampling == "hard_negative" and isinstance(sampled_data, tuple):
@@ -181,6 +187,7 @@ def run_interactive_pipeline():
         else:
             logging.info("Sampled data processed and saved in chunks within {dataset_path}.")
 
+
     # 7. Clean the sampled data
     if output_file.endswith('.csv') and os.path.exists(output_file):
         logging.info(f"\nCleaning the sampled CSV data from {output_file}.")
@@ -199,6 +206,49 @@ def run_interactive_pipeline():
 
     logging.info("-" * 80)
     logging.info("Data preprocessing pipeline completed successfully.")
+    
+    # 8. Sampling audit
+    if sampling == "random":
+        sampling_report = audit_random(
+            sampled_data,
+            target_col=target,
+            expected_size=int(frac * len(cleaned_data)),
+            output_file=output_file
+        )
+    
+    elif sampling == "balanced":
+        sampling_report = audit_balanced(
+            sampled_data,
+            target_col=target,
+            output_file=output_file
+        )
+    
+    elif sampling == "pattern":
+        sampling_report = audit_pattern(
+            sampled_data,
+            target_col=target,
+            pattern=pattern,
+            output_file=output_file
+        )
+    
+    elif sampling == "hard_negative":
+        model_info = {
+            "name": type(model).__name__,
+            "version": "1.0",
+            "criteria": "según configuración del modelo"
+        }
+        sampling_report = audit_hard_negative(
+            sampled_data,
+            target_col=target,
+            model_info=model_info,
+            output_file=output_file
+        )
+
+    audit_file = os.path.join(dataset_path, f"audit_sampling_{dataset_name}_{sampling}.json")
+    with open(audit_file, "w") as f:
+        json.dump(sampling_report, f, indent=4)
+    logging.info(f"Sampling audit saved in {audit_file}")
+
 
     return dataset_name, dataset_path, sampling, frac, target, pattern
 
