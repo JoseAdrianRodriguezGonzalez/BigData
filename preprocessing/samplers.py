@@ -6,7 +6,7 @@ import pandas as pd
 import pyarrow as pa 
 import pyarrow.parquet as pq 
 
-from sampler_models.models import logistic_model, FellegiSunterClassifier
+from preprocessing.sampler_models.models import logistic_model, FellegiSunterClassifier
 
 def _process_epsilon_chunks(folder_path, frac, target_col, pattern, sampling_func, batch_size=100000,**kwargs):
     out_dir = os.path.join(folder_path, f"sampled_{int(frac*100)}")
@@ -172,33 +172,87 @@ def balanced_epsilon_sampling(folder_path, frac, target_col, random_state=42, ba
     return output_file
 
 def balanced_sampling(data, frac=1.0, target_col=None, pattern=None, random_state=42, **kwargs):
+     # Dataset por chunks
     if isinstance(data, str) and os.path.isdir(data):
         return _process_epsilon_chunks(
-            folder_path=data, 
-            frac=frac, 
-            target_col=target_col, 
-            pattern=pattern, 
-            sampling_func=balanced_sampling, 
-            random_state=random_state, 
+            folder_path=data,
+            frac=frac,
+            target_col=target_col,
+            pattern=pattern,
+            sampling_func=balanced_sampling,
+            random_state=random_state,
             **kwargs
         )
 
-    if not target_col or target_col not in data.columns:
-        raise ValueError(f"Target column '{target_col}' not found in the dataset.")
+    # Validación
+    if target_col is None:
+        raise ValueError("target_col must be specified.")
 
-    minority_class = data[target_col].value_counts().min()
-    samples_per_class = int(minority_class * frac)
+    if target_col not in data.columns:
+        raise ValueError(
+            f"Target column '{target_col}' not found. "
+            f"Available columns: {data.columns.tolist()}"
+        )
 
-    logging.info(f"Balanced sampling: Extracting {samples_per_class} samples per class based on target column '{target_col}'.")
 
-    sampled_groups = []
-    for label, group in data.groupby(target_col):
-        sampled_groups.append(group.sample(n=samples_per_class, random_state=random_state))
+    if not 0 < frac <= 1:
+        raise ValueError(
+            f"frac must be between 0 and 1. Got {frac}."
+        )
+    # Distribución de clases
+    class_counts = data[target_col].value_counts(dropna=False)
 
-    balanced_data = pd.concat(sampled_groups, ignore_index=True)
+    print("\nClass distribution:")
+    print(class_counts)
 
-    return balanced_data
+    logging.info(
+        f"Stratified sampling: extracting {frac * 100:.1f}% "
+        f"of each class based on '{target_col}'."
+    )
+    sampled_groups=[]
+    # Número de muestras por clase
+    for label, group in data.groupby(target_col, dropna=False):
 
+        # Tomar el porcentaje solicitado,
+        # pero garantizar al menos 1 muestra
+        n_samples = max(1, int(len(group) * frac))
+
+        sampled = group.sample(
+            n=n_samples,
+            random_state=random_state
+        )
+
+        sampled_groups.append(sampled)
+
+        logging.info(
+            f"Class '{label}': "
+            f"{len(group)} -> {n_samples} samples"
+        )
+
+    # Combinar resultados
+    sampled_data = pd.concat(
+        sampled_groups,
+        ignore_index=True
+    )
+
+    # Verificación
+    print("\nSampled class distribution:")
+    print(
+        sampled_data[target_col]
+        .value_counts(dropna=False)
+    )
+
+    print(
+        f"\nOriginal dataset size: {len(data)}"
+    )
+    print(
+        f"Sampled dataset size: {len(sampled_data)}"
+    )
+    print(
+        f"Actual sampling ratio: "
+        f"{len(sampled_data) / len(data):.4f}"
+    )
+    return sampled_data
 
 def pattern_base_sampling(data, frac=1.0, target_col=None, pattern=None, **kwargs):
     if isinstance(data, str) and os.path.isdir(data):

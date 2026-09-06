@@ -125,8 +125,9 @@ def run_interactive_pipeline():
                 return
 
             target = target_input
+            print(target)
             break
-        return
+        
 
     elif sampling == "balanced":
         while True:
