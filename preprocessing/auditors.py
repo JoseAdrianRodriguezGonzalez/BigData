@@ -123,12 +123,38 @@ def audit_hard_negative(df, target_col, model_info, output_file):
         report["model_used"] = model_info.get("name", "N/A")
         report["model_version"] = model_info.get("version", "N/A")
         report["difficulty_criteria"] = model_info.get("criteria", "N/A")
-    if target_col:
-        negatives = df[df[target_col] == 0]
-        report["num_negatives"] = int(negatives.shape[0])
-        report["target_distribution"] = df[target_col].value_counts().to_dict()
-        if "score" in df.columns:
-            report["score_mean"] = float(df["score"].mean())
-            report["score_std"] = float(df["score"].std())
-    
-    return report
+    if isinstance(df,tuple):
+        train_df,test_df=df 
+        report["train"] = {
+            "num_rows": int(len(train_df)),
+            "target_distribution": (
+                train_df[target_col]
+                .value_counts()
+                .to_dict()
+            )
+        }
+
+        report["test"] = {
+            "num_rows": int(len(test_df)),
+            "target_distribution": (
+                test_df[target_col]
+                .value_counts()
+                .to_dict()
+            )
+        }
+
+        report["num_rows_total"] = (
+            int(len(train_df) + len(test_df))
+        )
+
+        return report
+    if isinstance(df, pd.DataFrame):
+        if target_col:
+            negatives = df[df[target_col] == 0]
+            report["num_negatives"] = int(negatives.shape[0])
+            report["target_distribution"] = df[target_col].value_counts().to_dict()
+            if "score" in df.columns:
+                report["score_mean"] = float(df["score"].mean())
+                report["score_std"] = float(df["score"].std())
+        
+        return report
