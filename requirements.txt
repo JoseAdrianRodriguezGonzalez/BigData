@@ -2,3 +2,5 @@ pandas
 pyarrow
 recordlinkage
 scikit-learn
+optuna
+xgboost
