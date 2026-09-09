@@ -32,8 +32,11 @@ def audit_rlcp(df):
     report["categories"] = {col: int(df[col].nunique()) for col in df.select_dtypes(include="object")}
     report["target"] = df["is_match"].value_counts().to_dict() if "is_match" in df.columns else None
     return report
+import pyarrow as pa 
+import pyarrow.compute as pc 
+import pyarrow.parquet as pq
+def audit_epsilon(dataset_path, batch_size=100_000):
 
-def audit_epsilon(dataset_path):
     report = {
         "nan": {},
         "inf": {},
@@ -45,39 +48,148 @@ def audit_epsilon(dataset_path):
         "target": {}
     }
 
-    files = [f for f in os.listdir(dataset_path) if f.endswith(".parquet")]
+    files = [
+        f for f in os.listdir(dataset_path)
+        if f.endswith(".parquet")
+    ]
+
+    if not files:
+        raise ValueError(
+            f"No Parquet files found in {dataset_path}"
+        )
+
     for file in files:
+
         file_path = os.path.join(dataset_path, file)
-        df = pd.read_parquet(file_path)
 
-        num_df = df.select_dtypes(include=[np.number])
+        print(f"Auditing {file}...")
 
-        report["nan"][file] = {col: int(val) for col, val in df.isnull().sum().to_dict().items()}
-        report["inf"][file] = {col: int(val) for col, val in np.isinf(num_df).sum().to_dict().items()}
-        report["min"][file] = {col: float(val) for col, val in num_df.min().to_dict().items()}
-        report["max"][file] = {col: float(val) for col, val in num_df.max().to_dict().items()}
-        report["mean"][file] = {col: float(val) for col, val in num_df.mean().to_dict().items()}
-        report["std"][file] = {col: float(val) for col, val in num_df.std().to_dict().items()}
-        report["var"][file] = {col: float(val) for col, val in num_df.var().to_dict().items()}
+        parquet_file = pq.ParquetFile(file_path)
 
-        if "label" in df.columns:
-            report["target"][file] = {str(k): int(v) for k, v in df["label"].value_counts().to_dict().items()}
+        
+        count = 0
+        sum_x = None
+        sum_x2 = None
+        min_x = None
+        max_x = None
+        nan_count = None
+        inf_count = None
+        valid_count = None
+        target_counts = {}
+        n_features=None
+        # Leer por batches
+    
+        for batch in parquet_file.iter_batches(batch_size=batch_size,columns=["inputs", "label"]):
+
+            labels = batch.column(batch.schema.get_field_index("label")).to_numpy()
+            unique, counts = np.unique(labels,return_counts=True)
+
+            for label, c in zip(unique, counts):
+                label = int(label)
+                target_counts[label] = (target_counts.get(label, 0) + int(c))
+            # Inputs
+            inputs = batch.column(batch.schema.get_field_index("inputs"))
+            flat = pc.list_flatten(inputs)
+            flat = pc.list_flatten(flat)
+
+            X = flat.to_numpy(zero_copy_only=False).astype(np.float32,copy=False)
+            X = X.reshape(len(batch),-1)
+
+            # Inicialización
+        
+            if sum_x is None:
+                n_features = X.shape[1]
+                sum_x = np.zeros(n_features,dtype=np.float64)
+
+                sum_x2 = np.zeros(n_features,dtype=np.float64)
+
+                min_x = np.full(n_features,np.inf,dtype=np.float32)
+
+                max_x = np.full(n_features,-np.inf,dtype=np.float32)
+
+                nan_count = np.zeros(n_features,dtype=np.int64)
+
+                inf_count = np.zeros(n_features,dtype=np.int64)
+
+                valid_count = np.zeros(n_features,dtype=np.int64)
+            # NaN / Inf
+            nan_mask = np.isnan(X)
+            inf_mask = np.isinf(X)
+            nan_count += nan_mask.sum(axis=0)
+            inf_count += inf_mask.sum(axis=0)
+            # Valores realmente utilizables
+            finite_mask = np.isfinite(X)
+            valid_count += finite_mask.sum(axis=0)
+            # Estadísticas 
+            # Sustituimos valores no finitos por 0
+            # para las sumas.
+            X_valid = np.where(finite_mask,X,0.0)
+
+            sum_x += X_valid.sum(axis=0,dtype=np.float64)
+            sum_x2 += np.square(X_valid,dtype=np.float64).sum(axis=0,dtype=np.float64)
+
+            # Min / Max
+            batch_min = np.min(np.where(finite_mask,X,np.inf),axis=0)
+            batch_max = np.max(np.where(finite_mask,X,-np.inf),axis=0)
+            min_x = np.minimum(min_x,batch_min)
+            max_x = np.maximum(max_x,batch_max)
+            count += len(X)
+        # Estadísticas finale
+        mean_x = np.divide(sum_x,valid_count,
+            out=np.full_like(sum_x,np.nan),where=valid_count > 0)
+
+        var_x = np.divide(
+            sum_x2,valid_count,
+            out=np.full_like(sum_x2,np.nan),
+            where=valid_count > 0
+        ) - mean_x ** 2
+        # Errores numéricos pequeños
+        var_x = np.maximum(var_x,0)
+        std_x = np.sqrt(var_x)
+        # Guardar reporte
+        report["nan"][file] = {str(i): int(v) for i, v in enumerate(nan_count)}
+        report["inf"][file] = {str(i): int(v) for i, v in enumerate(inf_count)}
+        report["min"][file] = {str(i): float(v) for i, v in enumerate(min_x)}
+        report["max"][file] = { str(i): float(v) for i, v in enumerate(max_x)}
+        report["mean"][file] = {str(i): float(v) for i, v in enumerate(mean_x)}
+        report["std"][file] = {str(i): float(v)  for i, v in enumerate(std_x)}
+        report["var"][file] = {str(i): float(v) for i, v in enumerate(var_x)}
+
+        report["target"][file] = {str(k): int(v) for k, v in target_counts.items()}
+        print(f"  Rows: {count:,} | " f"Features: {n_features}")
 
     return report
-
-def audit_random(df, target_col, expected_size, output_file):
+from scipy.stats import entropy
+def audit_random(df, target_col, expected_size, output_file, original_df):
     report = {
         "sampling_type": "random",
         "output_file": output_file,
         "expected_size": expected_size if expected_size else "N/A",
         "obtained_size": {"rows": int(df.shape[0]), "columns": int(df.shape[1])},
-        "note": "Se espera representatividad estadística similar al dataset original."
+        
     }
-    if expected_size:
-        report["sampling_proportion"] = round(df.shape[0] / expected_size, 3)
-    if target_col:
-        report["target_distribution"] = df[target_col].value_counts().to_dict()
-    
+    if isinstance(expected_size, str):
+        report["sampling_proportion"] = (
+            "Se espera representatividad estadística similar al dataset original."
+        )
+        return report
+    else:
+        report["sampling_proportion"] = round(
+            df.shape[0] / expected_size,
+            3
+        )
+    sample_dist = df[target_col].value_counts(normalize=True).to_dict()
+    report["target_distribution"] = sample_dist
+
+    original_dist = original_df[target_col].value_counts(normalize=True).to_dict()
+
+    all_classes = set(original_dist.keys()).union(set(sample_dist.keys()))
+    p = np.array([original_dist.get(c, 0) for c in all_classes])
+    q = np.array([sample_dist.get(c, 0) for c in all_classes])
+
+    kl_div = float(entropy(p, q))
+    report["KL_divergence"] = kl_div
+
     return report
 
 def audit_balanced(df, target_col, output_file):

@@ -1,0 +1,27 @@
+{
+    "sampling_type": "random",
+    "output_file": "/home/adrian/Documents/Uni/septimo/BigData/data/KDD/KDD_random_4pct_cleaned.csv",
+    "expected_size": "N/A",
+    "obtained_size": {
+        "rows": 195937,
+        "columns": 42
+    },
+    "note": "Se espera representatividad estad\u00edstica similar al dataset original.",
+    "target_distribution": {
+        "smurf": 112283,
+        "neptune": 42854,
+        "normal": 38874,
+        "satan": 711,
+        "ipsweep": 496,
+        "portsweep": 428,
+        "nmap": 108,
+        "back": 95,
+        "teardrop": 39,
+        "warezclient": 36,
+        "pod": 7,
+        "land": 3,
+        "rootkit": 1,
+        "guess_passwd": 1,
+        "imap": 1
+    }
+}
