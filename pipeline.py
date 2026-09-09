@@ -214,7 +214,8 @@ def run_interactive_pipeline():
             sampled_data,
             target_col=target,
             expected_size=int(frac * len(cleaned_data)),
-            output_file=output_file
+            output_file=output_file,
+            original_df=cleaned_data
         )
     
     elif sampling == "balanced":
