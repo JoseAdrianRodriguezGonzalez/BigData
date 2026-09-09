@@ -206,7 +206,7 @@ def _sample_label(params):
     return f"{params['sampling']}_{pct}pct"
 
 
-def clean_save_and_audit_sample(dataset_name, dataset_path, sampled_data, params):
+def clean_save_and_audit_sample(dataset_name, dataset_path, sampled_data, params,raw_data):
     label = _sample_label(params)
     target_col = params["target"] or TARGET_COLUMNS.get(dataset_name)
 
@@ -279,8 +279,9 @@ def clean_save_and_audit_sample(dataset_name, dataset_path, sampled_data, params
     if params["sampling"] == "random":
         audit_report = audit_random(
             cleaned, target_col=target_col,
-            expected_size=None,  # el tamaño esperado se calcula sobre el crudo, no siempre disponible aquí
+            expected_size=int(params["frac"]*len(cleaned)),  # el tamaño esperado se calcula sobre el crudo, no siempre disponible aquí
             output_file=final_path,
+            original_df=raw_data
         )
     elif params["sampling"] == "balanced":
         audit_report = audit_balanced(cleaned, target_col=target_col, output_file=final_path)
@@ -430,7 +431,7 @@ def run_pipeline():
             continue
 
         df, target_col, sample_label = clean_save_and_audit_sample(
-            dataset_name, dataset_path, sampled_data, params,
+            dataset_name, dataset_path, sampled_data, params,raw_data
         )
 
         run_dimensionality_reduction(dataset_name, dataset_path, df, target_col, sample_label)
