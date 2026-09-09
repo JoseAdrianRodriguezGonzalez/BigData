@@ -1,6 +1,7 @@
 import os
 import numpy as np
 import pandas as pd
+from scipy.stats import entropy
 
 def audit_kdd(df):
     report = {}
