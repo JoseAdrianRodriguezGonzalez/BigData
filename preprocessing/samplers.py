@@ -6,7 +6,7 @@ import pandas as pd
 import pyarrow as pa 
 import pyarrow.parquet as pq 
 
-from sampler_models.models import logistic_model, FellegiSunterClassifier
+from preprocessing.sampler_models.models import logistic_model, FellegiSunterClassifier
 
 def _process_epsilon_chunks(folder_path, frac, target_col, pattern, sampling_func, batch_size=100000,**kwargs):
     out_dir = os.path.join(folder_path, f"sampled_{int(frac*100)}")
@@ -171,31 +171,60 @@ def balanced_epsilon_sampling(folder_path, frac, target_col, random_state=42, ba
     logging.info( f"Balanced dataset saved to: {output_file}")
     return output_file
 
-def balanced_sampling(data, frac=1.0, target_col=None, pattern=None, random_state=42, **kwargs):
+def balanced_sampling(data,frac=1.0,target_col=None,pattern=None,random_state=42,**kwargs):
     if isinstance(data, str) and os.path.isdir(data):
         return _process_epsilon_chunks(
-            folder_path=data, 
-            frac=frac, 
-            target_col=target_col, 
-            pattern=pattern, 
-            sampling_func=balanced_sampling, 
-            random_state=random_state, 
+            folder_path=data,
+            frac=frac,
+            target_col=target_col,
+            pattern=pattern,
+            sampling_func=balanced_sampling,
+            random_state=random_state,
             **kwargs
         )
 
     if not target_col or target_col not in data.columns:
-        raise ValueError(f"Target column '{target_col}' not found in the dataset.")
-
-    minority_class = data[target_col].value_counts().min()
-    samples_per_class = int(minority_class * frac)
-
-    logging.info(f"Balanced sampling: Extracting {samples_per_class} samples per class based on target column '{target_col}'.")
+        raise ValueError(
+            f"Target column '{target_col}' not found in the dataset."
+        )
 
     sampled_groups = []
-    for label, group in data.groupby(target_col):
-        sampled_groups.append(group.sample(n=samples_per_class, random_state=random_state))
 
-    balanced_data = pd.concat(sampled_groups, ignore_index=True)
+    for label, group in data.groupby(target_col):
+        class_size = len(group)
+
+        # Clases extremadamente pequeñas:
+        # conservarlas completas
+        if class_size <= 2:
+            sampled = group.copy()
+
+        # Clases normales:
+        # aplicar el porcentaje solicitado
+        else:
+            n_samples = max(2, int(class_size * frac))
+            n_samples = min(n_samples, class_size)
+
+            sampled = group.sample(
+                n=n_samples,
+                random_state=random_state
+            )
+
+        sampled_groups.append(sampled)
+
+        logging.info(
+            f"Class '{label}': "
+            f"{class_size} -> {len(sampled)} samples"
+        )
+
+    balanced_data = pd.concat(
+        sampled_groups,
+        ignore_index=True
+    )
+
+    logging.info(
+        f"Balanced sampling finished: "
+        f"{len(data)} -> {len(balanced_data)} samples"
+    )
 
     return balanced_data
 
@@ -219,7 +248,8 @@ def pattern_base_sampling(data, frac=1.0, target_col=None, pattern=None, **kwarg
     return data
 
 
-def hard_negative_sampling(data, model, frac=1.0, target_col=None, pattern=None, threshold=0.1, train_frac=0.8, **kwargs):
+def hard_negative_sampling(data, model, frac=1.0, target_col=None, pattern=None, threshold=0.1, train_frac=0.8,
+ **kwargs):
     data_sample = data.sample(frac=frac, random_state=42)
 
     if target_col not in data_sample.columns:
