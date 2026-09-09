@@ -129,7 +129,7 @@ def run_interactive_pipeline():
             break
         
 
-    elif sampling == "balanced":
+    elif sampling == "balanced" or sampling == "random":
         while True:
             target_input = input("Enter the target column name for balanced sampling (or type 'exit' to exit): ").strip().lower()
             if target_input == 'exit':
