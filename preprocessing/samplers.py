@@ -229,6 +229,7 @@ def balanced_sampling(data,frac=1.0,target_col=None,pattern=None,random_state=42
     return balanced_data
 
 
+
 def pattern_base_sampling(data, frac=1.0, target_col=None, pattern=None, **kwargs):
     if isinstance(data, str) and os.path.isdir(data):
         return _process_epsilon_chunks(

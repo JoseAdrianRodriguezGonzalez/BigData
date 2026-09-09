@@ -50,14 +50,18 @@ def explore_parquet(base_path, prefix="train", target_col=None):
 
 
 
-def explore_csv(csv_path):
+def explore_csv(csv_path, column_names=None):
     if not os.path.exists(csv_path):
         print(f"The file {csv_path} does not exist.")
         return
     
     # Read CSV
     try:
-        df = pd.read_csv(csv_path, encoding="latin1")
+        if column_names is not None:
+            # Usado para HIGGS: el archivo original no trae fila de encabezado.
+            df = pd.read_csv(csv_path, encoding="latin1", header=None, names=column_names)
+        else:
+            df = pd.read_csv(csv_path, encoding="latin1")
     except Exception as e:
         print(f"Error reading the CSV: {e}")
         return

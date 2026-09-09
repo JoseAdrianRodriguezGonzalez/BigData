@@ -1,4 +1,9 @@
 pandas
+numpy
+scikit-learn
+scipy
 pyarrow
 recordlinkage
-scikit-learn
+umap-learn
+matplotlib
+xgboost
