@@ -1,6 +1,12 @@
 pandas
+numpy
+scikit-learn
+scipy
 pyarrow
 recordlinkage
 scikit-learn
 optuna
 xgboost
+umap-learn
+matplotlib
+
