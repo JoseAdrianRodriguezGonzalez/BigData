@@ -1,6 +1,7 @@
 import os
 import numpy as np
 import pandas as pd
+from scipy.stats import entropy
 
 def audit_kdd(df):
     report = {}
@@ -65,19 +66,27 @@ def audit_epsilon(dataset_path):
 
     return report
 
-def audit_random(df, target_col, expected_size, output_file):
+def audit_random(df, target_col, expected_size, output_file, original_df):
     report = {
         "sampling_type": "random",
         "output_file": output_file,
         "expected_size": expected_size if expected_size else "N/A",
         "obtained_size": {"rows": int(df.shape[0]), "columns": int(df.shape[1])},
-        "note": "Se espera representatividad estadística similar al dataset original."
+        "sampling_proportion": round(df.shape[0] / expected_size, 3)
     }
-    if expected_size:
-        report["sampling_proportion"] = round(df.shape[0] / expected_size, 3)
-    if target_col:
-        report["target_distribution"] = df[target_col].value_counts().to_dict()
-    
+
+    sample_dist = df[target_col].value_counts(normalize=True).to_dict()
+    report["target_distribution"] = sample_dist
+
+    original_dist = original_df[target_col].value_counts(normalize=True).to_dict()
+
+    all_classes = set(original_dist.keys()).union(set(sample_dist.keys()))
+    p = np.array([original_dist.get(c, 0) for c in all_classes])
+    q = np.array([sample_dist.get(c, 0) for c in all_classes])
+
+    kl_div = float(entropy(p, q))
+    report["KL_divergence"] = kl_div
+
     return report
 
 def audit_balanced(df, target_col, output_file):
