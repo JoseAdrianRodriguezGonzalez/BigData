@@ -171,8 +171,7 @@ def balanced_epsilon_sampling(folder_path, frac, target_col, random_state=42, ba
     logging.info( f"Balanced dataset saved to: {output_file}")
     return output_file
 
-def balanced_sampling(data, frac=1.0, target_col=None, pattern=None, random_state=42, **kwargs):
-     # Dataset por chunks
+def balanced_sampling(data,frac=1.0,target_col=None,pattern=None,random_state=42,**kwargs):
     if isinstance(data, str) and os.path.isdir(data):
         return _process_epsilon_chunks(
             folder_path=data,
@@ -184,75 +183,51 @@ def balanced_sampling(data, frac=1.0, target_col=None, pattern=None, random_stat
             **kwargs
         )
 
-    # Validación
-    if target_col is None:
-        raise ValueError("target_col must be specified.")
-
-    if target_col not in data.columns:
+    if not target_col or target_col not in data.columns:
         raise ValueError(
-            f"Target column '{target_col}' not found. "
-            f"Available columns: {data.columns.tolist()}"
+            f"Target column '{target_col}' not found in the dataset."
         )
 
+    sampled_groups = []
 
-    if not 0 < frac <= 1:
-        raise ValueError(
-            f"frac must be between 0 and 1. Got {frac}."
-        )
-    # Distribución de clases
-    class_counts = data[target_col].value_counts(dropna=False)
+    for label, group in data.groupby(target_col):
+        class_size = len(group)
 
-    print("\nClass distribution:")
-    print(class_counts)
+        # Clases extremadamente pequeñas:
+        # conservarlas completas
+        if class_size <= 2:
+            sampled = group.copy()
 
-    logging.info(
-        f"Stratified sampling: extracting {frac * 100:.1f}% "
-        f"of each class based on '{target_col}'."
-    )
-    sampled_groups=[]
-    # Número de muestras por clase
-    for label, group in data.groupby(target_col, dropna=False):
+        # Clases normales:
+        # aplicar el porcentaje solicitado
+        else:
+            n_samples = max(2, int(class_size * frac))
+            n_samples = min(n_samples, class_size)
 
-        # Tomar el porcentaje solicitado,
-        # pero garantizar al menos 1 muestra
-        n_samples = max(1, int(len(group) * frac))
-
-        sampled = group.sample(
-            n=n_samples,
-            random_state=random_state
-        )
+            sampled = group.sample(
+                n=n_samples,
+                random_state=random_state
+            )
 
         sampled_groups.append(sampled)
 
         logging.info(
             f"Class '{label}': "
-            f"{len(group)} -> {n_samples} samples"
+            f"{class_size} -> {len(sampled)} samples"
         )
 
-    # Combinar resultados
-    sampled_data = pd.concat(
+    balanced_data = pd.concat(
         sampled_groups,
         ignore_index=True
     )
 
-    # Verificación
-    print("\nSampled class distribution:")
-    print(
-        sampled_data[target_col]
-        .value_counts(dropna=False)
+    logging.info(
+        f"Balanced sampling finished: "
+        f"{len(data)} -> {len(balanced_data)} samples"
     )
 
-    print(
-        f"\nOriginal dataset size: {len(data)}"
-    )
-    print(
-        f"Sampled dataset size: {len(sampled_data)}"
-    )
-    print(
-        f"Actual sampling ratio: "
-        f"{len(sampled_data) / len(data):.4f}"
-    )
-    return sampled_data
+    return balanced_data
+
 
 
 def pattern_base_sampling(data, frac=1.0, target_col=None, pattern=None, **kwargs):
@@ -274,7 +249,8 @@ def pattern_base_sampling(data, frac=1.0, target_col=None, pattern=None, **kwarg
     return data
 
 
-def hard_negative_sampling(data, model, frac=1.0, target_col=None, pattern=None, threshold=0.1, train_frac=0.8, **kwargs):
+def hard_negative_sampling(data, model, frac=1.0, target_col=None, pattern=None, threshold=0.1, train_frac=0.8,
+ **kwargs):
     data_sample = data.sample(frac=frac, random_state=42)
 
     if target_col not in data_sample.columns:
