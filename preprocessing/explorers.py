@@ -7,7 +7,7 @@ import pyarrow.parquet as pq
 logging.basicConfig(level=logging.INFO)
 
 
-def explore_parquet(base_path, prefix="train"):
+def explore_parquet(base_path, prefix="train", target_col=None):
     files = glob.glob(os.path.join(base_path, f"{prefix}*.parquet"))
     if not files:
         print(f"No Parquet files found in {base_path} with prefix '{prefix}'.")
@@ -22,26 +22,18 @@ def explore_parquet(base_path, prefix="train"):
 
     for file in files:
         print(f"Processing: {os.path.basename(file)}")
-        # Read chunks to avoid memory issues
         parquet_file = pq.ParquetFile(file)
-
-        # Update total rows
         total_rows += parquet_file.metadata.num_rows
-        schema = parquet_file.schema_arrow 
 
-        # Data types
-        for batch  in parquet_file.iter_batches(batch_size=100000):
+        for batch in parquet_file.iter_batches(batch_size=100000):
             df = batch.to_pandas()
-            na_counts=df.isna().sum()
-        # Missing values
-        
+            na_counts = df.isna().sum()
+
             for col, count in na_counts.items():
                 if col not in dtypes_info:
                     dtypes_info[col] = str(df[col].dtype)
+                missing_counts[col] = missing_counts.get(col, 0) + int(count)
 
-                missing_counts[col] = missing_counts.get(col, 0) + count
-
-        # Free memory
             del df
 
     print(f"\nTotal rows across all files: {total_rows}")
@@ -57,14 +49,19 @@ def explore_parquet(base_path, prefix="train"):
     print("Exploration completed.\n")
 
 
-def explore_csv(csv_path):
+
+def explore_csv(csv_path, column_names=None):
     if not os.path.exists(csv_path):
         print(f"The file {csv_path} does not exist.")
         return
     
     # Read CSV
     try:
-        df = pd.read_csv(csv_path, encoding="latin1")
+        if column_names is not None:
+            # Usado para HIGGS: el archivo original no trae fila de encabezado.
+            df = pd.read_csv(csv_path, encoding="latin1", header=None, names=column_names)
+        else:
+            df = pd.read_csv(csv_path, encoding="latin1")
     except Exception as e:
         print(f"Error reading the CSV: {e}")
         return
