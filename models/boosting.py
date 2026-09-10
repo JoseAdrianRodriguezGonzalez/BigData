@@ -121,7 +121,7 @@ class LightGBMModel(BaseModel):
             min_child_samples=params["min_child_samples"],
             subsample=params["subsample"],
             colsample_bytree=params["colsample_bytree"],
-            objective="multiclass",
+            objective="binary",
             verbosity=-1,
             random_state=42,
             n_jobs=-1

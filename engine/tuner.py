@@ -25,7 +25,7 @@ DATASET_MODELOS = {
     ],
 
     "kdd": [
-        "svm",
+        
         "bayesgauss",
         "arbol",
         "randomforest",
@@ -33,11 +33,11 @@ DATASET_MODELOS = {
     ],
 
     "rlcp": [
-        "svm",
-        "bayesgauss",
-        "bayesmulti",
-        "arbol",
-        "lightgbm"
+        #"svm",
+        #"bayesgauss",
+        #"bayesmulti",
+        #"arbol",
+        "lightgbm",
         "randomforest"
     ]
 }

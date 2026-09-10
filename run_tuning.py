@@ -46,7 +46,7 @@ def parse_args():
     parser.add_argument(
         "--tuning_fraction",
         type=float,
-        default=0.10,
+        default=0.1,
         help="Fracción del train utilizada para tuning."
     )
 
