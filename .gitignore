@@ -4,6 +4,7 @@
 *.csv.gz
 *.data.gz
 *.js
+uv.lock
 # Python cache files
 __pycache__/
 .pytest_cache/

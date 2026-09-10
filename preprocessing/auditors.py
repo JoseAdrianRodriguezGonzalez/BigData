@@ -18,7 +18,7 @@ def audit_higgs(df):
     report = {}
     report["nan"] = {col: int(val) for col, val in df.isnull().sum().to_dict().items()}
     report["inf"] = {col: int(val) for col, val in np.isinf(df.select_dtypes(include=[np.number])).sum().to_dict().items()}
-    report["ranges"] = df.describe().applymap(lambda x: float(x)).to_dict()
+    report["ranges"] = df.describe().map(lambda x: float(x)).to_dict()
     report["target"] = df["label"].value_counts().to_dict() if "label" in df.columns else None
     return report
 
