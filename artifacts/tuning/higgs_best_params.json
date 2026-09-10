@@ -1,0 +1,56 @@
+{
+    "gradientboost": {
+        "best_f1_macro": 0.7220049541996238,
+        "best_params": {
+            "n_estimators": 276,
+            "learning_rate": 0.09605636003373057
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 153999,
+        "validation_samples": 220000
+    },
+    "randomforest": {
+        "best_f1_macro": 0.7265256131952843,
+        "best_params": {
+            "n_estimators": 265,
+            "max_depth": 19,
+            "min_samples_split": 5,
+            "min_samples_leaf": 2
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 153999,
+        "validation_samples": 220000
+    },
+    "xgboost": {
+        "best_f1_macro": 0.72687462533443,
+        "best_params": {
+            "max_depth": 11,
+            "learning_rate": 0.09939359955697046,
+            "n_estimators": 28
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 153999,
+        "validation_samples": 220000
+    },
+    "adaboost": {
+        "best_f1_macro": 0.6523623428084575,
+        "best_params": {
+            "n_estimators": 278,
+            "learning_rate": 0.09443462524225214
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 153999,
+        "validation_samples": 220000
+    },
+    "arbol": {
+        "best_f1_macro": 0.6907331285134819,
+        "best_params": {
+            "max_depth": 10,
+            "min_samples_split": 4,
+            "min_samples_leaf": 1
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 153999,
+        "validation_samples": 220000
+    }
+}

@@ -1,0 +1,20 @@
+[project]
+name = "bigdata"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "catboost>=1.2.10",
+    "lightgbm>=4.7.0",
+    "matplotlib>=3.11.1",
+    "numpy>=2.5.3",
+    "optuna>=5.0.0",
+    "pandas>=3.0.5",
+    "pyarrow>=25.0.1",
+    "recordlinkage>=0.14",
+    "scikit-learn>=1.9.0",
+    "scipy>=1.18.1",
+    "umap-learn>=0.5.12",
+    "xgboost>=3.4.1",
+]
