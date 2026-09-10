@@ -3,6 +3,7 @@
 *.parquet
 *.csv.gz
 *.data.gz
+*.js
 # Python cache files
 __pycache__/
 .pytest_cache/
