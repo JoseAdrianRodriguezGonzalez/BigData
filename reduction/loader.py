@@ -68,34 +68,86 @@ def unpack_epsilon_inputs(df, target_col="label"):
     logging.info(
         "EPSILON: 'inputs' column found; unpacking into separate feature columns"
     )
+
     raw_inputs = df["inputs"].tolist()
 
-    #Algunas filas pueden traer 'inputs' nulo o con una longitud así que se descartan explícitamente antes de construir el array.
-    lengths = [len(x) if x is not None else 0 for x in raw_inputs]
+    # 1. Calcular la longitud de cada fila y detectar la longitud esperada
+    lengths = [
+        len(x) if x is not None else 0
+        for x in raw_inputs
+    ]
+
     from collections import Counter
-    expected_len = Counter(lengths).most_common(1)[0][0]
-    valid_mask = [l == expected_len for l in lengths]
+
+    non_zero_lengths = [length for length in lengths if length > 0]
+
+    if not non_zero_lengths:
+        raise ValueError(
+            "EPSILON: no valid 'inputs' rows were found."
+        )
+
+    expected_len = Counter(non_zero_lengths).most_common(1)[0][0]
+
+    # 2. Conservar solamente filas con la longitud esperada
+    valid_mask = [
+        length == expected_len
+        for length in lengths
+    ]
+
     n_invalid = len(valid_mask) - sum(valid_mask)
+
     if n_invalid > 0:
         logging.warning(
-            f"EPSILON:  {n_invalid} row(s) with null or null inputs or inputs of"
-            f" unexpected length (expected {expected_len}) will be dropped from the dataset."
+            f"EPSILON: {n_invalid} row(s) with null or unexpected "
+            f"'inputs' length (expected {expected_len}) will be dropped."
         )
+
         df = df[valid_mask].reset_index(drop=True)
         raw_inputs = df["inputs"].tolist()
 
-# np.array(...) fuerza la conversión numérica explícita, algunos valores individuales pueden venir envueltos como arrays/escalares numpy de 1 elemento en vez de floats planos
+    # 3. Convertir explícitamente cada elemento a escalar
     def _to_scalar(v):
-        return v.item() if hasattr(v, "item") else float(v)
+        if hasattr(v, "item"):
+            return v.item()
+        return float(v)
 
-    raw_inputs_flat = [[_to_scalar(v) for v in row] for row in raw_inputs]
-    values = np.array(raw_inputs_flat, dtype=np.float64)
-    expanded = pd.DataFrame(
-        values, index=df.index,
-        columns=[f"feature_{i}" for i in range(values.shape[1])]
+    raw_inputs_flat = [
+        [_to_scalar(v) for v in row]
+        for row in raw_inputs
+    ]
+
+    # 4. Construir matriz numérica
+    values = np.array(
+        raw_inputs_flat,
+        dtype=np.float32
     )
-    keep_cols = [c for c in df.columns if c != "inputs" and c not in expanded.columns]
-    df = pd.concat([expanded, df[keep_cols]], axis=1)
+
+    # 5. Crear columnas feature_0 ... feature_N
+    expanded = pd.DataFrame(
+        values,
+        index=df.index,
+        columns=[
+            f"feature_{i}"
+            for i in range(values.shape[1])
+        ]
+    )
+
+    # 6. Eliminar 'inputs' y conservar label
+    keep_cols = [
+        c for c in df.columns
+        if c != "inputs" and c not in expanded.columns
+    ]
+
+    df = pd.concat(
+        [expanded, df[keep_cols]],
+        axis=1
+    )
+
+    logging.info(
+        f"EPSILON: successfully unpacked {values.shape[1]} features "
+        f"from {values.shape[0]} rows."
+    )
+
     return df
 
 # Carga EPSILON ya limpio y muestreado, desempaquetando la columna 'inputs' en features separadas.
@@ -167,3 +219,84 @@ def split_features_target(df, target_col):
     if id_like:
         logging.warning(f"Identifier columns excluded from dimensionality reduction: {sorted(id_like)}")
     return X, y
+
+import os
+import logging
+import pyarrow.parquet as pq
+
+
+def iter_epsilon_batches(
+    parquet_folder,
+    batch_size=10000,
+    target_col="label"
+):
+    """
+    Recorre todos los archivos Parquet de EPSILON por lotes.
+
+    Nunca carga todos los Parquets ni todo el dataset en memoria.
+    Cada batch se convierte temporalmente a DataFrame y se
+    desempaqueta la columna 'inputs'.
+
+    Parameters
+    ----------
+    parquet_folder : str
+        Carpeta que contiene los archivos .parquet.
+
+    batch_size : int
+        Número máximo de filas procesadas por lote.
+
+    target_col : str
+        Nombre de la columna objetivo.
+
+    Yields
+    ------
+    df_batch : pandas.DataFrame
+        Batch desempaquetado con feature_0 ... feature_n
+        y la columna target.
+    """
+
+    parquet_files = sorted(
+        os.path.join(parquet_folder, filename)
+        for filename in os.listdir(parquet_folder)
+        if filename.endswith(".parquet")
+    )
+
+    if not parquet_files:
+        raise FileNotFoundError(
+            f"No se encontraron archivos Parquet en: {parquet_folder}"
+        )
+
+    logging.info(
+        f"EPSILON: encontrados {len(parquet_files)} archivos Parquet."
+    )
+
+    for parquet_path in parquet_files:
+
+        logging.info(
+            f"EPSILON: procesando archivo "
+            f"{os.path.basename(parquet_path)}"
+        )
+
+        parquet_file = pq.ParquetFile(parquet_path)
+
+        batch_number = 0
+
+        for batch in parquet_file.iter_batches(
+            batch_size=batch_size
+        ):
+            batch_number += 1
+
+            df_chunk = batch.to_pandas()
+
+            df_flat = unpack_epsilon_inputs(
+                df_chunk,
+                target_col=target_col
+            )
+
+            logging.info(
+                f"EPSILON: batch {batch_number} -> "
+                f"{len(df_flat)} filas"
+            )
+
+            yield df_flat
+
