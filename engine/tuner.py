@@ -33,10 +33,10 @@ DATASET_MODELOS = {
     ],
 
     "rlcp": [
-        #"svm",
-        #"bayesgauss",
-        #"bayesmulti",
-        #"arbol",
+        "svm",
+        "bayesgauss",
+        "bayesmulti",
+        "arbol",
         "lightgbm",
         "randomforest"
     ]
