@@ -188,6 +188,9 @@ def balanced_sampling(data,frac=1.0,target_col=None,pattern=None,random_state=42
             f"Target column '{target_col}' not found in the dataset."
         )
 
+
+
+
     sampled_groups = []
 
     for label, group in data.groupby(target_col):
@@ -227,7 +230,6 @@ def balanced_sampling(data,frac=1.0,target_col=None,pattern=None,random_state=42
     )
 
     return balanced_data
-
 
 
 def pattern_base_sampling(data, frac=1.0, target_col=None, pattern=None, **kwargs):

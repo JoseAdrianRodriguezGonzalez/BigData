@@ -106,9 +106,9 @@ def main():
 if __name__ == "__main__":
     main()
 
-'''
+"""
 ejemplo de ejecucion
 
 python run_evaluation.py --data_path data/KDD/sampling_20_cleaned.csv --dataset kdd --target_col label --model randomforest --params_file artifacts/tuning/kdd_best_params.json
 
-''
+"""

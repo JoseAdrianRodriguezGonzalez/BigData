@@ -1,0 +1,12 @@
+{
+    "sampling_type": "balanced",
+    "output_file": "/home/adrian/Documents/Uni/septimo/BigData/data/RLCP/RLCP_balanced_20pct_cleaned.csv",
+    "rows_total": 1149826,
+    "num_classes": 2,
+    "samples_per_class": {
+        "false": 1145640,
+        "true": 4186
+    },
+    "balanced_check": false,
+    "target_integrity": true
+}
