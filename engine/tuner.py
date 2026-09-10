@@ -25,7 +25,7 @@ DATASET_MODELOS = {
     ],
 
     "kdd": [
-        "svm",
+        
         "bayesgauss",
         "arbol",
         "randomforest",
@@ -37,7 +37,7 @@ DATASET_MODELOS = {
         "bayesgauss",
         "bayesmulti",
         "arbol",
-        "lightgbm"
+        "lightgbm",
         "randomforest"
     ]
 }
