@@ -37,7 +37,7 @@ DATASET_MODELOS = {
         "bayesgauss",
         "bayesmulti",
         "arbol",
-        "lightgbm"
+        "lightgbm",
         "randomforest"
     ]
 }
