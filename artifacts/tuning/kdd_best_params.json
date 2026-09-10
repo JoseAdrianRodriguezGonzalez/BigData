@@ -1,0 +1,47 @@
+{
+    "bayesgauss": {
+        "best_f1_macro": 0.5926434406441726,
+        "best_params": {
+            "var_smooth": 1.4600982861706885e-10
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 68589,
+        "validation_samples": 97969
+    },
+    "arbol": {
+        "best_f1_macro": 0.6486433504084366,
+        "best_params": {
+            "max_depth": 19,
+            "min_samples_split": 19,
+            "min_samples_leaf": 2
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 68589,
+        "validation_samples": 97969
+    },
+    "randomforest": {
+        "best_f1_macro": 0.670155193765842,
+        "best_params": {
+            "n_estimators": 76,
+            "max_depth": 19,
+            "min_samples_split": 4,
+            "min_samples_leaf": 2
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 68589,
+        "validation_samples": 97969
+    },
+    "catboost": {
+        "best_f1_macro": 0.8511743494344494,
+        "best_params": {
+            "iterations": 713,
+            "learning_rate": 0.07334833335700207,
+            "depth": 8,
+            "l2_leaf_reg": 2.2412316176334115,
+            "random_strength": 0.004554709224305582
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 68589,
+        "validation_samples": 97969
+    }
+}

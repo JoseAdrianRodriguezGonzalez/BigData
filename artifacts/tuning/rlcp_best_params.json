@@ -1,0 +1,67 @@
+{
+    "svm": {
+        "best_f1_macro": 0.4990873328773628,
+        "best_params": {
+            "svm_c": 19.8873286864187
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 80487,
+        "validation_samples": 114983
+    },
+    "bayesgauss": {
+        "best_f1_macro": 0.9988023182048132,
+        "best_params": {
+            "var_smooth": 2.0244010821839657e-11
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 80487,
+        "validation_samples": 114983
+    },
+    "bayesmulti": {
+        "best_f1_macro": 0.3787162292603668,
+        "best_params": {
+            "alpha": 0.0010543825462763958
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 80487,
+        "validation_samples": 114983
+    },
+    "arbol": {
+        "best_f1_macro": 0.9988023182048132,
+        "best_params": {
+            "max_depth": 7,
+            "min_samples_split": 11,
+            "min_samples_leaf": 1
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 80487,
+        "validation_samples": 114983
+    },
+    "lightgbm": {
+        "best_f1_macro": 0.9994004462580341,
+        "best_params": {
+            "n_estimators": 342,
+            "learning_rate": 0.05000853071615025,
+            "num_leaves": 127,
+            "max_depth": 14,
+            "min_child_samples": 52,
+            "subsample": 0.7859367504015955,
+            "colsample_bytree": 0.879503452284816
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 80487,
+        "validation_samples": 114983
+    },
+    "randomforest": {
+        "best_f1_macro": 0.9951632660100636,
+        "best_params": {
+            "n_estimators": 66,
+            "max_depth": 17,
+            "min_samples_split": 19,
+            "min_samples_leaf": 2
+        },
+        "tuning_fraction": 0.1,
+        "tuning_samples": 80487,
+        "validation_samples": 114983
+    }
+}
