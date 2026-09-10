@@ -4,6 +4,7 @@ import shutil
 import logging
 import json
 import pandas as pd
+import pyarrow.parquet as pq
 
 #Preprocessing
 from preprocessing.samplers import SAMPLING_METHODS
@@ -205,217 +206,588 @@ def _sample_label(params):
     pct = int(params["frac"] * 100)
     return f"{params['sampling']}_{pct}pct"
 
-
-def clean_save_and_audit_sample(dataset_name, dataset_path, sampled_data, params,raw_data):
+def clean_save_and_audit_sample(dataset_name, dataset_path, sampled_data, params, raw_data):
     label = _sample_label(params)
     target_col = params["target"] or TARGET_COLUMNS.get(dataset_name)
 
     if dataset_name == "EPSILON":
-        # sampled_data es la ruta al parquet que los samplers por-chunks.
         if not sampled_data:
             raise RuntimeError("EPSILON sampling failed to produce any files.")
-        df = pd.read_parquet(sampled_data)
-        df = unpack_epsilon_inputs(df, target_col="label")
+
         target_col = "label"
 
-        final_path = os.path.join(dataset_path, f"EPSILON_{label}_cleaned.parquet")
-        df.to_parquet(final_path, index=False)
+        # Mantener la muestra empaquetada.
+        # NO hacer pd.read_parquet + unpack completo.
+        final_path = sampled_data
 
-        # limpiar la subcarpeta temporal sampled_<pct>/ generada por el sampler
-        tmp_dir = os.path.dirname(sampled_data)
-        if os.path.isdir(tmp_dir) and os.path.basename(tmp_dir).startswith("sampled_"):
-            shutil.rmtree(tmp_dir, ignore_errors=True)
+        logging.info(
+            f"EPSILON sample kept packed for batch processing: {final_path}"
+        )
 
-        logging.info(f"Cleaned EPSILON sample saved to {final_path}")
+        # Leer SOLO label para auditoría
+        sample_labels = pd.read_parquet(
+            sampled_data,
+            columns=["label"]
+        )
 
-        audit_report = audit_random(df, target_col=target_col, expected_size=None, output_file=final_path) \
-            if params["sampling"] == "random" else \
-            audit_balanced(df, target_col=target_col, output_file=final_path) \
-            if params["sampling"] == "balanced" else \
-            audit_pattern(df, target_col=target_col, pattern=params["pattern"], output_file=final_path)
+        if params["sampling"] == "random":
+            label_parts = []
 
-        audit_file = os.path.join(dataset_path, f"audit_sample_{dataset_name}_{label}.json")
+            for file in os.listdir(raw_data):
+                if file.endswith(".parquet"):
+                    labels = pd.read_parquet(
+                        os.path.join(raw_data, file),
+                        columns=["label"]
+                    )
+                    label_parts.append(labels)
+
+            if not label_parts:
+                raise RuntimeError(
+                    f"No original Parquet files found in {raw_data}"
+                )
+
+            original_df = pd.concat(
+                label_parts,
+                ignore_index=True
+            )
+
+            expected_size = int(
+                len(original_df) * params["frac"]
+            )
+
+            audit_report = audit_random(
+                sample_labels,
+                target_col=target_col,
+                expected_size=expected_size,
+                output_file=final_path,
+                original_df=original_df
+            )
+
+        elif params["sampling"] == "balanced":
+            audit_report = audit_balanced(
+                sample_labels,
+                target_col=target_col,
+                output_file=final_path
+            )
+
+        else:
+            audit_report = {
+                "sampling_type": params["sampling"],
+                "output_file": final_path,
+                "rows": len(sample_labels)
+            }
+
+        audit_file = os.path.join(
+            dataset_path,
+            f"audit_sample_{dataset_name}_{label}.json"
+        )
+
         with open(audit_file, "w") as f:
-            json.dump(audit_report, f, indent=4, default=str)
-        logging.info(f"Audit report for the sample saved to {audit_file}")
+            json.dump(
+                audit_report,
+                f,
+                indent=4,
+                default=str
+            )
 
-        return df, target_col, label
+        logging.info(
+            f"Audit report for the sample saved to {audit_file}"
+        )
 
-    #KDD / HIGGS / RLCP
+        # Importante:
+        # devolvemos la RUTA, no un DataFrame gigante.
+        return final_path, target_col, label
+
+    # -------------------------------------------------------------
+    # KDD / HIGGS / RLCP
+    # -------------------------------------------------------------
     if params["sampling"] == "hard_negative":
         train_df, test_df = sampled_data
+
         train_df = preprocess_csv(train_df.copy())
         test_df = preprocess_csv(test_df.copy())
 
-        train_path = os.path.join(dataset_path, f"{dataset_name}_{label}_train_cleaned.csv")
-        test_path = os.path.join(dataset_path, f"{dataset_name}_{label}_test_cleaned.csv")
+        train_path = os.path.join(
+            dataset_path,
+            f"{dataset_name}_{label}_train_cleaned.csv"
+        )
+
+        test_path = os.path.join(
+            dataset_path,
+            f"{dataset_name}_{label}_test_cleaned.csv"
+        )
+
         train_df.to_csv(train_path, index=False)
         test_df.to_csv(test_path, index=False)
-        logging.info(f"Hard negative: train saved to {train_path}, test to {test_path}")
 
-        combined = pd.concat([train_df, test_df], ignore_index=True)
+        combined = pd.concat(
+            [train_df, test_df],
+            ignore_index=True
+        )
+
         model_info = {
             "name": type(params["model"]).__name__,
             "version": "1.0",
             "criteria": "según configuración del modelo",
         }
+
         audit_report = audit_hard_negative(
-            combined, target_col=target_col, model_info=model_info, output_file=train_path,
+            combined,
+            target_col=target_col,
+            model_info=model_info,
+            output_file=train_path,
         )
-        audit_file = os.path.join(dataset_path, f"audit_sample_{dataset_name}_{label}.json")
+
+        audit_file = os.path.join(
+            dataset_path,
+            f"audit_sample_{dataset_name}_{label}.json"
+        )
+
         with open(audit_file, "w") as f:
             json.dump(audit_report, f, indent=4, default=str)
-        logging.info(f"Audit report for the sample saved to {audit_file}")
+
         return train_df, target_col, label
 
     cleaned = preprocess_csv(sampled_data.copy())
-    if cleaned is None:
-        raise RuntimeError("preprocess_csv failed on the sample; check the logs.")
 
-    final_path = os.path.join(dataset_path, f"{dataset_name}_{label}_cleaned.csv")
-    cleaned.to_csv(final_path, index=False)
-    logging.info(f"Cleaned sample saved to {final_path}")
+    if cleaned is None:
+        raise RuntimeError(
+            "preprocess_csv failed on the sample; check the logs."
+        )
+
+    final_path = os.path.join(
+        dataset_path,
+        f"{dataset_name}_{label}_cleaned.csv"
+    )
+
+    cleaned.to_csv(
+        final_path,
+        index=False
+    )
 
     if params["sampling"] == "random":
         audit_report = audit_random(
-            cleaned, target_col=target_col,
-            expected_size=int(params["frac"]*len(cleaned)),  # el tamaño esperado se calcula sobre el crudo, no siempre disponible aquí
+            cleaned,
+            target_col=target_col,
+            expected_size=int(params["frac"] * len(cleaned)),
             output_file=final_path,
             original_df=raw_data
         )
+
     elif params["sampling"] == "balanced":
-        audit_report = audit_balanced(cleaned, target_col=target_col, output_file=final_path)
-    else:  # pattern
-        audit_report = audit_pattern(
-            cleaned, target_col=target_col, pattern=params["pattern"], output_file=final_path,
+        audit_report = audit_balanced(
+            cleaned,
+            target_col=target_col,
+            output_file=final_path
         )
-    audit_file = os.path.join(dataset_path, f"audit_sample_{dataset_name}_{label}.json")
+
+    else:
+        audit_report = audit_pattern(
+            cleaned,
+            target_col=target_col,
+            pattern=params["pattern"],
+            output_file=final_path
+        )
+
+    audit_file = os.path.join(
+        dataset_path,
+        f"audit_sample_{dataset_name}_{label}.json"
+    )
+
     with open(audit_file, "w") as f:
         json.dump(audit_report, f, indent=4, default=str)
-    logging.info(f"Audit report for the sample saved to {audit_file}")
 
     return cleaned, target_col, label
 
 # --------------------------------------------------------------------------
 #Dimensionality reduction, feature selection, and distribution similarity
-def _run_reduction_method(method, X, y, n_components):
+def _run_reduction_method(
+    method,
+    X,
+    y,
+    n_components,
+    dataset_name=None,
+    file_path=None,
+    output_file=None
+):
     if method == "PCA":
-        X_t, model, scaler, info = run_pca(X, n_components=n_components)
-        recon_mse = reconstruction_error(model, scaler, X)
+
+        if dataset_name == "EPSILON":
+            from reduction.linear_methods import run_incremental_pca_epsilon
+
+            model, scaler, info = run_incremental_pca_epsilon(
+                parquet_path=file_path,
+                output_file=output_file,
+                n_components=n_components,
+                batch_size=10000,
+                target_col="label"
+            )
+
+            return None, model, scaler, info, None, None
+
+        X_t, model, scaler, info = run_pca(
+            X,
+            n_components=n_components
+        )
+
+        recon_mse = reconstruction_error(
+            model,
+            scaler,
+            X
+        )
+
+        return X_t, model, scaler, info, recon_mse, y
+
     elif method == "SVD":
-        X_t, model, scaler, info = run_svd(X, n_components=n_components)
-        recon_mse = reconstruction_error(model, scaler, X)
+        X_t, model, scaler, info = run_svd(
+            X,
+            n_components=n_components
+        )
+
+        recon_mse = reconstruction_error(
+            model,
+            scaler,
+            X
+        )
+
+        return X_t, model, scaler, info, recon_mse, y
+
     elif method == "LDA":
-        X_t, model, scaler, info = run_lda(X, y, n_components=n_components)
-        recon_mse = None
+        X_t, model, scaler, info = run_lda(
+            X,
+            y,
+            n_components=n_components
+        )
+
+        return X_t, model, scaler, info, None, y
+
     elif method == "t-SNE":
-        X_t, model, scaler, info = run_tsne(X, n_components=n_components)
-        recon_mse = None
+        X_t, model, scaler, info = run_tsne(
+            X,
+            n_components=n_components
+        )
+
+        return X_t, model, scaler, info, None, y
+
     elif method == "UMAP":
-        X_t, model, scaler, info = run_umap(X, n_components=n_components)
-        recon_mse = None
-    else:
-        raise ValueError(f"Method not recognized: {method}")
-    return X_t, model, scaler, info, recon_mse
+        X_t, model, scaler, info = run_umap(
+            X,
+            n_components=n_components
+        )
+
+        return X_t, model, scaler, info, None, y
+
+    raise ValueError(
+        f"Method not recognized: {method}"
+    )
 
 
-def run_dimensionality_reduction(dataset_name, dataset_path, df, target_col, sample_label):
-    X, y = split_features_target(df, target_col)
-    print(f"\nSample ready for reduction: {sample_label}")
-    print(f"Available numeric features: {X.shape[1]}, rows: {X.shape[0]}")
+def run_dimensionality_reduction(
+    dataset_name,
+    dataset_path,
+    df,
+    target_col,
+    sample_label
+):
+    # ==========================================================
+    # EPSILON
+    # df realmente es la ruta del Parquet
+    # ==========================================================
+    if dataset_name == "EPSILON":
+        file_path = df
+
+        parquet_file = pq.ParquetFile(file_path)
+
+        rows = parquet_file.metadata.num_rows
+
+        print(
+            f"\nSample ready for reduction: {sample_label}"
+        )
+        print(
+            f"Rows: {rows}"
+        )
+        print(
+            "EPSILON will be processed by batches."
+        )
+
+        while True:
+            task = _choose_from_list(
+                "\n Select a task to perform on this sample:",
+                [
+                    "Dimensionality Reduction (PCA/SVD/LDA/t-SNE/UMAP)",
+                    "Finish with this sample"
+                ]
+            )
+
+            if task.startswith("Finish"):
+                break
+
+            method = _choose_from_list(
+                "Select the method:",
+                REDUCTION_METHODS
+            )
+
+            if method != "PCA":
+                print(
+                    "For EPSILON batch processing, "
+                    "IncrementalPCA is currently supported."
+                )
+                continue
+
+            while True:
+                try:
+                    n_components = int(
+                        input(
+                            "How many components? "
+                            "(recommended 2 for plotting): "
+                        )
+                    )
+
+                    if n_components >= 1:
+                        break
+
+                    print("Must be >= 1.")
+
+                except ValueError:
+                    print("Please enter an integer.")
+
+            output_file = os.path.join(
+                dataset_path,
+                "dimred",
+                f"{sample_label}_PCA_{n_components}components.parquet"
+            )
+
+            os.makedirs(
+                os.path.dirname(output_file),
+                exist_ok=True
+            )
+
+            _, model, scaler, method_info, _, _ = (
+                _run_reduction_method(
+                    method=method,
+                    X=None,
+                    y=None,
+                    n_components=n_components,
+                    dataset_name=dataset_name,
+                    file_path=file_path,
+                    output_file=output_file
+                )
+            )
+
+            full_report = {
+                "sample": sample_label,
+                "method_info": method_info
+            }
+
+            save_report(
+                full_report,
+                dataset_path,
+                method,
+                n_components,
+                prefix=sample_label
+            )
+
+            print(
+                f"\nEPSILON reduction completed."
+            )
+
+            print(
+                f"Reduced Parquet: {output_file}"
+            )
+
+        return
+
+    # ==========================================================
+    # KDD / HIGGS / RLCP
+    # ==========================================================
+
+    X, y = split_features_target(
+        df,
+        target_col
+    )
+
+    print(
+        f"\nSample ready for reduction: {sample_label}"
+    )
+
+    print(
+        f"Available numeric features: "
+        f"{X.shape[1]}, rows: {X.shape[0]}"
+    )
 
     while True:
         task = _choose_from_list(
             "\n Select a task to perform on this sample:",
-            ["Dimensionality Reduction (PCA/SVD/LDA/t-SNE/UMAP)",
-             "Feature Selection (correlation/ANOVA/Lasso/boosting)",
-             "Distribution Similarity Test (vs. another generated sample)",
-             "Finish with this sample"],
+            [
+                "Dimensionality Reduction (PCA/SVD/LDA/t-SNE/UMAP)",
+                "Feature Selection (correlation/ANOVA/Lasso/boosting)",
+                "Distribution Similarity Test (vs. another generated sample)",
+                "Finish with this sample"
+            ]
         )
-        if task.startswith("Finish"): #Terminar con esta muestra
+
+        if task.startswith("Finish"):
             break
 
         elif task.startswith("Dimensionality Reduction"):
-            method = _choose_from_list("Select the method:", REDUCTION_METHODS)
-            if method in ("t-SNE", "UMAP") and X.shape[0] > MAX_RECOMMENDED_ROWS:
-                confirm = input(
-                    f"The sample has {X.shape[0]} rows (> {MAX_RECOMMENDED_ROWS} recommended "
-                    f"for {method}). Continue anyway? (s/n): "
-                ).strip().lower()
-                if confirm != "s":
-                    print("Cancelled. Run the pipeline again with a smaller sampling percentage.")
-                    continue
+            method = _choose_from_list(
+                "Select the method:",
+                REDUCTION_METHODS
+            )
 
             while True:
                 try:
-                    n_components = int(input("How many components? (recommended 2 for plotting): "))
+                    n_components = int(
+                        input(
+                            "How many components? "
+                            "(recommended 2 for plotting): "
+                        )
+                    )
+
                     if n_components >= 1:
                         break
-                    print("Must be >= 1.")
+
                 except ValueError:
                     print("Please enter an integer.")
 
-            X_t, model, scaler, method_info, recon_mse = _run_reduction_method(method, X, y, n_components)
-
-            quality_report = evaluate_reduction(
-                X_original=scaler.transform(X) if scaler is not None else X.values,
-                X_reduced=X_t, y=y, reconstruction_mse=recon_mse,
+            X_t, model, scaler, method_info, recon_mse, y_final = (
+                _run_reduction_method(
+                    method,
+                    X,
+                    y,
+                    n_components,
+                    dataset_name
+                )
             )
 
-            full_report = {"sample": sample_label, "method_info": method_info, "quality": quality_report}
-            save_report(full_report, dataset_path, method, n_components, prefix=sample_label)
+            quality_report = evaluate_reduction(
+                X_original=(
+                    scaler.transform(X)
+                    if scaler is not None
+                    else X.values
+                ),
+                X_reduced=X_t,
+                y=y_final,
+                reconstruction_mse=recon_mse,
+            )
+
+            full_report = {
+                "sample": sample_label,
+                "method_info": method_info,
+                "quality": quality_report
+            }
+
+            save_report(
+                full_report,
+                dataset_path,
+                method,
+                n_components,
+                prefix=sample_label
+            )
+
             save_transformed_data(
-                X_t, y, dataset_path, method, n_components, target_col="target", prefix=sample_label,
+                X_t,
+                y_final,
+                dataset_path,
+                method,
+                n_components,
+                target_col="target",
+                prefix=sample_label,
             )
 
             if n_components >= 2:
-                plot_path = scatter_path(dataset_path, method, n_components, prefix=sample_label)
-                plot_2d_projection(X_t, y, f"{dataset_name} [{sample_label}] - {method} ({n_components}D)", plot_path)
+                plot_path = scatter_path(
+                    dataset_path,
+                    method,
+                    n_components,
+                    prefix=sample_label
+                )
 
-            print(
-                f"\nVerdict for {dataset_name}/{sample_label}/{method}: {quality_report['verdict']} "
-                f"({quality_report['checks_passed']} checks passed). "
-                f"Check the JSON in data/{dataset_name}/dimred/ for the complete details."
-            )
+                plot_2d_projection(
+                    X_t,
+                    y_final,
+                    f"{dataset_name} [{sample_label}] "
+                    f"- {method} ({n_components}D)",
+                    plot_path
+                )
 
         elif task.startswith("Feature Selection"):
-            method = _choose_from_list("Select the method:", FEATURE_SELECTION_METHODS)
+            method = _choose_from_list(
+                "Select the method:",
+                FEATURE_SELECTION_METHODS
+            )
+
             if method == "correlation":
                 report = correlation_analysis(X, y)
+
             elif method == "anova_f_test":
                 report = anova_f_test(X, y)
+
             elif method == "lasso":
                 report = lasso_selection(X, y)
+
             else:
                 report = boosting_importance(X, y)
 
             report["sample"] = sample_label
-            save_report(report, dataset_path, method, n_components="selection", prefix=sample_label)
-            print(f"\nReport saved in data/{dataset_name}/dimred/")
 
-        else:  # Distribution similarity test
-            candidates = list_available_samples(dataset_path)
+            save_report(
+                report,
+                dataset_path,
+                method,
+                n_components="selection",
+                prefix=sample_label
+            )
+
+        else:
+            candidates = list_available_samples(
+                dataset_path
+            )
+
             if len(candidates) < 2:
-                print("At least 2 samples *_cleaned.csv/.parquet are needed for comparison. ")
+                print(
+                    "At least 2 samples are needed."
+                )
                 continue
-            print("Available samples:")
+
             for idx, c in enumerate(candidates, 1):
-                print(f"{idx}. {os.path.basename(c)}")
+                print(
+                    f"{idx}. {os.path.basename(c)}"
+                )
+
             idx_a = int(input("Choose A: "))
             idx_b = int(input("Choose B: "))
 
             def _read_any(path):
-                return pd.read_parquet(path) if path.endswith(".parquet") else pd.read_csv(path, encoding="latin1")
+                return (
+                    pd.read_parquet(path)
+                    if path.endswith(".parquet")
+                    else pd.read_csv(
+                        path,
+                        encoding="latin1"
+                    )
+                )
 
-            df_a = _read_any(candidates[idx_a - 1])
-            df_b = _read_any(candidates[idx_b - 1])
+            df_a = _read_any(
+                candidates[idx_a - 1]
+            )
 
-            report = distribution_similarity(df_a, df_b)
-            report["file_a"] = os.path.basename(candidates[idx_a - 1])
-            report["file_b"] = os.path.basename(candidates[idx_b - 1])
-            save_report(report, dataset_path, "distribution_similarity", n_components="na", prefix=sample_label)
-            print(f"\nReport saved in data/{dataset_name}/dimred/")
+            df_b = _read_any(
+                candidates[idx_b - 1]
+            )
 
+            report = distribution_similarity(
+                df_a,
+                df_b
+            )
+
+            save_report(
+                report,
+                dataset_path,
+                "distribution_similarity",
+                n_components="na",
+                prefix=sample_label
+            )
 # --------------------------------------------------------------------------
 # Orchestration
 def run_pipeline():
