@@ -5,8 +5,95 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from models.base import BaseModel
 from evaluation.metrics import compute_classification_metrics
+from preprocessing.samplers import balanced_sampling
+def run_scaling_benchmark_stratified(
+    model_wrapper: BaseModel,
+    params: dict,
+    X_train_full: pd.DataFrame,
+    y_train_full: pd.Series,
+    X_val: pd.DataFrame,
+    y_val: pd.Series,
+    target_col: str,
+    sample_fractions: List[float] = None
+) -> pd.DataFrame:
 
+    if sample_fractions is None:
+        sample_fractions = [0.10, 0.20, 0.50, 1.00]
 
+    results = []
+
+    # Unimos X + y para poder utilizar balanced_sampling()
+    train_data = X_train_full.copy()
+    train_data[target_col] = y_train_full.values
+
+    for frac in sample_fractions:
+
+        # Para 100% no necesitamos muestrear
+        if frac >= 1.0:
+            sampled_data = train_data
+        else:
+            sampled_data = balanced_sampling(
+                data=train_data,
+                frac=frac,
+                target_col=target_col,
+                random_state=42
+            )
+
+        X_sub = sampled_data.drop(columns=[target_col])
+        y_sub = sampled_data[target_col]
+
+        # Modelo nuevo
+        model = model_wrapper.build(params)
+
+        # Tiempo de entrenamiento
+        start_time = time.perf_counter()
+
+        model.fit(X_sub, y_sub)
+
+        fit_duration = time.perf_counter() - start_time
+
+        # Métricas
+        train_metrics = compute_classification_metrics(
+            model,
+            X_sub,
+            y_sub
+        )
+
+        val_metrics = compute_classification_metrics(
+            model,
+            X_val,
+            y_val
+        )
+
+        results.append({
+            "sample_fraction": frac,
+            "sample_size": len(X_sub),
+            "fit_time_seconds": round(fit_duration, 4),
+
+            "train_f1_weighted": round(
+                train_metrics["f1_weighted"], 4
+            ),
+
+            "train_accuracy": round(
+                train_metrics["accuracy"], 4
+            ),
+
+            "val_f1_weighted": round(
+                val_metrics["f1_weighted"], 4
+            ),
+
+            "val_accuracy": round(
+                val_metrics["accuracy"], 4
+            ),
+
+            "val_log_loss": (
+                round(val_metrics["log_loss"], 4)
+                if val_metrics["log_loss"] is not None
+                else None
+            )
+        })
+
+    return pd.DataFrame(results)
 def run_scaling_benchmark(
     model_wrapper: BaseModel,
     params: dict,
