@@ -1,0 +1,30 @@
+[project]
+name = "bigdata"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "JoseAdrianRodriguezGonzalez", email = "kerpador@gmail.com" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "catboost>=1.2.10",
+    "lightgbm>=4.7.0",
+    "matplotlib>=3.10.9",
+    "numpy>=2.2.6",
+    "optuna>=5.0.0",
+    "pandas>=2.3.3",
+    "pyarrow>=25.0.1",
+    "recordlinkage>=0.14",
+    "scikit-learn>=1.7.2",
+    "scipy>=1.15.3",
+    "umap-learn>=0.5.12",
+    "xgboost>=3.2.0",
+]
+
+[project.scripts]
+bigdata = "bigdata:main"
+
+[build-system]
+requires = ["uv_build>=0.12.12,<0.13.0"]
+build-backend = "uv_build"
