@@ -43,6 +43,42 @@ def main():
     # Particion estratificada 70/10/20
     X_train, X_val, X_test, y_train, y_val, y_test = train_val_test_split(X, y)
 
+
+# ============================================================
+# Eliminar duplicados entre TRAIN y TEST
+# ============================================================
+
+    feature_cols = X_train.columns
+
+    train_hash = pd.util.hash_pandas_object(
+        X_train[feature_cols],
+        index=False
+    )
+
+    test_hash = pd.util.hash_pandas_object(
+        X_test[feature_cols],
+        index=False
+    )
+
+    train_hash_set = set(train_hash)
+
+    duplicate_mask = test_hash.isin(train_hash_set)
+
+    n_duplicates = duplicate_mask.sum()
+
+    print("\nControl de duplicados TRAIN/TEST:")
+    print(f"Duplicados encontrados en TEST: {n_duplicates:,}")
+
+    if n_duplicates > 0:
+        print(
+            f"Porcentaje eliminado del TEST: "
+            f"{100 * n_duplicates / len(X_test):.2f}%"
+        )
+
+        X_test = X_test.loc[~duplicate_mask].copy()
+        y_test = y_test.loc[~duplicate_mask].copy()
+
+    print(f"TEST después de eliminar duplicados: {len(X_test):,}")
     # Carga o inicializacion de parametros
     best_params = {}
     if args.params_file and os.path.exists(args.params_file):
