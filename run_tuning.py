@@ -217,11 +217,6 @@ def epsilon_pipeline(args):
     # mediante procesamiento por batches.
 
 
-    X_tune = epsilon_inputs_to_numpy(
-        X_tune["inputs"]
-    )
-
-    y_tune =  y_tune.to_numpy()
     # ============================================================
     # MODELOS
     # ============================================================
