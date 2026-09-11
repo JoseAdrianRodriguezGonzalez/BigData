@@ -2,32 +2,11 @@
     "sampling_type": "balanced",
     "output_file": "/home/adrian/Documents/Uni/septimo/BigData/data/KDD/KDD_balanced_20pct_cleaned.csv",
     "rows_total": 979686,
-    "num_classes": 23,
+    "num_classes": 2,
     "samples_per_class": {
-        "smurf": 561577,
-        "neptune": 214403,
-        "normal": 194556,
-        "satan": 3178,
-        "ipsweep": 2496,
-        "portsweep": 2082,
-        "nmap": 463,
-        "back": 440,
-        "warezclient": 204,
-        "teardrop": 195,
-        "pod": 52,
-        "guess_passwd": 10,
-        "buffer_overflow": 6,
-        "land": 4,
-        "warezmaster": 4,
-        "imap": 2,
-        "ftp_write": 2,
-        "multihop": 2,
-        "loadmodule": 2,
-        "phf": 2,
-        "perl": 2,
-        "rootkit": 2,
-        "spy": 2
+        "1": 785130,
+        "0": 194556
     },
     "balanced_check": false,
-    "target_integrity": false
+    "target_integrity": true
 }
