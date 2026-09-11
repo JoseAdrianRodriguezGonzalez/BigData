@@ -1,0 +1,66 @@
+{
+    "bayesgauss": {
+        "best_f1_macro": 0.8150948514986656,
+        "best_params": {
+            "var_smooth": 0.0005306726478387615
+        },
+        "tuning_samples": 30000,
+        "validation_samples": 30000
+    },
+    "regresionlogistica": {
+        "best_f1_macro": 0.8615469840354191,
+        "best_params": {
+            "C": 0.0010976149745397581,
+            "max_iter": 97
+        },
+        "tuning_samples": 30000,
+        "validation_samples": 30000
+    },
+    "knn": {
+        "best_f1_macro": 0.6460020147304271,
+        "best_params": {
+            "n_neighbors": 31,
+            "distances": "euclidean"
+        },
+        "tuning_samples": 30000,
+        "validation_samples": 30000
+    },
+    "linearsvm": {
+        "best_f1_macro": 0.8610740641948964,
+        "best_params": {
+            "svm_c": 39.58720344328767
+        },
+        "tuning_samples": 30000,
+        "validation_samples": 30000
+    },
+    "catboost": {
+        "best_f1_macro": 0.8465724777352039,
+        "best_params": {
+            "iterations": 712,
+            "learning_rate": 0.08652192769072774,
+            "depth": 4,
+            "l2_leaf_reg": 5.894246549445561,
+            "random_strength": 1.733168330853386
+        },
+        "tuning_samples": 30000,
+        "validation_samples": 30000
+    },
+    "xgboost": {
+        "best_f1_macro": 0.8007050934827142,
+        "best_params": {
+            "max_depth": 13,
+            "learning_rate": 0.08791531121733688,
+            "n_estimators": 30
+        },
+        "tuning_samples": 30000,
+        "validation_samples": 30000
+    },
+    "svm": {
+        "best_f1_macro": 0.8595669929305236,
+        "best_params": {
+            "svm_c": 0.6447130963752083
+        },
+        "tuning_samples": 30000,
+        "validation_samples": 30000
+    }
+}

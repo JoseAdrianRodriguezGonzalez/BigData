@@ -104,6 +104,7 @@ class CatBoostModel(BaseModel):
             random_strength=params["random_strength"],
             loss_function="Logloss",
             verbose=False,
+
             random_seed=42,
             thread_count=-1
         )

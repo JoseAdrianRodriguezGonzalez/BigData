@@ -10,10 +10,13 @@ from models.base import BaseModel
 # Configuración de qué modelos corresponden a cada dataset
 DATASET_MODELOS = {
     "epsilon": [
-        "svm",
         "bayesgauss",
         "regresionlogistica",
-        "knn"
+        "knn",
+        "linearsvm",
+        "catboost",
+        "xgboost",
+        "svm",
     ],
 
     "higgs": [
