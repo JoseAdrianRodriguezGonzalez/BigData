@@ -40,10 +40,9 @@
     "lightgbm": {
         "best_f1_macro": 0.9994004462580341,
         "best_params": {
-            "n_estimators": 342,
-            "learning_rate": 0.05000853071615025,
-            "num_leaves": 127,
-            "max_depth": 14,
+            "n_estimators": 300,
+            "learning_rate": 0.01,           "num_leaves": 127,
+            "max_depth": 5,
             "min_child_samples": 52,
             "subsample": 0.7859367504015955,
             "colsample_bytree": 0.879503452284816
