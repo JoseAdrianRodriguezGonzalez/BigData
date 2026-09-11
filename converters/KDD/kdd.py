@@ -12,8 +12,23 @@ col_names = [
     "dst_host_rerror_rate","dst_host_srv_rerror_rate","label"
 ]
 
-df = pd.read_csv("data/KDD/kddcup.data.gz", names=col_names)
-df['label'] = df['label'].str.strip('.')
+df = pd.read_csv(
+    "data/KDD/kddcup.data.gz",
+    names=col_names
+)
+
+# Limpiar etiqueta
+df["label"] = df["label"].str.strip(".")
+
+# Convertir a clasificación binaria
+df["label"] = (df["label"] != "normal").astype(int)
+
+# Guardar
 df.to_csv("data/KDD/kdd_complete.csv", index=False)
 
-print("All column names added to kdd_complete.csv. Total rows:", len(df))
+print("Dataset binario creado.")
+print("Total rows:", len(df))
+print("\nDistribución:")
+print(df["label"].value_counts())
+print("\nProporciones:")
+print(df["label"].value_counts(normalize=True))

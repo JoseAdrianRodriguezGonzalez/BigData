@@ -60,252 +60,55 @@ def plot_confusion_matrix(cm: np.ndarray, class_names: list = None, save_path: s
         plt.show()
 
 
-def plot_roc_pr_curves(
-    model,
-    X_test: pd.DataFrame,
-    y_test: pd.Series,
-    pos_label: int = 1,
-    save_path: str = None
-):
-    """
-    Grafica ROC y Precision-Recall para clasificación
-    binaria o multiclase.
-
-    Binario:
-        ROC y PR de la clase positiva.
-
-    Multiclase:
-        ROC OvR y PR OvR para cada clase,
-        además de AUC/AP macro.
-    """
-
+def plot_roc_pr_curves(model, X_test: pd.DataFrame, y_test: pd.Series, pos_label: int = 1, save_path: str = None):
+    """Grafica las curvas ROC y Precision-Recall para problemas 
+    binarios o multiclase convertida."""
     if not hasattr(model, "predict_proba"):
-        print(
-            "El modelo no soporta predict_proba; "
-            "no se pueden generar curvas ROC / PR."
-        )
+        print("El modelo no soporta predict_proba; no se pueden generar curvas ROC / PR.")
         return
 
     y_proba = model.predict_proba(X_test)
-    classes = model.classes_
-
-    # =========================================================
-    # BINARIO
-    # =========================================================
-
-    if len(classes) == 2:
-
-        # Buscar posición de la clase positiva
-        if pos_label not in classes:
-            raise ValueError(
-                f"pos_label={pos_label} no existe en las clases "
-                f"del modelo: {classes}"
-            )
-
-        pos_idx = np.where(classes == pos_label)[0][0]
-        y_scores = y_proba[:, pos_idx]
-
-        y_binary = (np.asarray(y_test) == pos_label).astype(int)
-
-        # ROC
-        fpr, tpr, _ = roc_curve(
-            y_binary,
-            y_scores
-        )
-
-        roc_auc = auc(fpr, tpr)
-
-        # PR
-        precision, recall, _ = precision_recall_curve(
-            y_binary,
-            y_scores
-        )
-
-        pr_auc = average_precision_score(
-            y_binary,
-            y_scores
-        )
-
-        fig, (ax1, ax2) = plt.subplots(
-            1, 2,
-            figsize=(14, 5)
-        )
-
-        # ROC
-        ax1.plot(
-            fpr,
-            tpr,
-            lw=2,
-            label=f"ROC (AUC = {roc_auc:.3f})"
-        )
-
-        ax1.plot(
-            [0, 1],
-            [0, 1],
-            lw=2,
-            linestyle="--"
-        )
-
-        ax1.set_xlim([0.0, 1.0])
-        ax1.set_ylim([0.0, 1.05])
-        ax1.set_xlabel("False Positive Rate")
-        ax1.set_ylabel("True Positive Rate")
-        ax1.set_title("ROC Curve")
-        ax1.legend(loc="lower right")
-        ax1.grid(True, linestyle="--", alpha=0.6)
-
-        # PR
-        ax2.plot(
-            recall,
-            precision,
-            lw=2,
-            label=f"PR (AP = {pr_auc:.3f})"
-        )
-
-        ax2.set_xlim([0.0, 1.0])
-        ax2.set_ylim([0.0, 1.05])
-        ax2.set_xlabel("Recall")
-        ax2.set_ylabel("Precision")
-        ax2.set_title("Precision-Recall Curve")
-        ax2.legend(loc="lower left")
-        ax2.grid(True, linestyle="--", alpha=0.6)
-
-    # =========================================================
-    # MULTICLASE
-    # =========================================================
-
+    
+    # Manejo binario (columna positiva)
+    if y_proba.shape[1] == 2:
+        y_scores = y_proba[:, 1]
     else:
+        # Si es multiclase, tomamos la probabilidad de la clase dada por pos_label si existe
+        y_scores = y_proba[:, pos_label]
 
-        y_test_array = np.asarray(y_test)
+    fpr, tpr, _ = roc_curve(y_test, y_scores, pos_label=pos_label)
+    roc_auc = auc(fpr, tpr)
 
-        # ROC AUC macro OvR
-        roc_auc_macro = roc_auc_score(
-            y_test_array,
-            y_proba,
-            multi_class="ovr",
-            average="macro"
-        )
+    precision, recall, _ = precision_recall_curve(y_test, y_scores, pos_label=pos_label)
+    pr_auc = average_precision_score(y_test == pos_label, y_scores)
 
-        # AP macro OvR
-        ap_scores = []
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
 
-        fig, (ax1, ax2) = plt.subplots(
-            1, 2,
-            figsize=(14, 5)
-        )
+    # ROC
+    ax1.plot(fpr, tpr, color="darkorange", lw=2, label=f"ROC curve (AUC = {roc_auc:.3f})")
+    ax1.plot([0, 1], [0, 1], color="navy", lw=2, linestyle="--")
+    ax1.set_xlim([0.0, 1.0])
+    ax1.set_ylim([0.0, 1.05])
+    ax1.set_xlabel("Tasa de Falsos Positivos (FPR)")
+    ax1.set_ylabel("Tasa de Verdaderos Positivos (TPR)")
+    ax1.set_title("Curva ROC")
+    ax1.legend(loc="lower right")
+    ax1.grid(True, linestyle="--", alpha=0.6)
 
-        for i, cls in enumerate(classes):
-
-            # One-vs-Rest
-            y_binary = (
-                y_test_array == cls
-            ).astype(int)
-
-            y_scores = y_proba[:, i]
-
-            # ---------------------------------------------
-            # ROC
-            # ---------------------------------------------
-
-            fpr, tpr, _ = roc_curve(
-                y_binary,
-                y_scores
-            )
-
-            roc_auc_cls = auc(
-                fpr,
-                tpr
-            )
-
-            ax1.plot(
-                fpr,
-                tpr,
-                lw=1,
-                alpha=0.5,
-                label=f"Clase {cls} (AUC={roc_auc_cls:.3f})"
-            )
-
-            # ---------------------------------------------
-            # Precision-Recall
-            # ---------------------------------------------
-
-            precision, recall, _ = precision_recall_curve(
-                y_binary,
-                y_scores
-            )
-
-            ap_cls = average_precision_score(
-                y_binary,
-                y_scores
-            )
-
-            ap_scores.append(ap_cls)
-
-            ax2.plot(
-                recall,
-                precision,
-                lw=1,
-                alpha=0.5,
-                label=f"Clase {cls} (AP={ap_cls:.3f})"
-            )
-
-        ap_macro = np.mean(ap_scores)
-
-        # ROC
-        ax1.plot(
-            [0, 1],
-            [0, 1],
-            linestyle="--",
-            lw=2
-        )
-
-        ax1.set_xlim([0.0, 1.0])
-        ax1.set_ylim([0.0, 1.05])
-        ax1.set_xlabel("False Positive Rate")
-        ax1.set_ylabel("True Positive Rate")
-        ax1.set_title(
-            f"ROC OvR — Macro AUC = {roc_auc_macro:.3f}"
-        )
-
-        # PR
-        ax2.set_xlim([0.0, 1.0])
-        ax2.set_ylim([0.0, 1.05])
-        ax2.set_xlabel("Recall")
-        ax2.set_ylabel("Precision")
-        ax2.set_title(
-            f"Precision-Recall OvR — Macro AP = {ap_macro:.3f}"
-        )
-
-        # Con 23 clases, la leyenda puede ser enorme
-        ax1.legend(
-            loc="lower right",
-            fontsize=7
-        )
-
-        ax2.legend(
-            loc="lower left",
-            fontsize=7
-        )
-
-        ax1.grid(True, linestyle="--", alpha=0.6)
-        ax2.grid(True, linestyle="--", alpha=0.6)
+    # Precision-Recall
+    ax2.plot(recall, precision, color="purple", lw=2, label=f"PR curve (AP = {pr_auc:.3f})")
+    ax2.set_xlim([0.0, 1.0])
+    ax2.set_ylim([0.0, 1.05])
+    ax2.set_xlabel("Recall")
+    ax2.set_ylabel("Precision")
+    ax2.set_title("Curva Precision-Recall")
+    ax2.legend(loc="lower left")
+    ax2.grid(True, linestyle="--", alpha=0.6)
 
     plt.tight_layout()
-
     if save_path:
-        directory = os.path.dirname(save_path)
-
-        if directory:
-            os.makedirs(
-                directory,
-                exist_ok=True
-            )
-
-        plt.savefig(
-            save_path,
-            dpi=300
-        )
+        os.makedirs(os.path.dirname(save_path), exist_ok=True)
+        plt.savefig(save_path, dpi=300)
         plt.close()
-
     else:
         plt.show()
