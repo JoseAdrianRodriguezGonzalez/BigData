@@ -42,13 +42,14 @@ def main():
 
     # Particion estratificada 70/10/20
     X_train, X_val, X_test, y_train, y_val, y_test = train_val_test_split(X, y)
+# Duplicados exactos entre train y test
+    feature_cols = X_train.columns
 
 
 # ============================================================
 # Eliminar duplicados entre TRAIN y TEST
 # ============================================================
 
-    feature_cols = X_train.columns
 
     train_hash = pd.util.hash_pandas_object(
         X_train[feature_cols],
