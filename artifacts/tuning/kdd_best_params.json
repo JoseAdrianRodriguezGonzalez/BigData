@@ -34,14 +34,14 @@
     "catboost": {
         "best_f1_macro": 0.8511743494344494,
         "best_params": {
-            "iterations": 713,
-            "learning_rate": 0.07334833335700207,
-            "depth": 8,
-            "l2_leaf_reg": 2.2412316176334115,
-            "random_strength": 0.004554709224305582
-        },
+            "iterations": 500,
+            "learning_rate": 0.1,
+            "depth": 8
+          },
         "tuning_fraction": 0.1,
         "tuning_samples": 68589,
         "validation_samples": 97969
     }
 }
+
+    
