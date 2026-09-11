@@ -1,0 +1,44 @@
+{
+    "accuracy": 0.9999460787980095,
+    "f1_weighted": 0.9999462255824229,
+    "f1_macro": 0.9963038852358017,
+    "log_loss": 0.0007252188530887257,
+    "confusion_matrix": [
+        [
+            572793,
+            27
+        ],
+        [
+            4,
+            2089
+        ]
+    ],
+    "classification_report": {
+        "False": {
+            "precision": 0.9999930167232021,
+            "recall": 0.9999528647742747,
+            "f1-score": 0.9999729403456827,
+            "support": 572820.0
+        },
+        "True": {
+            "precision": 0.9872400756143668,
+            "recall": 0.998088867654085,
+            "f1-score": 0.9926348301259207,
+            "support": 2093.0
+        },
+        "accuracy": 0.9999460787980095,
+        "macro avg": {
+            "precision": 0.9936165461687845,
+            "recall": 0.9990208662141798,
+            "f1-score": 0.9963038852358017,
+            "support": 574913.0
+        },
+        "weighted avg": {
+            "precision": 0.9999465889928484,
+            "recall": 0.9999460787980095,
+            "f1-score": 0.9999462255824229,
+            "support": 574913.0
+        }
+    },
+    "classification_report_text": "              precision    recall  f1-score   support\n\n       False       1.00      1.00      1.00    572820\n        True       0.99      1.00      0.99      2093\n\n    accuracy                           1.00    574913\n   macro avg       0.99      1.00      1.00    574913\nweighted avg       1.00      1.00      1.00    574913\n"
+}
