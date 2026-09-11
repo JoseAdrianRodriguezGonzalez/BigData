@@ -87,7 +87,7 @@
         "dst_host_srv_rerror_rate": 0,
         "label": 0
     },
-    "duplicates": 3823439,
+    "duplicates": 3823448,
     "categorical_consistency": {
         "protocol_type": [
             "tcp",
@@ -178,56 +178,10 @@
             "RSTR",
             "RSTOS0",
             "SH"
-        ],
-        "label": [
-            "normal",
-            "buffer_overflow",
-            "loadmodule",
-            "perl",
-            "neptune",
-            "smurf",
-            "guess_passwd",
-            "pod",
-            "teardrop",
-            "portsweep",
-            "ipsweep",
-            "land",
-            "ftp_write",
-            "back",
-            "imap",
-            "satan",
-            "phf",
-            "nmap",
-            "multihop",
-            "warezmaster",
-            "warezclient",
-            "spy",
-            "rootkit"
         ]
     },
     "target": {
-        "smurf": 2807886,
-        "neptune": 1072017,
-        "normal": 972781,
-        "satan": 15892,
-        "ipsweep": 12481,
-        "portsweep": 10413,
-        "nmap": 2316,
-        "back": 2203,
-        "warezclient": 1020,
-        "teardrop": 979,
-        "pod": 264,
-        "guess_passwd": 53,
-        "buffer_overflow": 30,
-        "land": 21,
-        "warezmaster": 20,
-        "imap": 12,
-        "rootkit": 10,
-        "loadmodule": 9,
-        "ftp_write": 8,
-        "multihop": 7,
-        "phf": 4,
-        "perl": 3,
-        "spy": 2
+        "1": 3925650,
+        "0": 972781
     }
 }
