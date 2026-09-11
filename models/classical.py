@@ -1,4 +1,4 @@
-from sklearn.svm import SVC
+from sklearn.svm import SVC,LinearSVC
 from sklearn.naive_bayes import GaussianNB, MultinomialNB
 from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
@@ -10,13 +10,33 @@ from models.base import BaseModel
 class SVMModel(BaseModel):
     def sample_params(self, trial: optuna.Trial) -> dict:
         return {
-            "svm_c": trial.suggest_float("svm_c", 1e-2, 1e2, log=True)
+            "svm_c": trial.suggest_float(
+                "svm_c", 1e-2, 1e2, log=True
+            )
         }
 
     def build(self, params: dict):
-        return SVC(C=params["svm_c"], probability=True, random_state=42)
+        return SVC(
+            C=params["svm_c"],
+            probability=False,
+            random_state=42
+        )
 
 
+class LinearSVMModel(BaseModel):
+    def sample_params(self, trial: optuna.Trial) -> dict:
+        return {
+            "svm_c": trial.suggest_float(
+                "svm_c", 1e-3, 1e2, log=True
+            )
+        }
+
+    def build(self, params: dict):
+        return LinearSVC(
+            C=params["svm_c"],
+            max_iter=5000,
+            random_state=42
+        )
 class BayesGaussModel(BaseModel):
     def sample_params(self, trial: optuna.Trial) -> dict:
         return {
