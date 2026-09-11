@@ -77,10 +77,9 @@ class CatBoostModel(BaseModel):
             iterations=params["iterations"],
             learning_rate=params["learning_rate"],
             depth=params["depth"],
-            l2_leaf_reg=params["l2_leaf_reg"],
-            random_strength=params["random_strength"],
+    eval_metric="TotalF1",
             loss_function="MultiClass",
-            verbose=False,
+            verbose=100,
             random_seed=42,
             thread_count=-1
         )
