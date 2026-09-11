@@ -17,11 +17,11 @@ DATASET_MODELOS = {
     ],
 
     "higgs": [
+        "xgboost",
+        "catboost",
+        "lightgbm"
         "gradientboost",
         "randomforest",
-        "xgboost",
-        "adaboost",
-        "arbol",
     ],
 
     "kdd": [
