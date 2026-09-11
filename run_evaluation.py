@@ -91,7 +91,9 @@ def main():
     test_metrics = compute_classification_metrics(fitted_model, X_test, y_test)
     print("\nReporte de Clasificacion en Conjunto de Test:")
     print(test_metrics["classification_report_text"])
-
+    test_path = os.path.join(args.output_dir,f"{args.dataset}_{model_key}_table.csv")
+    with open(test_path, "w", encoding="utf-8") as f:
+        json.dump(test_metrics, f, indent=4, default=lambda x: x.tolist())
     # Grafica Matriz de Confusion
     cm_plot_path = os.path.join(plots_dir, f"{args.dataset}_{model_key}_confusion_matrix.png")
     plot_confusion_matrix(test_metrics["confusion_matrix"], save_path=cm_plot_path)
