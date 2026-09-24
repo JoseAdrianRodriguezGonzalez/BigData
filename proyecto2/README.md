@@ -14,6 +14,9 @@ Les muestro y adjunto el articulo que subi en el 2026 del RestMEX, aunque el pro
 Son seis parte,así que perfectamente se pueden repartir en 6 personas
 
 
+aquí les dejo el repositorio de BERTopic
+[BERTopic](https://github.com/MaartenGr/BERTopic)
+
 # Configuración del entorno
 >[!CAUTION]
 > Un IDE les ahorra todas estas instalaciones
