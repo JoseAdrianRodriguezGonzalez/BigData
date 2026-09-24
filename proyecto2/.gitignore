@@ -1,0 +1,20 @@
+# sbt
+target/
+project/target/
+project/project/
+# Scala
+.metals/
+.bloop/
+.vscode/
+# IntelliJ IDEA
+.idea/
+*.iml
+# Eclipse
+.classpath
+.project
+.settings/
+# OS
+.DS_Store
+Thumbs.db
+# Logs
+*.log
