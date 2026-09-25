@@ -31,7 +31,7 @@ Este proyecto utiliza:
 
 ## 1. Instalar Java
 
-Se requiere **JDK 17**.
+Se requiere **JDK 21**.
 
 ### Linux — Debian/Ubuntu
 
@@ -46,7 +46,7 @@ Comprobar:
 java -version
 ```
 
-Debe aparecer una versión `17.x`.
+Debe aparecer una versión `21.x`.
 
 ### Windows
 
@@ -205,7 +205,7 @@ run
 
 | Herramienta  | Versión |
 | ------------ | ------- |
-| Java         | 17      |
+| Java         | 21      |
 | Scala        | 2.12.18 |
 | Apache Spark | 3.5.1   |
 | sbt          | 1.x     |
