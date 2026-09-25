@@ -6,6 +6,7 @@ project/project/
 .metals/
 .bloop/
 .vscode/
+.bsp/
 # IntelliJ IDEA
 .idea/
 *.iml
