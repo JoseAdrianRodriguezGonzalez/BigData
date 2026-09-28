@@ -1,0 +1,7 @@
+Variable,Tipo de dato,Valores faltantes,% faltantes,Indices con valores faltantes,Valores unicos,Valores repetidos,% filas con encoding sospechoso
+Title,StringType,2,0.001,353 | 138105,142966,65084,0.69
+Review,StringType,0,0.0,,207841,210,2.48
+Polarity,DoubleType,0,0.0,,5,,0.0
+Town,StringType,0,0.0,,40,,0.0
+Region,StringType,0,0.0,,19,,0.0
+Type,StringType,0,0.0,,3,,0.0
