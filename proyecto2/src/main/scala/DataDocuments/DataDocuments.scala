@@ -1,8 +1,15 @@
 // EN esta seccion, se colocan los tipos de datos 
 // ESte primero, es el documento como tal, es decir, un comentario
+package  DataDocuments
 case class Document(
-  id:String,
-  text: String
+  id:Long,
+  title:String,
+  text: String,
+  polarity: Double,
+  town: String,
+  region:String,
+  documentType:String
+
   )
 //Este es el documento tokenizado
 case class TokenizedDocument(
