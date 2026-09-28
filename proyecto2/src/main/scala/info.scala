@@ -6,7 +6,7 @@ import java.io.{File, PrintWriter}
 import scala.collection.mutable
 import scala.collection.JavaConverters._
 
-object Main extends Serializable {
+object Info extends Serializable {
   val mojibakeRegex = """\S*[ÃÂ]\S*|\S*;[a-z]\S*""".r
 
   def findMojibake(s: String): Array[String] =
