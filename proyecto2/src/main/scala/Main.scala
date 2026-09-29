@@ -2,6 +2,9 @@ import org.apache.spark.sql.SparkSession
 import DataDocuments.Document
 import preprocessing.BasicTextNormalizer
 import preprocessing.TextPipeline 
+import preprocessing.BasicTokenizer
+import preprocessing.SpanishStopwordFilter
+import preprocessing.BasicTokenizerFilter
 object Main {
   def main(args: Array[String]): Unit = {
     //configruaicon inicial de spark 
@@ -20,12 +23,19 @@ object Main {
           documentType = row.getAs[String]("Type")
         )
     }
-
+    //Lee y formate a RDD 
     documents.take(10).foreach(println)
+    //Aplica una peque;a normalizacion 
+    //Tokenizacion 
     val normalizer =new BasicTextNormalizer()
-    val pipeline =new TextPipeline(normalizer)
-    val processedDocuments=documents.map(pipeline.process)
-    processedDocuments.take(10).foreach(println)
+    val tokenizer = new BasicTokenizer()
+    val stopwords = new SpanishStopwordFilter()
+    val filterTokens= new BasicTokenizerFilter()
+    val pipeline =new TextPipeline(normalizer,tokenizer,stopwords,filterTokens)
+    val tokenizedDocuments = documents.map(pipeline.process)
+    tokenizedDocuments.take(10).foreach(println)
+    //Tokenizacion 
+
     spark.stop()
   }
   
