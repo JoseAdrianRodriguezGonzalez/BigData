@@ -1,28 +1,31 @@
-// EN esta seccion, se colocan los tipos de datos 
+// EN esta seccion, se colocan los tipos de datos
 // ESte primero, es el documento como tal, es decir, un comentario
-package  DataDocuments
+package DataDocuments
 case class Document(
-  id:Long,
-  title:String,
-  text: String,
-  polarity: Double,
-  town: String,
-  region:String,
-  documentType:String
-
-  )
+    id: Long,
+    title: String,
+    text: String,
+    polarity: Double,
+    town: String,
+    region: String,
+    documentType: String
+)
 //Este es el documento tokenizado
 case class TokenizedDocument(
-  id:Long,
-  tokens:Seq[String]
-  )
+    id: Long,
+    tokens: Seq[String]
+)
 //aqui son los topicois
 case class Topic(
-  id:Int,
-  words: Seq[(String,Double)]
+    id: Int,
+    words: Seq[(String, Double)]
 )
 case class DocumentTopic(
-  DocumentId: String,
-  topicId: Int,
-  ProbabilityId: Double
-  )
+    DocumentId: String,
+    topicId: Int,
+    ProbabilityId: Double
+)
+case class VocabularyData(
+    tokenToId: Map[String, Int],
+    idToToken: Map[Int, String]
+)
