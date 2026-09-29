@@ -7,7 +7,7 @@ import preprocessing.{
   SpanishStopwordFilter,
   BasicTokenizerFilter
 }
-import vocabulary.Vocabulary
+import vocabulary.{Vocabulary, BagOfWords}
 object Main {
   def main(args: Array[String]): Unit = {
     // configruaicon inicial de spark
@@ -16,6 +16,7 @@ object Main {
       .appName("TopicModelling")
       .master("local[*]")
       .getOrCreate()
+    // lee el csv
     val reviews = spark.read
       .option("header", "true")
       .option("inferSchema", "true")
@@ -24,6 +25,7 @@ object Main {
       .csv("data/restmex.csv")
     reviews.printSchema()
 
+//lo convertimos a un RDD valido
     val documents = reviews.rdd.zipWithIndex().map { case (row, index) =>
       Document(
         id = index,
@@ -35,24 +37,32 @@ object Main {
         documentType = row.getAs[String]("Type")
       )
     }
-    // Lee y formate a RDD
-    documents.take(10).foreach(println)
+//    documents.take(10).foreach(println)
     // Aplica una peque;a normalizacion
     // Tokenizacion
+    // eliminacion de stopwords
+    // y filtrado de tokens posterior
+    // y sejecutan dentro del pipeline el conjunto T transformaciones
     val normalizer = new BasicTextNormalizer()
     val tokenizer = new BasicTokenizer()
     val stopwords = new SpanishStopwordFilter()
     val filterTokens = new BasicTokenizerFilter()
+    // se define el objeto y se mapea en cada documento el functor
     val pipeline =
       new TextPipeline(normalizer, tokenizer, stopwords, filterTokens)
     val tokenizedDocuments = documents.map(pipeline.process)
-    tokenizedDocuments.take(10).foreach(println)
+
+    //    tokenizedDocuments.take(10).foreach(println)
+
+    // Construimos el vocabulario
     val vocabulary = Vocabulary.build(tokenizedDocuments, 2)
     println(s"Vocabulary size ${vocabulary.tokenToId.size}")
     vocabulary.tokenToId.toSeq.sortBy(_._2).take(20).foreach {
       case (token, id) => println(s"$id ->$token")
     }
+    val bowDocuments = BagOfWords.build(tokenizedDocuments, vocabulary)
 
+    bowDocuments.take(5).foreach(println)
     spark.stop()
   }
 

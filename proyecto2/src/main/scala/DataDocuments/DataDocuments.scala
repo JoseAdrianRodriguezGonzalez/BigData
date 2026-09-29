@@ -29,3 +29,7 @@ case class VocabularyData(
     tokenToId: Map[String, Int],
     idToToken: Map[Int, String]
 )
+case class BowDocument(
+    id: Long,
+    counts: Map[Int, Int]
+)
