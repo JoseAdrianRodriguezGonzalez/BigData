@@ -16,6 +16,20 @@ case class TokenizedDocument(
     tokens: Seq[String]
 )
 //aqui son los topicois
+case class VocabularyData(
+    tokenToId: Map[String, Int],
+    idToToken: Map[Int, String]
+)
+case class BowDocument(
+    id: Long,
+    counts: Map[Int, Int]
+)
+
+case class TfidfDocument(
+    id: Long,
+    weights: Map[Int, Double]
+)
+
 case class Topic(
     id: Int,
     words: Seq[(String, Double)]
@@ -24,12 +38,4 @@ case class DocumentTopic(
     DocumentId: String,
     topicId: Int,
     ProbabilityId: Double
-)
-case class VocabularyData(
-    tokenToId: Map[String, Int],
-    idToToken: Map[Int, String]
-)
-case class BowDocument(
-    id: Long,
-    counts: Map[Int, Int]
 )

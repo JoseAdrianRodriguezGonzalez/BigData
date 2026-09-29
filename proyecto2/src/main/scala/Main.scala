@@ -7,7 +7,7 @@ import preprocessing.{
   SpanishStopwordFilter,
   BasicTokenizerFilter
 }
-import vocabulary.{Vocabulary, BagOfWords}
+import vocabulary.{Vocabulary, BagOfWords, Tfidf}
 object Main {
   def main(args: Array[String]): Unit = {
     // configruaicon inicial de spark
@@ -61,8 +61,8 @@ object Main {
       case (token, id) => println(s"$id ->$token")
     }
     val bowDocuments = BagOfWords.build(tokenizedDocuments, vocabulary)
-
-    bowDocuments.take(5).foreach(println)
+    val tfidf = Tfidf.build(bowDocuments)
+    tfidf.take(5).foreach(println)
     spark.stop()
   }
 
