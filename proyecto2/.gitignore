@@ -1,3 +1,5 @@
+# Data
+data/
 # sbt
 target/
 project/target/
