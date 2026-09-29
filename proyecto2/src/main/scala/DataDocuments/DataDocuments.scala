@@ -13,7 +13,7 @@ case class Document(
   )
 //Este es el documento tokenizado
 case class TokenizedDocument(
-  id:String,
+  id:Long,
   tokens:Seq[String]
   )
 //aqui son los topicois
