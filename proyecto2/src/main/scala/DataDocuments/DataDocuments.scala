@@ -39,3 +39,8 @@ case class DocumentTopic(
     topicId: Int,
     ProbabilityId: Double
 )
+case class CoOccurrence(
+    word1: Int,
+    word2: Int,
+    count: Long
+)

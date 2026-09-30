@@ -65,25 +65,15 @@ object Main {
     val tfidf = Tfidf.build(bowDocuments)
     tfidf.take(5).foreach(println)
     val ldaModel =
-      LDAModel.build(
-        bowDocuments,
-        vocabularySize = vocabulary.tokenToId.size,
-        numTopics = 10,
-        maxIterations = 20
-      )
-    val topics = ldaModel.describeTopics(10)
-
-    topics.zipWithIndex.foreach { case ((wordIds, weights), topicId) =>
-
-      println(s"\nTopic $topicId")
-
-      wordIds.zip(weights).foreach { case (wordId, weight) =>
-        val word = vocabulary.idToToken(wordId)
-
-        println(
-          f"  $word%-20s $weight%.4f"
-        )
+      LDAModel.build(bowDocuments,vocabularySize = vocabulary.tokenToId.size,numTopics = 10, maxIterations = 20)
+    val topics = LDAModel.extractTopics(ldaModel,vocabulary,wordsPerTopic=10) 
+    topics.foreach { topic =>
+      println(s"\nTopic ${topic.id}")
+      topic.words.foreach{
+        case (word,weight)=>
+          println(f" $word%-20s $weight%.4f")
       }
+      
     }
     spark.stop()
   }
