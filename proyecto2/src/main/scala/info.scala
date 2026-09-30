@@ -36,7 +36,7 @@ object Main extends Serializable {
       .option("inferSchema", "true")
       .option("multiLine", "true")
       .option("escape", "\"")
-      .csv("Rest-Mex_2025_train.csv") //df
+      .csv("data/Rest-Mex_2025_train.csv") //df
 
     val columnas = dfRaw.columns
 
@@ -224,4 +224,12 @@ object Main extends Serializable {
         val etiquetas = conteos.map(_.get(0).toString).toSeq
         val valores = conteos.map(_.getAs[Long]("count"): Number).toSeq
         guardarBarChart(s"Distribución de valores — $c", "Número de filas", etiquetas, valores, s"grafica_distribucion_${c.toLowerCase}")}}
+
+    // Analisis de Distribuciones de Type & Polarity
+    val carpetaDistribucion = "info_data/distribucion"
+
+    DistributionAnalysis.analyze(
+      df,
+      carpetaDistribucion
+    )
     spark.stop()}}
