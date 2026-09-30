@@ -9,6 +9,7 @@ import preprocessing.{
   BasicTokenizerFilter
 }
 import vocabulary.{Vocabulary, BagOfWords, Tfidf}
+import topics.BertfreeEmbedding
 object Main {
   def main(args: Array[String]): Unit = {
     // configruaicon inicial de spark
@@ -64,9 +65,12 @@ object Main {
     val bowDocuments = BagOfWords.build(tokenizedDocuments, vocabulary)
     val tfidf = Tfidf.build(bowDocuments)
     tfidf.take(5).foreach(println)
+    /*
+     * con LDA
+     *
     val ldaModel =
       LDAModel.build(bowDocuments,vocabularySize = vocabulary.tokenToId.size,numTopics = 10, maxIterations = 20)
-    val topics = LDAModel.extractTopics(ldaModel,vocabulary,wordsPerTopic=10) 
+    val topics = LDAModel.extractTopics(ldaModel,vocabulary,wordsPerTopic=10)
     topics.foreach { topic =>
       println(s"\nTopic ${topic.id}")
       topic.words.foreach{
@@ -74,6 +78,27 @@ object Main {
           println(f" $word%-20s $weight%.4f")
       }
       
+    } */
+    /*
+     *Con BERTfree
+     * */
+    val clusters = BertfreeEmbedding.build(
+      tfidf,
+      vocabulary.tokenToId.size,
+      dimensions = 100,
+      numClusters = 10
+    )
+    val topics = BertfreeEmbedding.extractTopics(
+      clusters,
+      bowDocuments,
+      vocabulary,
+      wordsPerTopic = 10
+    )
+    topics.foreach { topic =>
+      println(s"\nTopic ${topic.id}")
+      topic.words.foreach { case (word, score) =>
+        println(f" $word%-20s $score%.4f")
+      }
     }
     spark.stop()
   }
