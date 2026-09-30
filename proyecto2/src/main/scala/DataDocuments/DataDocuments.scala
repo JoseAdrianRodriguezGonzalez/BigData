@@ -44,3 +44,11 @@ case class CoOccurrence(
     word2: Int,
     count: Long
 )
+case class ReducedDocument(
+    id: Long,
+    features: org.apache.spark.mllib.linalg.Vector
+)
+case class DocumentCluster(
+    documentId: Long,
+    clusterId: Int
+)
