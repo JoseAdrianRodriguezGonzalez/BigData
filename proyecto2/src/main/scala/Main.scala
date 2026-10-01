@@ -10,6 +10,8 @@ import preprocessing.{
 }
 import vocabulary.{Vocabulary, BagOfWords, Tfidf}
 import topics.BertfreeEmbedding
+import Analysis.PopularDestinations
+
 object Main {
   def main(args: Array[String]): Unit = {
     // configruaicon inicial de spark
@@ -26,6 +28,10 @@ object Main {
       .option("escape", "\"")
       .csv("data/restmex.csv")
     reviews.printSchema()
+
+// Destinos populares
+    println("\n==== Analisis de Destinos Populares ====")
+    PopularDestinations.ejecutar(reviews)
 
 //lo convertimos a un RDD valido
     val documents = reviews.rdd.zipWithIndex().map { case (row, index) =>
