@@ -42,7 +42,7 @@ object PopularDestinations {
             // Se guarda el csv
             val archivo = new File(
                 dir,
-                "resultados.csv"
+                "popular_destinations.csv"
             )
 
             val pw = new PrintWriter(
@@ -70,7 +70,7 @@ object PopularDestinations {
             // Destino final
             println("\n=== Analizis terminado ===")
             println("Resultados guardados exitosamente en:")
-            println("info_data/popular_destinations/resultados.csv")
+            println("info_data/popular_destinations/popular_destinations.csv")
         }
         
         catch {
