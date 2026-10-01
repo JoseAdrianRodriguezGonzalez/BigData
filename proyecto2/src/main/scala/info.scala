@@ -5,6 +5,7 @@ import org.knowm.xchart.style.Styler._
 import java.io.{File, PrintWriter}
 import scala.collection.mutable
 import scala.collection.JavaConverters._
+import BalancingMethods._
 
 object Info extends Serializable {
   val mojibakeRegex = """\S*[ÃÂ]\S*|\S*;[a-z]\S*""".r
@@ -36,7 +37,7 @@ object Info extends Serializable {
       .option("inferSchema", "true")
       .option("multiLine", "true")
       .option("escape", "\"")
-      .csv("Rest-Mex_2025_train.csv") //df
+      .csv("data/Rest-Mex_2025_train.csv") //df
 
     val columnas = dfRaw.columns
 
@@ -224,4 +225,75 @@ object Info extends Serializable {
         val etiquetas = conteos.map(_.get(0).toString).toSeq
         val valores = conteos.map(_.getAs[Long]("count"): Number).toSeq
         guardarBarChart(s"Distribución de valores — $c", "Número de filas", etiquetas, valores, s"grafica_distribucion_${c.toLowerCase}")}}
-    spark.stop()}}
+
+    // Analisis de Distribuciones de Type & Polarity
+    val carpetaDistribucion = "info_data/distribucion"
+
+    DistributionAnalysis.analyze(
+      df,
+      carpetaDistribucion
+    )
+
+    // ============================================================
+    // BALANCING PIPELINE
+    // ============================================================
+    println("\n========================================")
+    println("   BALANCING PIPELINE")
+    println("========================================")
+
+    // Filter nulls in Type and Polarity before balancing
+    val dfClean = df.filter(col("Type").isNotNull && col("Polarity").isNotNull)
+
+    // Run undersampling pipeline (default strategy)
+    val (trainOriginal, trainBalanced, test) = BalancingMethods.balancePipeline(
+      dfClean,
+      BalancingMethods.Undersampling,
+      "info_data/balance"
+    )
+
+    // Also run class weights pipeline for comparison
+    val (_, trainWeighted, _) = BalancingMethods.balancePipeline(
+      dfClean,
+      BalancingMethods.ClassWeights,
+      "info_data/balance"
+    )
+
+    // Save balanced datasets
+    val outputDataPath = "data/balanced"
+    new File(outputDataPath).mkdirs()
+
+    println(s"\nSaving balanced datasets to $outputDataPath...")
+
+    trainBalanced
+      .drop("row_index", "row_hash")
+      .write
+      .mode("overwrite")
+      .option("header", "true")
+      .csv(s"$outputDataPath/train_undersampled")
+
+    trainWeighted
+      .drop("row_index", "row_hash")
+      .write
+      .mode("overwrite")
+      .option("header", "true")
+      .csv(s"$outputDataPath/train_weighted")
+
+    trainOriginal
+      .drop("row_index", "row_hash")
+      .write
+      .mode("overwrite")
+      .option("header", "true")
+      .csv(s"$outputDataPath/train_original")
+
+    test
+      .drop("row_index", "row_hash")
+      .write
+      .mode("overwrite")
+      .option("header", "true")
+      .csv(s"$outputDataPath/test_original")
+
+    println("Balanced datasets saved successfully.")
+
+    spark.stop()
+  }
+}
