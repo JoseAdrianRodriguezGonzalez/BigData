@@ -1,12 +1,13 @@
 import org.apache.spark.sql.SparkSession
 import org.apache.spark.sql.functions._
+import org.apache.spark.sql.types.StringType
 import org.knowm.xchart._
 import org.knowm.xchart.style.Styler._
 import java.io.{File, PrintWriter}
 import scala.collection.mutable
 import scala.collection.JavaConverters._
 
-object Main extends Serializable {
+object Info extends Serializable {
   val mojibakeRegex = """\S*[ÃÂ]\S*|\S*;[a-z]\S*""".r
 
   def findMojibake(s: String): Array[String] =
@@ -23,7 +24,7 @@ object Main extends Serializable {
     val spark = SparkSession.builder()
       .appName("InformacionGeneralRestMex")
       .master("local[*]")
-      .config("spark.driver.memory", "4g") // Aseguramos buena memoria
+      .config("spark.driver.memory", "4g") // Asignar memoria
       .getOrCreate()
 
     spark.conf.set("spark.sql.shuffle.partitions", "8")
@@ -36,11 +37,28 @@ object Main extends Serializable {
       .option("inferSchema", "true")
       .option("multiLine", "true")
       .option("escape", "\"")
-      .csv("Rest-Mex_2025_train.csv") //df
+      .csv("Rest-Mex_2025_train.csv") // Lectura df
 
     val columnas = dfRaw.columns
 
-    val df = dfRaw.withColumn("row_index", monotonically_increasing_id()).cache()
+    // ---------------------------------------------------------------------------------
+    // DETECCIÓN GENÉRICA DE VALORES FALTANTES (SIN HARDCODEAR):
+    // Recorremos dinámicamente las columnas del esquema. Si la columna es de tipo String,
+    // transformamos cualquier valor vacío o que consista únicamente de espacios en blanco
+    // a 'null'. Así se detectan los 6 casos (2 celdas vacías + 4 espacios) de forma automática.
+    // ---------------------------------------------------------------------------------
+    val dfNormalizado = dfRaw.schema.fields.foldLeft(dfRaw) { (accDf, campo) =>
+      if (campo.dataType == StringType) {
+        accDf.withColumn(
+          campo.name,
+          when(trim(col(campo.name)) === "", lit(null)).otherwise(col(campo.name))
+        )
+      } else {
+        accDf
+      }
+    }
+
+    val df = dfNormalizado.withColumn("row_index", monotonically_increasing_id()).cache()
     val n = df.count()
 
     println("No. registros: " + n)
@@ -53,7 +71,6 @@ object Main extends Serializable {
     val totalNulos = nulosPorColumna.values.sum
     val hayNulos = totalNulos > 0
     println("\n¿Hay valores nulos?: " + hayNulos)
-
     if (hayNulos) {
       println("Cantidad: " + totalNulos)
       println("\nValores faltantes (cantidad y %):")
@@ -66,9 +83,11 @@ object Main extends Serializable {
       val filasConNulos = df.filter(columnas.map(c => col(c).isNull).reduce(_ || _))
       filasConNulos.collect().foreach { fila =>
         println("\nFila (row_index): " + fila.getAs[Long]("row_index"))
-        columnas.foreach { c => println(f"$c%-10s ${fila.getAs[Any](c)}") }}
+        columnas.foreach { c => println(f"$c%-10s ${fila.getAs[Any](c)}") }
+      }
     } else {
-      println("No hay valores nulos\n")}
+      println("No hay valores nulos\n")
+    }
 
     val nUnicosPorColumna = columnas.map(c => c -> df.select(c).filter(col(c).isNotNull).distinct().count()).toMap
     println("\nValores únicos:")
@@ -89,7 +108,7 @@ object Main extends Serializable {
       conteos.unpersist()
     }
 
-    println("\nDuplicados:") //Duplicados hash x md5
+    println("\nDuplicados:") // Duplicados hash x md5 - Concatenación de todas las columnas y hash md5
     val dfHash = df.withColumn("row_hash", md5(concat_ws("||", columnas.map(c => coalesce(col(c).cast("string"), lit(""))): _*)))
     
     val grupos = dfHash.groupBy("row_hash")
@@ -155,7 +174,7 @@ object Main extends Serializable {
       longitudes.unpersist()
     }
 
-    //Graficas y csv
+    // Graficas y csv
     val carpetaSalida = "info_data"
     new File(carpetaSalida).mkdirs()
 
@@ -180,7 +199,7 @@ object Main extends Serializable {
     val writerResumen = new PrintWriter(new File(s"$carpetaSalida/tabla_resumen_general.csv"))
     try { writerResumen.println(encabezadoResumen.mkString(",")); filasResumen.foreach(writerResumen.println) } finally writerResumen.close()
 
-    val encabezadoDup = Seq("Filas duplicadas") ++ columnas //df con los indices de hash
+    val encabezadoDup = Seq("Filas duplicadas") ++ columnas // df con los indices de hash
     val gruposIndicesStr = grupos.map(_.getAs[Seq[Long]]("indices").mkString(" | "))
     val filasDup = grupos.zip(gruposIndicesStr).map { case (filaGrp, strIndices) =>
       val primerIdx = filaGrp.getAs[Seq[Long]]("indices").head
@@ -195,7 +214,7 @@ object Main extends Serializable {
       chart.getStyler.setLegendVisible(false)
       chart.getStyler.setXAxisLabelRotation(45)
       chart.getStyler.setYAxisLogarithmic(logY)
-      if (logY) { chart.getStyler.setYAxisMin(1.0) } //Investigar
+      if (logY) { chart.getStyler.setYAxisMin(1.0) } // Investigar
       
       chart.addSeries(titulo, etiquetas.asJava, valores.asJava)
       BitmapEncoder.saveBitmap(chart, s"$carpetaSalida/$archivo", BitmapEncoder.BitmapFormat.PNG)
@@ -217,11 +236,17 @@ object Main extends Serializable {
       chart.addSeries(c, etiquetas.asJava, conteos.map(l => l: Number).toSeq.asJava)
       BitmapEncoder.saveBitmap(chart, s"$carpetaSalida/grafica_longitud_${c.toLowerCase}", BitmapEncoder.BitmapFormat.PNG)
     }
+
     columnas.foreach { c =>
       val proporcionUnicos = nUnicosPorColumna(c).toDouble / n
       if (proporcionUnicos <= umbralCardinalidad) {
         val conteos = df.filter(col(c).isNotNull).groupBy(c).count().orderBy(desc("count")).collect()
         val etiquetas = conteos.map(_.get(0).toString).toSeq
         val valores = conteos.map(_.getAs[Long]("count"): Number).toSeq
-        guardarBarChart(s"Distribución de valores — $c", "Número de filas", etiquetas, valores, s"grafica_distribucion_${c.toLowerCase}")}}
-    spark.stop()}}
+        guardarBarChart(s"Distribución de valores — $c", "Número de filas", etiquetas, valores, s"grafica_distribucion_${c.toLowerCase}")
+      }
+    }
+
+    spark.stop()
+  }
+}
