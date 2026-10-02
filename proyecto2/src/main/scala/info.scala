@@ -41,12 +41,6 @@ object Info extends Serializable {
 
     val columnas = dfRaw.columns
 
-    // ---------------------------------------------------------------------------------
-    // DETECCIÓN GENÉRICA DE VALORES FALTANTES (SIN HARDCODEAR):
-    // Recorremos dinámicamente las columnas del esquema. Si la columna es de tipo String,
-    // transformamos cualquier valor vacío o que consista únicamente de espacios en blanco
-    // a 'null'. Así se detectan los 6 casos (2 celdas vacías + 4 espacios) de forma automática.
-    // ---------------------------------------------------------------------------------
     val dfNormalizado = dfRaw.schema.fields.foldLeft(dfRaw) { (accDf, campo) =>
       if (campo.dataType == StringType) {
         accDf.withColumn(
