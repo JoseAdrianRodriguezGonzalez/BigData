@@ -10,6 +10,7 @@ import preprocessing.{
 }
 import vocabulary.{Vocabulary, BagOfWords, Tfidf}
 import topics.BertfreeEmbedding
+
 object Main {
   def main(args: Array[String]): Unit = {
     // configruaicon inicial de spark
@@ -82,6 +83,44 @@ object Main {
     /*
      *Con BERTfree
      * */
+
+     println("mi parte")
+    val domainStopWords = Set(
+  "hotel", "servicio", "comida", "habitación", "habitaciones", 
+  "restaurante", "personal", "mala", "experiencia", "personas", "clientes",
+  "agua", "noche", "minutos",
+  "playa", "recepción", "recepcion", "atención", "atencion", 
+  "precio", "gente", "calidad",
+  "llegamos", "llegar", "pedimos", "cenar", 
+  "decidimos", "podía", "podia",
+)
+
+
+// Invocación limpia
+TopicosPipeline.fitLdaByPolarity(
+  documents = documents,
+  targetPolarity = 1,
+  customStopWords = Some(domainStopWords),
+  numTopics = 10,
+  maxIterations = 100,
+  minDocFreq = 2
+)
+
+TopicosPipeline.fitBertfreeByPolarity(
+  documents = documents,
+  targetPolarity = 1,
+  dimensions = 100,
+  numClusters = 10,
+  minDocFreq = 2,
+  wordsPerTopic = 10
+)
+
+    println("Adrian agregado hoy")
+
+
+
+
+
     val clusters = BertfreeEmbedding.build(
       tfidf,
       vocabulary.tokenToId.size,
@@ -100,6 +139,7 @@ object Main {
         println(f" $word%-20s $score%.4f")
       }
     }
+ 
     spark.stop()
   }
 
