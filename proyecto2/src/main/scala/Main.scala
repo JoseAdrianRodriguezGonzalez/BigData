@@ -84,41 +84,11 @@ object Main {
      *Con BERTfree
      * */
 
+
      println("mi parte")
-    val domainStopWords = Set(
-  "hotel", "servicio", "comida", "habitación", "habitaciones", 
-  "restaurante", "personal", "mala", "experiencia", "personas", "clientes",
-  "agua", "noche", "minutos",
-  "playa", "recepción", "recepcion", "atención", "atencion", 
-  "precio", "gente", "calidad",
-  "llegamos", "llegar", "pedimos", "cenar", 
-  "decidimos", "podía", "podia",
-)
 
-
-// Invocación limpia
-TopicosPipeline.fitLdaByPolarity(
-  documents = documents,
-  targetPolarity = 1,
-  customStopWords = Some(domainStopWords),
-  numTopics = 10,
-  maxIterations = 100,
-  minDocFreq = 2
-)
-
-TopicosPipeline.fitBertfreeByPolarity(
-  documents = documents,
-  targetPolarity = 1,
-  dimensions = 100,
-  numClusters = 10,
-  minDocFreq = 2,
-  wordsPerTopic = 10
-)
-
-    println("Adrian agregado hoy")
-
-
-
+     val algo = Replica_tfidf.obtener_centroide_por_polaridad(documents, 1)
+     val algo_2 = Replica_tfidf.obtener_centroide_por_tipo(documents, "Attractive")
 
 
     val clusters = BertfreeEmbedding.build(
