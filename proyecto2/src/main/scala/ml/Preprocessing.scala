@@ -146,6 +146,57 @@ object Preprocessing {
     val model = indexer.fit(withText)
     model.transform(withText)
   }
+
+  def getFeatureDim(model: PipelineModel, featuresCol: String = "features"): Int = {
+    // Try to extract from the stages
+    model.stages.reverse.collectFirst {
+      case htf: HashingTF => htf.getNumFeatures
+      case w2v: Word2VecModel => w2v.getVectorSize
+    }.getOrElse(1 << 18)
+  }
+
+  def inferFeatureDim(model: PipelineModel, sampleData: DataFrame, featuresCol: String = "features"): Int = {
+    try {
+      val transformed = model.transform(sampleData.limit(1))
+      val vector = transformed.select(featuresCol).first().getAs[org.apache.spark.ml.linalg.Vector](0)
+      vector.size
+    } catch {
+      case _: Exception => getFeatureDim(model, featuresCol)
+    }
+  }
+
+  def getFeatureDimFromConfig(config: FeatureConfig): Int = {
+    config.extractorType match {
+      case TFIDF | NGRAM_TFIDF => config.numFeatures
+      case WORD2VEC => config.word2VecDim
+    }
+  }
+
+  def buildFeaturePipelineStages(config: FeatureConfig = FeatureConfig()): Array[org.apache.spark.ml.PipelineStage] = {
+    val tokenizer = buildTokenizerStage()
+    val stopWordsRemover = buildStopWordsRemoverStage()
+
+    config.extractorType match {
+      case TFIDF =>
+        val hashingTF = buildHashingTFStage("filteredTokens", "rawFeatures", config.numFeatures)
+        val idf = buildIDFStage("rawFeatures", "features", config.minDocFreq)
+        Array(tokenizer, stopWordsRemover, hashingTF, idf)
+
+      case NGRAM_TFIDF =>
+        val ngram = buildNGramStage("filteredTokens", "ngrams", config.nGramN)
+        val hashingTF = buildHashingTFStage("ngrams", "rawFeatures", config.numFeatures)
+        val idf = buildIDFStage("rawFeatures", "features", config.minDocFreq)
+        Array(tokenizer, stopWordsRemover, ngram, hashingTF, idf)
+
+      case WORD2VEC =>
+        val word2Vec = buildWord2VecStage("filteredTokens", "features", config)
+        Array(tokenizer, stopWordsRemover, word2Vec)
+    }
+  }
+
+  def buildTextPreprocessingStages(labelCol: String = "Polarity"): Array[org.apache.spark.ml.PipelineStage] = {
+    Array(buildTokenizerStage(), buildStopWordsRemoverStage(), buildLabelIndexerStage(labelCol))
+  }
 }
 
 object FeatureExtractorFactory {

@@ -43,7 +43,8 @@ object Models {
     labelCol: String = "label",
     predictionCol: String = "prediction",
     probabilityCol: String = "probability",
-    rawPredictionCol: String = "rawPrediction"
+    rawPredictionCol: String = "rawPrediction",
+    mlpUserLayers: Option[Array[Int]] = None
   )
 
   def buildLogisticRegression(config: ModelConfig): LogisticRegression = {
@@ -64,13 +65,16 @@ object Models {
     lr
   }
 
-  def buildMLP(config: ModelConfig): MultilayerPerceptronClassifier = {
+  def buildMLP(config: ModelConfig, inputDim: Int): MultilayerPerceptronClassifier = {
+    val layers = config.mlpUserLayers.getOrElse {
+      Array(inputDim, 100, 50, 5)
+    }
     new MultilayerPerceptronClassifier()
       .setFeaturesCol(config.featuresCol)
       .setLabelCol(config.labelCol)
       .setPredictionCol(config.predictionCol)
       .setMaxIter(config.mlpMaxIter)
-      .setLayers(config.mlpLayers)
+      .setLayers(layers)
       .setBlockSize(config.mlpBlockSize)
       .setStepSize(config.mlpStepSize)
       .setSeed(config.mlpSeed)
@@ -117,17 +121,17 @@ object Models {
       .setFeatureSubsetStrategy("auto")
   }
 
-  def buildClassifier(config: ModelConfig): Classifier[_, _, _] = {
+  def buildClassifier(config: ModelConfig, inputDim: Int): Classifier[_, _, _] = {
     config.classifierType match {
       case LogisticRegression => buildLogisticRegression(config)
-      case MLP => buildMLP(config)
+      case MLP => buildMLP(config, inputDim)
       case LinearSVC => buildLinearSVC(config)
       case NaiveBayes => buildNaiveBayes(config)
       case RandomForest => buildRandomForest(config)
     }
   }
 
-  def buildOneVsRest(config: ModelConfig): OneVsRest = {
+  def buildOneVsRest(config: ModelConfig, inputDim: Int): OneVsRest = {
     val baseClassifier = config.classifierType match {
       case LinearSVC => buildLinearSVC(config)
       case LogisticRegression => buildLogisticRegression(config)
@@ -141,17 +145,19 @@ object Models {
   }
 
   def buildFullPipeline(
-      featurePipeline: Pipeline,
-      config: ModelConfig
+      featurePipelineModel: PipelineModel,
+      config: ModelConfig,
+      inputDim: Int
   ): Pipeline = {
     val classifier = config.classifierType match {
-      case LinearSVC => buildOneVsRest(config)
-      case _ => buildClassifier(config)
+      case LinearSVC => buildOneVsRest(config, inputDim)
+      case MLP => buildMLP(config, inputDim)
+      case _ => buildClassifier(config, inputDim)
     }
-    new Pipeline().setStages(featurePipeline.getStages :+ classifier)
+    new Pipeline().setStages(featurePipelineModel.stages :+ classifier)
   }
 
-  def buildParamGrid(config: ModelConfig): Array[ParamMap] = {
+  def buildParamGrid(config: ModelConfig, inputDim: Int): Array[ParamMap] = {
     val paramGrid = config.classifierType match {
       case LogisticRegression =>
         new ParamGridBuilder()
@@ -160,13 +166,17 @@ object Models {
           .build()
 
       case MLP =>
+        val baseLayers = config.mlpUserLayers.getOrElse(Array(inputDim, 100, 50, 5))
+        val hiddenOptions = Array(
+          Array(inputDim, 50, 5),
+          Array(inputDim, 100, 50, 5),
+          Array(inputDim, 200, 100, 5),
+          Array(inputDim, 512, 256, 128, 5)
+        )
         new ParamGridBuilder()
-          .addGrid(buildMLP(config).layers, Array(
-            Array(config.mlpLayers(0), 50, 5),
-            Array(config.mlpLayers(0), 100, 50, 5),
-            Array(config.mlpLayers(0), 200, 100, 5)
-          ))
-          .addGrid(buildMLP(config).stepSize, Array(0.01, 0.03, 0.1))
+          .addGrid(buildMLP(config, inputDim).layers, hiddenOptions)
+          .addGrid(buildMLP(config, inputDim).stepSize, Array(0.01, 0.03, 0.1))
+          .addGrid(buildMLP(config, inputDim).blockSize, Array(64, 128, 256))
           .build()
 
       case LinearSVC =>
@@ -189,9 +199,10 @@ object Models {
   }
 
   def crossValidate(
-      pipeline: Pipeline,
+      featureStages: Array[org.apache.spark.ml.PipelineStage],
       trainData: DataFrame,
       config: ModelConfig,
+      inputDim: Int,
       numFolds: Int = 5,
       metricName: String = "f1",
       parallelism: Int = 4
@@ -201,10 +212,18 @@ object Models {
       .setPredictionCol(config.predictionCol)
       .setMetricName(metricName)
 
-    val paramGrid = buildParamGrid(config)
+    val paramGrid = buildParamGrid(config, inputDim)
+
+    val classifier = config.classifierType match {
+      case LinearSVC => buildOneVsRest(config, inputDim)
+      case MLP => buildMLP(config, inputDim)
+      case _ => buildClassifier(config, inputDim)
+    }
+
+    val basePipeline = new Pipeline().setStages(featureStages :+ classifier)
 
     val cv = new CrossValidator()
-      .setEstimator(pipeline)
+      .setEstimator(basePipeline)
       .setEvaluator(evaluator)
       .setEstimatorParamMaps(paramGrid)
       .setNumFolds(numFolds)
@@ -215,9 +234,12 @@ object Models {
   }
 
   def train(
-      pipeline: Pipeline,
-      trainData: DataFrame
+      featurePipelineModel: PipelineModel,
+      trainData: DataFrame,
+      config: ModelConfig,
+      inputDim: Int
   ): PipelineModel = {
+    val pipeline = buildFullPipeline(featurePipelineModel, config, inputDim)
     pipeline.fit(trainData)
   }
 
@@ -245,7 +267,7 @@ object Models {
 object ClassifierFactory {
   import Models._
 
-  def create(config: ModelConfig): Classifier[_, _, _] = buildClassifier(config)
+  def create(config: ModelConfig, inputDim: Int): Classifier[_, _, _] = buildClassifier(config, inputDim)
 
   def createLogisticRegression(
       maxIter: Int = 100,
@@ -271,7 +293,7 @@ object ClassifierFactory {
     mlpMaxIter = maxIter,
     mlpStepSize = stepSize,
     mlpBlockSize = blockSize
-  ))
+  ), layers(0))
 
   def createLinearSVC(
       maxIter: Int = 100,
@@ -282,7 +304,7 @@ object ClassifierFactory {
     svcMaxIter = maxIter,
     svcRegParam = regParam,
     weightCol = weightCol
-  ))
+  ), 100)
 
   def createNaiveBayes(smoothing: Double = 1.0): NaiveBayes = buildNaiveBayes(ModelConfig(
     classifierType = NaiveBayes,
