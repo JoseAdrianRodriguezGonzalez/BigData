@@ -1,0 +1,331 @@
+package ml
+
+import org.apache.spark.sql.{DataFrame, SparkSession}
+import org.apache.spark.sql.functions._
+import org.apache.spark.sql.types._
+import org.apache.spark.ml.PipelineModel
+
+object MainApp {
+
+  case class AppConfig(
+    dataPath: String = "data/Rest-Mex_2025_train.csv",
+    outputPath: String = "info_data/results",
+    featureExtractor: String = "tfidf",
+    nGramN: Int = 2,
+    word2VecDim: Int = 100,
+    classifier: String = "logistic",
+    balanceStrategy: String = "classweights",
+    useCrossValidation: Boolean = false,
+    cvFolds: Int = 5,
+    trainRatio: Double = 0.7,
+    valRatio: Double = 0.2,
+    testRatio: Double = 0.1,
+    seed: Long = 42L,
+    maxIter: Int = 100,
+    regParam: Double = 0.1,
+    rfNumTrees: Int = 100,
+    rfMaxDepth: Int = 10,
+    mlpLayers: String = "100,50,5",
+    sampleFraction: Double = 1.0
+  )
+
+  def parseArgs(args: Array[String]): AppConfig = {
+    val defaults = AppConfig()
+    args.foldLeft(defaults) { (config, arg) =>
+      arg.split("=") match {
+        case Array(k, v) => k.toLowerCase match {
+          case "datapath" => config.copy(dataPath = v)
+          case "outputpath" => config.copy(outputPath = v)
+          case "features" => config.copy(featureExtractor = v.toLowerCase)
+          case "ngram" => config.copy(nGramN = v.toInt)
+          case "w2vdim" => config.copy(word2VecDim = v.toInt)
+          case "classifier" => config.copy(classifier = v.toLowerCase)
+          case "balance" => config.copy(balanceStrategy = v.toLowerCase)
+          case "cv" => config.copy(useCrossValidation = v.toBoolean)
+          case "cvfolds" => config.copy(cvFolds = v.toInt)
+          case "seed" => config.copy(seed = v.toLong)
+          case "maxiter" => config.copy(maxIter = v.toInt)
+          case "regparam" => config.copy(regParam = v.toDouble)
+          case "rftrees" => config.copy(rfNumTrees = v.toInt)
+          case "rfdepth" => config.copy(rfMaxDepth = v.toInt)
+          case "mlplayers" => config.copy(mlpLayers = v)
+          case "sample" | "samplefraction" => config.copy(sampleFraction = v.toDouble)
+          case _ => config
+        }
+        case _ => config
+      }
+    }
+  }
+
+  def createSparkSession(appName: String = "RestMex-NLP-Pipeline"): SparkSession = {
+    SparkSession.builder()
+      .appName(appName)
+      .master("local[*]")
+      .config("spark.sql.adaptive.enabled", "true")
+      .config("spark.sql.adaptive.coalescePartitions.enabled", "true")
+      .config("spark.serializer", "org.apache.spark.serializer.KryoSerializer")
+      .getOrCreate()
+  }
+
+  def loadData(spark: SparkSession, path: String, sampleFraction: Double = 1.0): DataFrame = {
+    val schema = StructType(Seq(
+      StructField("Title", StringType, nullable = true),
+      StructField("Review", StringType, nullable = true),
+      StructField("Polarity", DoubleType, nullable = false),
+      StructField("Town", StringType, nullable = true),
+      StructField("Region", StringType, nullable = true),
+      StructField("Type", StringType, nullable = true)
+    ))
+
+    var df = spark.read
+      .option("header", "true")
+      .option("delimiter", ",")
+      .option("quote", "\"")
+      .option("escape", "\"")
+      .option("multiLine", "true")
+      .schema(schema)
+      .csv(path)
+      .na.drop(Seq("Title", "Review", "Polarity", "Type"))
+      .filter(col("Polarity").between(1.0, 5.0))
+      .filter(col("Type").isin("Restaurant", "Hotel", "Attractive"))
+
+    if (sampleFraction < 1.0) {
+      df = df.sample(withReplacement = false, fraction = sampleFraction, seed = 42L)
+    }
+
+    df.withColumn("Id", monotonically_increasing_id())
+  }
+
+  def buildFeatureConfig(config: AppConfig): Preprocessing.FeatureConfig = {
+    val extractorType = config.featureExtractor.toLowerCase match {
+      case "tfidf" => Preprocessing.TFIDF
+      case "ngram" | "ngram_tfidf" => Preprocessing.NGRAM_TFIDF
+      case "word2vec" | "w2v" => Preprocessing.WORD2VEC
+      case _ => Preprocessing.TFIDF
+    }
+
+    Preprocessing.FeatureConfig(
+      extractorType = extractorType,
+      nGramN = config.nGramN,
+      word2VecDim = config.word2VecDim
+    )
+  }
+
+  def buildBalanceConfig(config: AppConfig): ImbalanceUtils.BalanceConfig = {
+    val strategy = config.balanceStrategy.toLowerCase match {
+      case "none" | "no" => ImbalanceUtils.NoBalancing
+      case "classweights" | "weights" => ImbalanceUtils.ClassWeights
+      case "undersampling" | "under" => ImbalanceUtils.RandomUndersampling
+      case "stratified" | "composite" => ImbalanceUtils.StratifiedCompositeUndersampling
+      case _ => ImbalanceUtils.ClassWeights
+    }
+
+    ImbalanceUtils.BalanceConfig(
+      strategy = strategy,
+      targetColumn = "label",
+      stratumColumn = Some("Type_Polarity"),
+      seed = config.seed
+    )
+  }
+
+  def buildModelConfig(config: AppConfig): Models.ModelConfig = {
+    val classifierType = config.classifier.toLowerCase match {
+      case "logistic" | "lr" => Models.LogisticRegression
+      case "mlp" | "multilayerperceptron" => Models.MLP
+      case "linearsvc" | "svc" | "svm" => Models.LinearSVC
+      case "naivebayes" | "nb" => Models.NaiveBayes
+      case "randomforest" | "rf" => Models.RandomForest
+      case _ => Models.LogisticRegression
+    }
+
+    val mlpLayers = config.mlpLayers.split(",").map(_.trim.toInt)
+
+    Models.ModelConfig(
+      classifierType = classifierType,
+      maxIter = config.maxIter,
+      regParam = config.regParam,
+      weightCol = if (config.balanceStrategy.toLowerCase == "classweights") Some("class_weight") else None,
+      mlpLayers = mlpLayers,
+      rfNumTrees = config.rfNumTrees,
+      rfMaxDepth = config.rfMaxDepth,
+      mlpMaxIter = config.maxIter
+    )
+  }
+
+  def runPipeline(config: AppConfig): Unit = {
+    val spark = createSparkSession()
+    import spark.implicits._
+
+    try {
+      println(s"\n=== RestMex 2025 NLP Pipeline ===")
+      println(s"Config: $config")
+
+      val rawData = loadData(spark, config.dataPath, config.sampleFraction)
+      println(s"Loaded ${rawData.count()} records")
+
+      val featureConfig = buildFeatureConfig(config)
+      val balanceConfig = buildBalanceConfig(config)
+      val modelConfig = buildModelConfig(config)
+
+      println(s"Feature Extractor: ${featureConfig.extractorType}")
+      println(s"Balance Strategy: ${balanceConfig.strategy}")
+      println(s"Classifier: ${modelConfig.classifierType}")
+
+      // Step 1: Text preprocessing + label indexing on ALL data
+      println("\n--- Step 1: Text preprocessing + label indexing ---")
+      val indexedData = Preprocessing.indexLabelsOnly(rawData)
+
+      // Step 2: Balance the data (now has 'label' column)
+      println("\n--- Step 2: Balancing ---")
+      val (trainBalanced, valData, testData) = BalancePipeline.runWithAnalysis(
+        indexedData,
+        balanceConfig,
+        config.outputPath
+      )
+
+      println(s"Train: ${trainBalanced.count()}, Val: ${valData.count()}, Test: ${testData.count()}")
+
+      // Step 3: Build feature extraction pipeline (no label indexer)
+      val featurePipeline = Preprocessing.buildFeaturePipeline(featureConfig)
+      val fullPipeline = Models.buildFullPipeline(featurePipeline, modelConfig)
+
+      val startTime = System.currentTimeMillis()
+
+      val model = if (config.useCrossValidation) {
+        println(s"Running Cross-Validation with ${config.cvFolds} folds...")
+        Models.crossValidate(fullPipeline, trainBalanced, modelConfig, config.cvFolds, "f1", 4).bestModel.asInstanceOf[PipelineModel]
+      } else {
+        println("Training on full training set...")
+        Models.train(fullPipeline, trainBalanced)
+      }
+
+      val trainingTime = System.currentTimeMillis() - startTime
+      println(f"Training completed in ${trainingTime / 1000.0}%.2f seconds")
+
+      val valPredictions = Models.predict(model, valData)
+      val testPredictions = Models.predict(model, testData)
+
+      val valMetrics = Evaluator.evaluateDetailed(valPredictions)
+      val testMetrics = Evaluator.evaluateDetailed(testPredictions)
+
+      println("\n=== Validation Metrics ===")
+      Evaluator.printMetrics(valMetrics)
+
+      println("\n=== Test Metrics ===")
+      Evaluator.printMetrics(testMetrics)
+
+      Evaluator.saveMetrics(valMetrics, config.outputPath, config.classifier, s"${config.featureExtractor}_val", spark)
+      Evaluator.saveMetrics(testMetrics, config.outputPath, config.classifier, s"${config.featureExtractor}_test", spark)
+
+      val experimentResult = ModelComparison.ExperimentResult(
+        modelName = config.classifier,
+        featureConfig = config.featureExtractor,
+        balanceConfig = config.balanceStrategy,
+        metrics = testMetrics,
+        trainingTimeMs = trainingTime
+      )
+      ModelComparison.logExperiment(experimentResult, config.outputPath, spark)
+
+      println(s"\nResults saved to: ${config.outputPath}")
+      println("Pipeline completed successfully!")
+
+    } catch {
+      case e: Exception =>
+        println(s"Error: ${e.getMessage}")
+        e.printStackTrace()
+    } finally {
+      spark.stop()
+    }
+  }
+
+  def runGridSearch(config: AppConfig): Unit = {
+    val spark = createSparkSession()
+    import spark.implicits._
+
+    try {
+      val rawData = loadData(spark, config.dataPath, config.sampleFraction)
+
+      val featureExtractors = Seq("tfidf", "ngram", "word2vec")
+      val classifiers = Seq("logistic", "mlp", "linearsvc", "naivebayes", "randomforest")
+      val balanceStrategies = Seq("none", "classweights", "undersampling")
+
+      var allResults: Seq[ModelComparison.ExperimentResult] = Seq.empty
+
+      for {
+        feat <- featureExtractors
+        clf <- classifiers
+        bal <- balanceStrategies
+      } {
+        val runConfig = config.copy(
+          featureExtractor = feat,
+          classifier = clf,
+          balanceStrategy = bal,
+          useCrossValidation = false
+        )
+
+        println(s"\n>>> Running: Features=$feat, Classifier=$clf, Balance=$bal")
+
+        val featureConfig = buildFeatureConfig(runConfig)
+        val balanceConfig = buildBalanceConfig(runConfig)
+        val modelConfig = buildModelConfig(runConfig)
+
+        // Step 1: Text preprocessing + label indexing
+        val indexedData = Preprocessing.indexLabelsOnly(rawData)
+
+        // Step 2: Balance
+        val (trainData, _, testData) = BalancePipeline.run(indexedData, balanceConfig)
+
+        // Step 3: Feature pipeline
+        val featurePipeline = Preprocessing.buildFeaturePipeline(featureConfig)
+        val fullPipeline = Models.buildFullPipeline(featurePipeline, modelConfig)
+
+        val startTime = System.currentTimeMillis()
+        val model = Models.train(fullPipeline, trainData)
+        val trainingTime = System.currentTimeMillis() - startTime
+
+        val testPredictions = Models.predict(model, testData)
+        val testMetrics = Evaluator.evaluateDetailed(testPredictions)
+
+        val result = ModelComparison.ExperimentResult(
+          modelName = clf,
+          featureConfig = feat,
+          balanceConfig = bal,
+          metrics = testMetrics,
+          trainingTimeMs = trainingTime
+        )
+        allResults = allResults :+ result
+
+        Evaluator.saveMetrics(testMetrics, config.outputPath, clf, s"${feat}_${bal}", spark)
+        ModelComparison.logExperiment(result, config.outputPath, spark)
+
+        println(f"  F1-Weighted: ${testMetrics.f1Weighted}%.4f, Time: ${trainingTime / 1000.0}%.2fs")
+      }
+
+      val comparison = Evaluator.compareModels(allResults.map(r => (s"${r.modelName}_${r.featureConfig}_${r.balanceConfig}", r.metrics)), spark)
+      comparison.show(false)
+      comparison.write.mode("overwrite").option("header", "true").csv(s"${config.outputPath}/model_comparison.csv")
+
+      val best = Evaluator.getBestModel(allResults.map(r => (s"${r.modelName}_${r.featureConfig}_${r.balanceConfig}", r.metrics)), "f1_weighted")
+      best.foreach { case (name, metrics) =>
+        println(s"\n>>> Best Model: $name (F1-Weighted: ${metrics.f1Weighted}%.4f)")
+      }
+
+    } catch {
+      case e: Exception =>
+        println(s"Error: ${e.getMessage}")
+        e.printStackTrace()
+    } finally {
+      spark.stop()
+    }
+  }
+
+  def main(args: Array[String]): Unit = {
+    val config = parseArgs(args)
+
+    if (args.contains("gridsearch") || args.contains("--gridsearch")) {
+      runGridSearch(config)
+    } else {
+      runPipeline(config)
+    }
+  }
+}
