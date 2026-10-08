@@ -25,7 +25,7 @@ object MainApp {
     regParam: Double = 0.1,
     rfNumTrees: Int = 100,
     rfMaxDepth: Int = 10,
-    mlpLayers: String = "100,50,5",
+    mlpLayers: String = "",
     sampleFraction: Double = 1.0
   )
 
@@ -138,17 +138,21 @@ object MainApp {
       case _ => Models.LogisticRegression
     }
 
-    val mlpLayers = config.mlpLayers.split(",").map(_.trim.toInt)
+    val mlpUserLayers = if (config.mlpLayers.nonEmpty) {
+      Some(config.mlpLayers.split(",").map(_.trim.toInt))
+    } else {
+      None
+    }
 
     Models.ModelConfig(
       classifierType = classifierType,
       maxIter = config.maxIter,
       regParam = config.regParam,
       weightCol = if (config.balanceStrategy.toLowerCase == "classweights") Some("class_weight") else None,
-      mlpLayers = mlpLayers,
       rfNumTrees = config.rfNumTrees,
       rfMaxDepth = config.rfMaxDepth,
-      mlpMaxIter = config.maxIter
+      mlpMaxIter = config.maxIter,
+      mlpUserLayers = mlpUserLayers
     )
   }
 
@@ -185,23 +189,31 @@ object MainApp {
 
       println(s"Train: ${trainBalanced.count()}, Val: ${valData.count()}, Test: ${testData.count()}")
 
-      // Step 3: Build feature extraction pipeline (no label indexer)
-      val featurePipeline = Preprocessing.buildFeaturePipeline(featureConfig)
-      val fullPipeline = Models.buildFullPipeline(featurePipeline, modelConfig)
+      // Step 3: Build and fit feature extraction pipeline on training data
+      println("\n--- Step 3: Feature extraction pipeline ---")
+      val featureStages = Preprocessing.buildFeaturePipelineStages(featureConfig)
+      val featurePipeline = new org.apache.spark.ml.Pipeline().setStages(featureStages)
+      val featurePipelineModel = featurePipeline.fit(trainBalanced)
 
+      // Step 4: Infer input dimension from fitted feature pipeline
+      val inputDim = Preprocessing.inferFeatureDim(featurePipelineModel, trainBalanced)
+      println(s"Detected feature dimension: $inputDim")
+
+      // Step 5: Build full pipeline with classifier using detected inputDim
       val startTime = System.currentTimeMillis()
 
       val model = if (config.useCrossValidation) {
         println(s"Running Cross-Validation with ${config.cvFolds} folds...")
-        Models.crossValidate(fullPipeline, trainBalanced, modelConfig, config.cvFolds, "f1", 4).bestModel.asInstanceOf[PipelineModel]
+        Models.crossValidate(featureStages, trainBalanced, modelConfig, inputDim, config.cvFolds, "f1", 4).bestModel.asInstanceOf[PipelineModel]
       } else {
         println("Training on full training set...")
-        Models.train(fullPipeline, trainBalanced)
+        Models.train(featurePipelineModel, trainBalanced, modelConfig, inputDim)
       }
 
       val trainingTime = System.currentTimeMillis() - startTime
       println(f"Training completed in ${trainingTime / 1000.0}%.2f seconds")
 
+      // Transform validation and test data through the same feature pipeline + classifier
       val valPredictions = Models.predict(model, valData)
       val testPredictions = Models.predict(model, testData)
 
@@ -275,12 +287,17 @@ object MainApp {
         // Step 2: Balance
         val (trainData, _, testData) = BalancePipeline.run(indexedData, balanceConfig)
 
-        // Step 3: Feature pipeline
-        val featurePipeline = Preprocessing.buildFeaturePipeline(featureConfig)
-        val fullPipeline = Models.buildFullPipeline(featurePipeline, modelConfig)
+        // Step 3: Build and fit feature extraction pipeline
+        val featureStages = Preprocessing.buildFeaturePipelineStages(featureConfig)
+        val featurePipeline = new org.apache.spark.ml.Pipeline().setStages(featureStages)
+        val featurePipelineModel = featurePipeline.fit(trainData)
+
+        // Step 4: Infer input dimension
+        val inputDim = Preprocessing.inferFeatureDim(featurePipelineModel, trainData)
+        println(s"  Detected feature dimension: $inputDim")
 
         val startTime = System.currentTimeMillis()
-        val model = Models.train(fullPipeline, trainData)
+        val model = Models.train(featurePipelineModel, trainData, modelConfig, inputDim)
         val trainingTime = System.currentTimeMillis() - startTime
 
         val testPredictions = Models.predict(model, testData)
