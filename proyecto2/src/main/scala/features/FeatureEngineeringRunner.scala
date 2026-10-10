@@ -32,6 +32,18 @@ object FeatureEngineeringRunner {
     "noun_ratio"
   )
 
+  val StructuralColsToExport: Seq[String] = Seq(
+    "id",
+    "Polarity",
+    "Type",
+    "char_length",
+    "uppercase_ratio",
+    "punctuation_ratio",
+    "exclamation_ratio",
+    "question_ratio",
+    "emphasis_score"
+  )
+
   //Resuelve la ruta del dataset verificando su existencia o lanza excepcion descriptiva
   def resolveDatasetPath(
       primary: String = "data/restmex.csv",
@@ -63,7 +75,7 @@ object FeatureEngineeringRunner {
     }
   }
 
-  //Exporta un DataFrame a un archivo CSV unico y limpio transmitiendo particiones de forma eficiente
+  //Exporta un DataFrame a un archivo CSV
   def exportSingleCsv(
       df: DataFrame,
       outputPath: String,
@@ -101,9 +113,7 @@ object FeatureEngineeringRunner {
     try {
       val writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(stagingFile), "UTF-8"))
       try {
-        //Escribe cabecera con fin de linea fijo \n
         writer.write(columnsToExport.mkString(",") + "\n")
-
         //Transmite particion a particion con consumo de memoria O(1)
         val selectedDf = orderedDf.select(columnsToExport.map(col): _*)
         val iter = selectedDf.toLocalIterator()
@@ -118,7 +128,7 @@ object FeatureEngineeringRunner {
         writer.close()
       }
 
-      //Reemplazo seguro: intentar movimiento atomico y fallback a reemplazo directo
+      //Fallback a reemplazo directo
       try {
         Files.move(stagingFile.toPath, destFile.toPath, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
       } catch {
@@ -134,11 +144,11 @@ object FeatureEngineeringRunner {
     }
   }
 
-  //Muestra de 500 registros derivada directamente del dataset
+  //Muestra de 500 registros
   def runSampleGeneration(
       dfWithId: DataFrame,
       outputDir: String
-  ): (Long, Double, Double) = {
+  ): (Long, Double, Double, Double) = {
     println("\n=== Generacion Oficial de Muestra (500 registros) ===")
     val dfSample = dfWithId.filter(col("id") < 500L).cache()
     val sampleCount = dfSample.count()
@@ -162,7 +172,16 @@ object FeatureEngineeringRunner {
     val elapsedSyn = (System.currentTimeMillis() - t0Syn) / 1000.0
     println(f"Archivo sintactico generado: $synSamplePath en $elapsedSyn%.2f s.")
 
-    (sampleCount, elapsedLex, elapsedSyn)
+    //Extraccion Estructural
+    val t0Str = System.currentTimeMillis()
+    val structuralExtractor = new StructuralFeatureExtractor()
+    val dfStrSample = structuralExtractor.extractDataFrame(dfSample, textCol = "Review", assembleVector = false)
+    val strSamplePath = s"$outputDir/structural_features_sample_500.csv"
+    exportSingleCsv(dfStrSample, strSamplePath, StructuralColsToExport)
+    val elapsedStr = (System.currentTimeMillis() - t0Str) / 1000.0
+    println(f"Archivo estructural generado: $strSamplePath en $elapsedStr%.2f s.")
+
+    (sampleCount, elapsedLex, elapsedSyn, elapsedStr)
   }
 
   //Lee el dataset y deriva la muestra
@@ -170,7 +189,7 @@ object FeatureEngineeringRunner {
       spark: SparkSession,
       datasetPath: String,
       outputDir: String
-  ): (Long, Double, Double) = {
+  ): (Long, Double, Double, Double) = {
     val dfRaw = spark.read
       .option("header", "true")
       .option("inferSchema", "true")
@@ -185,7 +204,7 @@ object FeatureEngineeringRunner {
   def runFullGeneration(
       dfWithId: DataFrame,
       outputDir: String
-  ): (Long, Double, Double) = {
+  ): (Long, Double, Double, Double) = {
     println("\n=== Generacion Oficial del Dataset Completo ===")
     val totalRecords = dfWithId.count()
     println(s"Total de registros a procesar: $totalRecords")
@@ -212,7 +231,18 @@ object FeatureEngineeringRunner {
     val rpsSyn = if (elapsedSyn > 0) totalRecords / elapsedSyn else 0.0
     println(f"Archivo sintactico completo generado: $synFullPath ($totalRecords%,d filas) en $elapsedSyn%.2f s ($rpsSyn%,.0f reg/s).")
 
-    (totalRecords, elapsedLex, elapsedSyn)
+    //Extraccion Estructural Completa
+    println("\nIniciando extraccion de caracteristicas estructurales completas...")
+    val t0Str = System.currentTimeMillis()
+    val structuralExtractor = new StructuralFeatureExtractor()
+    val dfStrFull = structuralExtractor.extractDataFrame(dfWithId, textCol = "Review", assembleVector = false)
+    val strFullPath = s"$outputDir/structural_features_full.csv"
+    exportSingleCsv(dfStrFull, strFullPath, StructuralColsToExport)
+    val elapsedStr = (System.currentTimeMillis() - t0Str) / 1000.0
+    val rpsStr = if (elapsedStr > 0) totalRecords / elapsedStr else 0.0
+    println(f"Archivo estructural completo generado: $strFullPath ($totalRecords%,d filas) en $elapsedStr%.2f s ($rpsStr%,.0f reg/s).")
+
+    (totalRecords, elapsedLex, elapsedSyn, elapsedStr)
   }
 
   //Sobrecarga de conveniencia que lee el dataset
@@ -220,7 +250,7 @@ object FeatureEngineeringRunner {
       spark: SparkSession,
       datasetPath: String,
       outputDir: String
-  ): (Long, Double, Double) = {
+  ): (Long, Double, Double, Double) = {
     val dfRaw = spark.read
       .option("header", "true")
       .option("inferSchema", "true")
@@ -257,25 +287,28 @@ object FeatureEngineeringRunner {
       val dfWithId = ensureDeterministicId(dfRaw, spark).cache()
       val fullCount = dfWithId.count()
 
-      // 1. Muestra de 500 registros derivada en Scala (id < 500)
-      val (sampleCount, timeLexSample, timeSynSample) = runSampleGeneration(dfWithId, outputDir)
+      //Muestra de 500 registros
+      val (sampleCount, timeLexSample, timeSynSample, timeStrSample) = runSampleGeneration(dfWithId, outputDir)
 
-      // 2. Dataset completo
-      val (_, timeLexFull, timeSynFull) = runFullGeneration(dfWithId, outputDir)
+      //Dataset completo
+      val (_, timeLexFull, timeSynFull, timeStrFull) = runFullGeneration(dfWithId, outputDir)
 
-      println("GENERACIÓN:")
       println(f"Muestra (500 registros):")
-      println(f" - Lexical:   $timeLexSample%.2f s")
-      println(f" - Syntactic: $timeSynSample%.2f s")
-      println(f"Dataset ($fullCount%,d registros):")
-      println(f" - Lexical:   $timeLexFull%.2f s")
-      println(f" - Syntactic: $timeSynFull%.2f s")
+      println(f"  - Lexical:    $timeLexSample%.2f s")
+      println(f"  - Syntactic:  $timeSynSample%.2f s")
+      println(f"  - Structural: $timeStrSample%.2f s")
+      println(f"Dataset completo ($fullCount%,d registros):")
+      println(f"  - Lexical:    $timeLexFull%.2f s")
+      println(f"  - Syntactic:  $timeSynFull%.2f s")
+      println(f"  - Structural: $timeStrFull%.2f s")
       println(s"Directorio de salida: $outputDir")
-      println(s" - $outputDir/lexical_features_sample_500.csv")
-      println(s" - $outputDir/syntactic_features_sample_500.csv")
-      println(s" - $outputDir/lexical_features_full.csv")
-      println(s" - $outputDir/syntactic_features_full.csv")
-
+      println("Archivos generados exitosamente:")
+      println(s"  - $outputDir/lexical_features_sample_500.csv")
+      println(s"  - $outputDir/syntactic_features_sample_500.csv")
+      println(s"  - $outputDir/structural_features_sample_500.csv")
+      println(s"  - $outputDir/lexical_features_full.csv")
+      println(s"  - $outputDir/syntactic_features_full.csv")
+      println(s"  - $outputDir/structural_features_full.csv")
     } finally {
       spark.stop()
     }
