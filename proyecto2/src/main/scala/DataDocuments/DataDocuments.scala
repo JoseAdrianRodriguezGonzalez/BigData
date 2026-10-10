@@ -52,3 +52,50 @@ case class DocumentCluster(
     documentId: Long,
     clusterId: Int
 )
+
+//Lexical & Statistical Features
+case class LexicalFeatures(
+    totalTokens: Long,
+    uniqueTokens: Long,
+    avgWordLength: Double,
+    maxWordLength: Int,
+    longWordCount: Long,
+    stopwordCount: Long,
+    stopwordRatio: Double,
+    ttr: Double
+)
+
+case class LexicalDocumentFeatures(
+    id: Long,
+    totalTokens: Long,
+    uniqueTokens: Long,
+    avgWordLength: Double,
+    maxWordLength: Int,
+    longWordCount: Long,
+    stopwordCount: Long,
+    stopwordRatio: Double,
+    ttr: Double,
+    polarity: Double,
+    documentType: String
+)
+
+//Lightweight Syntactic Features
+case class SyntacticFeatures(
+    pronounRatio: Double,
+    verbRatio: Double,
+    adjectiveRatio: Double,
+    adverbRatio: Double,
+    nounRatio: Double
+)
+
+case class SyntacticDocumentFeatures(
+    id: Long,
+    pronounRatio: Double,
+    verbRatio: Double,
+    adjectiveRatio: Double,
+    adverbRatio: Double,
+    nounRatio: Double,
+    polarity: Double,
+    documentType: String
+)
+
