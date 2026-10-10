@@ -99,3 +99,24 @@ case class SyntacticDocumentFeatures(
     documentType: String
 )
 
+//Review Structure Features
+case class StructuralFeatures(
+    charLength: Long,
+    uppercaseRatio: Double,
+    punctuationRatio: Double,
+    exclamationRatio: Double,
+    questionRatio: Double,
+    emphasisScore: Double
+)
+
+case class StructuralDocumentFeatures(
+    id: Long,
+    charLength: Long,
+    uppercaseRatio: Double,
+    punctuationRatio: Double,
+    exclamationRatio: Double,
+    questionRatio: Double,
+    emphasisScore: Double,
+    polarity: Double,
+    documentType: String
+)
