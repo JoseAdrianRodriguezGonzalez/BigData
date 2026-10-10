@@ -76,7 +76,7 @@ object Replica_tfidf{
         val centroide_attractive = obtener_centroide(documents_attractive, tfidf_docs, tam_vocabulary)
         val centroide_hotel = obtener_centroide(documents_hotel, tfidf_docs, tam_vocabulary)
         val centroide_restaurant = obtener_centroide(documents_restaurant, tfidf_docs, tam_vocabulary)
-
+        
         val centroides = Map(
                 "1" -> centroide_polarity_1,
                 "2" -> centroide_polarity_2,
@@ -105,14 +105,17 @@ object Replica_tfidf{
                 case(id, (tfidf, document)) =>
                         tfidf.weights
         }
-
+        //se cuentan la cantidad de dopcumentos de la clase
         val tf_idf_docs_count = tf_idf_docs.count()
-        val centroide = tf_idf_docs.flatMap(identity).reduceByKey(_+_).mapValues(_/tf_idf_docs_count)
+        //se calcula el centroide, se "itera" sobre si mismo(pasa de un RDD[TfidfDocument] a uno de RDD[Int, Doubel]), se suman las que tengan la misma llave(primer valopr de la tupla
+        // y se divide entre el numero de documentos de la clase a la que pertenecen
+        val centroide = tf_idf_docs.flatMap(x => x).reduceByKey(_+_).mapValues(_/tf_idf_docs_count)
+        //se hizo par acorregir el error en una corrida, se mandaban en keys(espacios del vector ocupados) numeros no ordenados
         val centroide_ordenado = centroide.sortBy(
                 punto =>
                         punto._1,    
         )
-
+        //se obtienen ambos valores para mandarlos asi al vectpr
         val values = centroide_ordenado.values.collect()
         val keys = centroide_ordenado.keys.collect()
 

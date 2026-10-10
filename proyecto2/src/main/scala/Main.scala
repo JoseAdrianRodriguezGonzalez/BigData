@@ -20,7 +20,6 @@ object Main {
       .appName("TopicModelling")
       .master("local[*]")
       .getOrCreate()
-    val sc = spark.sparkContext
     // lee el csv
     val reviews = spark.read
       .option("header", "true")
@@ -30,7 +29,7 @@ object Main {
       .csv("data/Rest-Mex_2025_train.csv")
     reviews.printSchema()
     //definio el spark.contestxt para poder usar broadcaste
-    //val sc = spark.sparkContext
+    val sc = spark.sparkContext
 
 //lo convertimos a un RDD valido
     val documents = reviews.rdd.zipWithIndex().map { case (row, index) =>
