@@ -21,19 +21,42 @@ object Main {
       .master("local[*]")
       .getOrCreate()
     // lee el csv
+
+    val datasetPath = features.FeatureEngineeringRunner.resolveDatasetPath()
+
     val reviews = spark.read
       .option("header", "true")
       .option("inferSchema", "true")
       .option("multiLine", "true")
       .option("escape", "\"")
-      .csv("data/restmex.csv")
+      .csv(datasetPath)
     reviews.printSchema()
 
-// Destinos populares
+    //Lexical & Statistical Features
+    println("\nExtracción de Características Léxicas y Estadísticas")
+    val lexicalExtractor = new features.LexicalFeatureExtractor()
+    val dfLexical = lexicalExtractor.extractDataFrame(reviews, textCol = "Review")
+
+    println("\nMuestra de características léxicas extraídas (5 registros):")
+    dfLexical
+      .select("Polarity", "Type", "total_tokens", "unique_tokens", "avg_word_length", "max_word_length", "long_word_count", "stopword_count", "stopword_ratio", "ttr", "lexical_features")
+      .show(5, truncate = false)
+
+    //Lightweight Syntactic Features
+    println("\nExtracción de Características Sintácticas Ligeras")
+    val syntacticExtractor = new features.SyntacticFeatureExtractor()
+    val dfSyntactic = syntacticExtractor.extractDataFrame(dfLexical, textCol = "Review")
+
+    println("\nMuestra de características sintácticas extraídas (5 registros):")
+    dfSyntactic
+      .select("Polarity", "Type", "pronoun_ratio", "verb_ratio", "adjective_ratio", "adverb_ratio", "noun_ratio", "syntactic_features")
+      .show(5, truncate = false)
+
+  // Destinos populares
     println("\n==== Analisis de Destinos Populares ====")
     PopularDestinations.ejecutar(reviews)
 
-//lo convertimos a un RDD valido
+  //lo convertimos a un RDD valido
     val documents = reviews.rdd.zipWithIndex().map { case (row, index) =>
       Document(
         id = index,
@@ -59,7 +82,6 @@ object Main {
     val pipeline =
       new TextPipeline(normalizer, tokenizer, stopwords, filterTokens)
     val tokenizedDocuments = documents.map(pipeline.process)
-
     //    tokenizedDocuments.take(10).foreach(println)
 
     // Construimos el vocabulario
