@@ -10,6 +10,8 @@ import preprocessing.{
 }
 import vocabulary.{Vocabulary, BagOfWords, Tfidf}
 import topics.BertfreeEmbedding
+import org.apache.spark.broadcast.Broadcast
+
 object Main {
   def main(args: Array[String]): Unit = {
     // configruaicon inicial de spark
@@ -24,8 +26,10 @@ object Main {
       .option("inferSchema", "true")
       .option("multiLine", "true")
       .option("escape", "\"")
-      .csv("data/restmex.csv")
+      .csv("data/Rest-Mex_2025_train.csv")
     reviews.printSchema()
+    //definio el spark.contestxt para poder usar broadcaste
+    val sc = spark.sparkContext
 
 //lo convertimos a un RDD valido
     val documents = reviews.rdd.zipWithIndex().map { case (row, index) =>
@@ -82,6 +86,14 @@ object Main {
     /*
      *Con BERTfree
      * */
+
+     val ns = sc.broadcast(
+      Replica_tfidf.obtener_centroides(documents)
+      )
+
+     println("mi parte")
+
+
     val clusters = BertfreeEmbedding.build(
       tfidf,
       vocabulary.tokenToId.size,
@@ -100,6 +112,7 @@ object Main {
         println(f" $word%-20s $score%.4f")
       }
     }
+ 
     spark.stop()
   }
 
