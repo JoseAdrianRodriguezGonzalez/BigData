@@ -62,7 +62,7 @@ class LexicalFeatureExtractor(
         val avgLength = sumLengths / total.toDouble
         val maxLength = tokens.map(_.length).max
         val longCount = tokens.count(_.length >= threshold).toLong
-        val stopCount = tokens.count(stopwordFilter.isStopword).toLong
+        val stopCount = tokens.count(token => stopwordFilter.contains(token)).toLong
         val stopRatio = stopCount.toDouble / total.toDouble
         val ttrVal = unique.toDouble / total.toDouble
 
