@@ -5,7 +5,7 @@ import org.knowm.xchart.style.Styler._
 import java.io.{File, PrintWriter}
 import scala.collection.mutable
 import scala.collection.JavaConverters._
-import BalancingMethods._
+import balancing.BalancingMethods
 
 object Info extends Serializable {
   val mojibakeRegex = """\S*[ÃÂ]\S*|\S*;[a-z]\S*""".r
