@@ -10,17 +10,17 @@ import preprocessing.{
 }
 import vocabulary.{Vocabulary, BagOfWords, Tfidf}
 import topics.BertfreeEmbedding
+import replica.{Replica_tfidf, ClassKey}
 import org.apache.spark.broadcast.Broadcast
 
 object Main {
   def main(args: Array[String]): Unit = {
-    // configruaicon inicial de spark
     val spark = SparkSession
       .builder()
       .appName("TopicModelling")
       .master("local[*]")
       .getOrCreate()
-    // lee el csv
+
     val reviews = spark.read
       .option("header", "true")
       .option("inferSchema", "true")
@@ -28,10 +28,9 @@ object Main {
       .option("escape", "\"")
       .csv("data/Rest-Mex_2025_train.csv")
     reviews.printSchema()
-    //definio el spark.contestxt para poder usar broadcaste
+
     val sc = spark.sparkContext
 
-//lo convertimos a un RDD valido
     val documents = reviews.rdd.zipWithIndex().map { case (row, index) =>
       Document(
         id = index,
@@ -43,24 +42,14 @@ object Main {
         documentType = row.getAs[String]("Type")
       )
     }
-//    documents.take(10).foreach(println)
-    // Aplica una peque;a normalizacion
-    // Tokenizacion
-    // eliminacion de stopwords
-    // y filtrado de tokens posterior
-    // y sejecutan dentro del pipeline el conjunto T transformaciones
+
     val normalizer = new BasicTextNormalizer()
     val tokenizer = new BasicTokenizer()
     val stopwords = new SpanishStopwordFilter()
     val filterTokens = new BasicTokenizerFilter()
-    // se define el objeto y se mapea en cada documento el functor
-    val pipeline =
-      new TextPipeline(normalizer, tokenizer, stopwords, filterTokens)
+    val pipeline = new TextPipeline(normalizer, tokenizer, stopwords, filterTokens)
     val tokenizedDocuments = documents.map(pipeline.process)
 
-    //    tokenizedDocuments.take(10).foreach(println)
-
-    // Construimos el vocabulario
     val vocabulary = Vocabulary.build(tokenizedDocuments, 2)
     println(s"Vocabulary size ${vocabulary.tokenToId.size}")
     vocabulary.tokenToId.toSeq.sortBy(_._2).take(20).foreach {
@@ -69,31 +58,17 @@ object Main {
     val bowDocuments = BagOfWords.build(tokenizedDocuments, vocabulary)
     val tfidf = Tfidf.build(bowDocuments)
     tfidf.take(5).foreach(println)
-    /*
-     * con LDA
-     *
-    val ldaModel =
-      LDAModel.build(bowDocuments,vocabularySize = vocabulary.tokenToId.size,numTopics = 10, maxIterations = 20)
-    val topics = LDAModel.extractTopics(ldaModel,vocabulary,wordsPerTopic=10)
-    topics.foreach { topic =>
-      println(s"\nTopic ${topic.id}")
-      topic.words.foreach{
-        case (word,weight)=>
-          println(f" $word%-20s $weight%.4f")
-      }
-      
-    } */
-    /*
-     *Con BERTfree
-     * */
 
-     val ns = sc.broadcast(
-      Replica_tfidf.obtener_centroides(documents)
-      )
+    println("\n=== Computing 48-class centroids ===")
+    val centroids = Replica_tfidf.obtenerCentroidesTodasClases(documents)
+    println(s"Computed ${centroids.size} centroids")
+    centroids.foreach { case (key, vec) =>
+      println(f"  $key%-30s dim=${vec.size} nnz=${vec.numNonzeros} norm=${math.sqrt(vec.toArray.map(v => v*v).sum)}%.4f")
+    }
 
-     println("mi parte")
+    val centroidsBC = sc.broadcast(centroids)
 
-
+    println("\n=== Bertfree Embedding ===")
     val clusters = BertfreeEmbedding.build(
       tfidf,
       vocabulary.tokenToId.size,
@@ -112,8 +87,7 @@ object Main {
         println(f" $word%-20s $score%.4f")
       }
     }
- 
+
     spark.stop()
   }
-
 }
