@@ -169,4 +169,40 @@ object BalancingMethods {
       case ClassWeights => addClassWeights(df, targetColumn, "class_weight")
     }
   }
+
+  def stratifiedSplit3Way(
+      df: DataFrame,
+      stratumColumn: String,
+      trainRatio: Double = 0.7,
+      valRatio: Double = 0.2,
+      testRatio: Double = 0.1,
+      seed: Long = 42
+  ): (DataFrame, DataFrame, DataFrame) = {
+    require(math.abs(trainRatio + valRatio + testRatio - 1.0) < 1e-10, "Ratios must sum to 1.0")
+
+    val fractionsTrain = df
+      .select(stratumColumn)
+      .distinct()
+      .collect()
+      .map(_.getString(0))
+      .map(_ -> trainRatio)
+      .toMap
+
+    val train = df.stat.sampleBy(stratumColumn, fractionsTrain, seed)
+    val remaining = df.join(train, df.columns.toSeq, "left_anti")
+
+    val valFraction = valRatio / (valRatio + testRatio)
+    val fractionsVal = remaining
+      .select(stratumColumn)
+      .distinct()
+      .collect()
+      .map(_.getString(0))
+      .map(_ -> valFraction)
+      .toMap
+
+    val validation = remaining.stat.sampleBy(stratumColumn, fractionsVal, seed + 1)
+    val test = remaining.join(validation, remaining.columns.toSeq, "left_anti")
+
+    (train, validation, test)
+  }
 }

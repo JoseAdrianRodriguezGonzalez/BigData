@@ -18,6 +18,19 @@ object Replica_tfidf {
   def obtenerCentroidesTodasClases(
       documents: RDD[Document]
   ): Map[ClassKey, MLVector] = {
+    computeCentroids(documents, ClassKey.allKeys)
+  }
+
+  def obtenerCentroidesPolarityType(
+      documents: RDD[Document]
+  ): Map[ClassKey, MLVector] = {
+    computeCentroids(documents, ClassKey.polarityAndTypeKeys)
+  }
+
+  private def computeCentroids(
+      documents: RDD[Document],
+      keyExtractor: RDD[Document] => Seq[ClassKey]
+  ): Map[ClassKey, MLVector] = {
 
     val normalizer = new BasicTextNormalizer()
     val tokenizer = new BasicTokenizer()
@@ -36,15 +49,49 @@ object Replica_tfidf {
     val tfidfById = tfidfDocs.keyBy(_.id).partitionBy(new HashPartitioner(numPartitions))
     val docsById = documents.keyBy(_.id).partitionBy(new HashPartitioner(numPartitions))
 
-    val allKeys = ClassKey.allKeys(documents)
+    val joined = docsById.join(tfidfById).values
 
-    val centroids = allKeys.map { key =>
-      val positiveDocs = docsById.filter { case (_, doc) => ClassKey.matches(doc, key) }.values
-      val centroid = computeCentroid(positiveDocs, tfidfById, vocabSize)
-      key -> centroid
+    val keys = keyExtractor(documents)
+    val classKeyToIdx = keys.zipWithIndex.toMap
+    val idxToKey = classKeyToIdx.map(_.swap)
+    val numClasses = keys.length
+
+    val broadcastKeyMap = documents.sparkContext.broadcast(classKeyToIdx)
+
+    val classWordWeights = joined.flatMap { case (doc, tfidf) =>
+      val docClassIdxs = keys.filter(k => ClassKey.matches(doc, k)).map(broadcastKeyMap.value)
+      docClassIdxs.flatMap { classIdx =>
+        tfidf.weights.map { case (wordId, weight) => ((classIdx, wordId), weight) }
+      }
+    }
+
+    val sumWeights = classWordWeights.reduceByKey(_ + _).collectAsMap()
+    val classCounts = joined
+      .flatMap { case (doc, _) =>
+        keys.filter(k => ClassKey.matches(doc, k)).map(broadcastKeyMap.value)
+      }
+      .map(k => (k, 1L))
+      .reduceByKey(_ + _)
+      .collectAsMap()
+
+    keys.map { key =>
+      val classIdx = classKeyToIdx(key)
+      val count = classCounts.getOrElse(classIdx, 0L)
+
+      if (count == 0) {
+        key -> Vectors.sparse(vocabSize, Array.empty[Int], Array.empty[Double])
+      } else {
+        val centroidPairs = sumWeights
+          .filter { case ((cIdx, _), _) => cIdx == classIdx }
+          .map { case ((_, wordId), sumWeight) => (wordId, sumWeight / count) }
+          .toSeq
+          .sortBy(_._1)
+
+        val indices = centroidPairs.map(_._1).toArray
+        val values = centroidPairs.map(_._2).toArray
+        key -> Vectors.sparse(vocabSize, indices, values)
+      }
     }.toMap
-
-    centroids
   }
 
   def computeCentroid(
