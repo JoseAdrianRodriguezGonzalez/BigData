@@ -43,6 +43,12 @@ object ClassKey {
     val towns = documents.map(_.town).distinct().collect().sorted.map(TownKey)
     polarities ++ types ++ towns
   }
+
+  def polarityAndTypeKeys(documents: org.apache.spark.rdd.RDD[DataDocuments.Document]): Seq[ClassKey] = {
+    val polarities = documents.map(_.polarity.toInt).distinct().collect().sorted.map(PolarityKey)
+    val types = documents.map(_.documentType).distinct().collect().sorted.map(TypeKey)
+    polarities ++ types
+  }
   
   def matches(doc: DataDocuments.Document, key: ClassKey): Boolean = key match {
     case PolarityKey(v) => doc.polarity.toInt == v

@@ -8,19 +8,29 @@ import org.apache.spark.sql.functions._
 import DataDocuments.{Document, TfidfDocument}
 import balancing.BalancingMethods
 
-case class BinaryDataset(
+case class BinaryDataset3Way(
     classKey: ClassKey,
     trainPos: RDD[LabeledPoint],
     trainNeg: RDD[LabeledPoint],
+    valPos: RDD[LabeledPoint],
+    valNeg: RDD[LabeledPoint],
     testPos: RDD[LabeledPoint],
     testNeg: RDD[LabeledPoint]
 ) {
   def train: RDD[LabeledPoint] = trainPos.union(trainNeg)
+  def validation: RDD[LabeledPoint] = valPos.union(valNeg)
   def test: RDD[LabeledPoint] = testPos.union(testNeg)
+  
   def trainCount: Long = train.count()
+  def valCount: Long = validation.count()
   def testCount: Long = test.count()
+  
   def posTrainCount: Long = trainPos.count()
   def negTrainCount: Long = trainNeg.count()
+  def posValCount: Long = valPos.count()
+  def negValCount: Long = valNeg.count()
+  def posTestCount: Long = testPos.count()
+  def negTestCount: Long = testNeg.count()
 }
 
 case class LabeledPoint(
@@ -35,9 +45,11 @@ object NegativeSubsampling {
       documents: RDD[Document],
       tfidfDocs: RDD[TfidfDocument],
       centroids: Map[ClassKey, MLVector],
-      trainRatio: Double = 0.8,
+      trainRatio: Double = 0.7,
+      valRatio: Double = 0.2,
+      testRatio: Double = 0.1,
       seed: Long = 42
-  )(implicit spark: SparkSession): Map[ClassKey, BinaryDataset] = {
+  )(implicit spark: SparkSession): Map[ClassKey, BinaryDataset3Way] = {
 
     import spark.implicits._
 
@@ -54,25 +66,36 @@ object NegativeSubsampling {
 
     val docsDF = documentsToDataFrame(documents, spark)
     val dfWithStratum = BalancingMethods.createStratumColumn(docsDF)
-    val (trainDF, testDF) = BalancingMethods.stratifiedSplit(dfWithStratum, "Type_Polarity", trainRatio, seed)
+    val (trainDF, valDF, testDF) = BalancingMethods.stratifiedSplit3Way(
+      dfWithStratum, "Type_Polarity", trainRatio, valRatio, testRatio, seed
+    )
 
     val trainDocs = dataFrameToDocuments(trainDF)
+    val valDocs = dataFrameToDocuments(valDF)
     val testDocs = dataFrameToDocuments(testDF)
 
     val trainDocsById = trainDocs.keyBy(_.id).partitionBy(new HashPartitioner(numPartitions))
+    val valDocsById = valDocs.keyBy(_.id).partitionBy(new HashPartitioner(numPartitions))
     val testDocsById = testDocs.keyBy(_.id).partitionBy(new HashPartitioner(numPartitions))
 
-    centroids.keys.map { key =>
+    val relevantKeys = centroids.keys.filter { key =>
+      key.namespace == "polarity" || key.namespace == "type"
+    }.toSeq.sortBy(_.toString)
+
+    relevantKeys.map { key =>
       val centroid = centroids(key)
       val centroidNorm = math.sqrt(centroid.toArray.map(v => v * v).sum)
 
       val trainPosDocs = trainDocsById.filter { case (_, doc) => ClassKey.matches(doc, key) }.values
+      val valPosDocs = valDocsById.filter { case (_, doc) => ClassKey.matches(doc, key) }.values
       val testPosDocs = testDocsById.filter { case (_, doc) => ClassKey.matches(doc, key) }.values
 
       val nPosTrain = trainPosDocs.count()
+      val nPosVal = valPosDocs.count()
       val nPosTest = testPosDocs.count()
 
       val trainNegCandidates = trainDocsById.filter { case (_, doc) => !ClassKey.matches(doc, key) }.values
+      val valNegCandidates = valDocsById.filter { case (_, doc) => !ClassKey.matches(doc, key) }.values
       val testNegCandidates = testDocsById.filter { case (_, doc) => !ClassKey.matches(doc, key) }.values
 
       val trainNeg = if (key == ClassKey.PolarityKey(5)) {
@@ -84,26 +107,49 @@ object NegativeSubsampling {
           centroid = centroid,
           centroidNorm = centroidNorm,
           targetCount = nPosTrain,
-          seed = seed
+          seed = seed,
+          maxCandidatesMultiplier = 10,
+          useHardMining = false
         )
       }
 
-      val testNeg = sampleNegatives(testNegCandidates, nPosTest, seed)
+      val valNeg = if (key == ClassKey.PolarityKey(5)) {
+        selectAllOtherPolarities(valDocsById, tfidfWithNormMap)
+      } else {
+        selectHardNegatives(
+          candidates = valNegCandidates,
+          tfidfWithNormMap = tfidfWithNormMap,
+          centroid = centroid,
+          centroidNorm = centroidNorm,
+          targetCount = nPosVal,
+          seed = seed + 1,
+          maxCandidatesMultiplier = 10,
+          useHardMining = false
+        )
+      }
+
+      val testNeg = if (key == ClassKey.PolarityKey(5)) {
+        selectAllOtherPolarities(testDocsById, tfidfWithNormMap)
+      } else {
+        sampleNegatives(testNegCandidates, nPosTest, seed + 2)
+      }
 
       val trainPosLP = trainPosDocs.map(doc => toLabeledPoint(doc, 1.0, tfidfWithNormMap))
       val trainNegLP = trainNeg.map(doc => toLabeledPoint(doc, 0.0, tfidfWithNormMap))
+      val valPosLP = valPosDocs.map(doc => toLabeledPoint(doc, 1.0, tfidfWithNormMap))
+      val valNegLP = valNeg.map(doc => toLabeledPoint(doc, 0.0, tfidfWithNormMap))
       val testPosLP = testPosDocs.map(doc => toLabeledPoint(doc, 1.0, tfidfWithNormMap))
       val testNegLP = testNeg.map(doc => toLabeledPoint(doc, 0.0, tfidfWithNormMap))
 
-      key -> BinaryDataset(key, trainPosLP, trainNegLP, testPosLP, testNegLP)
+      key -> BinaryDataset3Way(key, trainPosLP, trainNegLP, valPosLP, valNegLP, testPosLP, testNegLP)
     }.toMap
   }
 
   private def selectAllOtherPolarities(
-      trainDocsById: RDD[(Long, Document)],
+      docsById: RDD[(Long, Document)],
       tfidfWithNormMap: Map[Long, (Map[Int, Double], Double)]
   ): RDD[Document] = {
-    trainDocsById.filter { case (_, doc) =>
+    docsById.filter { case (_, doc) =>
       doc.polarity >= 1.0 && doc.polarity <= 4.0
     }.values
   }
@@ -114,14 +160,27 @@ object NegativeSubsampling {
       centroid: MLVector,
       centroidNorm: Double,
       targetCount: Long,
-      seed: Long
+      seed: Long,
+      maxCandidatesMultiplier: Int = 10,
+      useHardMining: Boolean = true
   ): RDD[Document] = {
+
+    if (!useHardMining) {
+      return sampleNegatives(candidates, targetCount, seed)
+    }
 
     val sc = candidates.sparkContext
     val centroidBC = sc.broadcast((centroid, centroidNorm))
     val tfidfMapBC = sc.broadcast(tfidfWithNormMap)
 
-    val withSim = candidates.mapPartitions { iter =>
+    val candidateLimit = targetCount * maxCandidatesMultiplier
+    val sampledCandidates = if (candidates.count() > candidateLimit) {
+      candidates.sample(withReplacement = false, candidateLimit.toDouble / candidates.count(), seed)
+    } else {
+      candidates
+    }
+
+    val withSim = sampledCandidates.mapPartitions { iter =>
       val (c, cNorm) = centroidBC.value
       val tfidfMap = tfidfMapBC.value
       iter.map { doc =>
@@ -131,12 +190,12 @@ object NegativeSubsampling {
       }
     }
 
-    val perPartition = (targetCount / candidates.getNumPartitions + 1).toInt
-    
+    val perPartition = (targetCount / sampledCandidates.getNumPartitions + 1).toInt
+
     val topNegativesSeq: Seq[(Document, Double)] = withSim
       .mapPartitions[Seq[(Document, Double)]](iter => Iterator(iter.toSeq.sortBy(-_._2).take(perPartition)))
       .reduce((a: Seq[(Document, Double)], b: Seq[(Document, Double)]) => (a ++ b).sortBy(-_._2).take(targetCount.toInt))
-    
+
     val topNegatives: Seq[Document] = topNegativesSeq.map(_._1)
 
     sc.parallelize(topNegatives)
@@ -147,8 +206,10 @@ object NegativeSubsampling {
       targetCount: Long,
       seed: Long
   ): RDD[Document] = {
-    val total = candidates.count()
-    val fraction = if (total > 0) math.min(1.0, targetCount.toDouble / total) else 0.0
+    if (targetCount <= 0) {
+      return candidates.sparkContext.emptyRDD[Document]
+    }
+    val fraction = 0.1
     candidates.sample(withReplacement = false, fraction, seed)
   }
 
