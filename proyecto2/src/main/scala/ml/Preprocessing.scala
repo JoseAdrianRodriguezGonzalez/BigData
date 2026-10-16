@@ -3,10 +3,104 @@ package ml
 import org.apache.spark.ml.{Pipeline, PipelineModel}
 import org.apache.spark.ml.feature._
 import org.apache.spark.ml.linalg.Vector
-import org.apache.spark.sql.{DataFrame, SparkSession}
+import org.apache.spark.rdd.RDD
+import org.apache.spark.sql.{DataFrame, Row, SparkSession}
 import org.apache.spark.sql.functions._
+import org.apache.spark.sql.types._
 
 object Preprocessing {
+
+  // ===========================================================================
+  // RDD-backed record types and transformations (Data Ingestion & Preprocessing)
+  // ===========================================================================
+
+  case class ReviewRecord(
+    id: Long,
+    title: String,
+    review: String,
+    polarity: Double,
+    town: String,
+    region: String,
+    reviewType: String,
+    text: String
+  )
+
+  case class IndexedRecord(
+    id: Long,
+    title: String,
+    review: String,
+    polarity: Double,
+    label: Double,
+    town: String,
+    region: String,
+    reviewType: String,
+    typePolarity: String,
+    text: String
+  )
+
+  /** Custom text cleaning: trim, collapse whitespace, strip mojibake/encoding artifacts. */
+  def cleanText(text: String): String =
+    Option(text)
+      .map(_.trim)
+      .map(_.replaceAll("\\s+", " "))
+      .map(_.replaceAll("[ÃÂâ€™\u00A0]", ""))
+      .getOrElse("")
+      .trim
+
+  def buildText(title: String, review: String): String =
+    cleanText(s"${Option(title).getOrElse("")} ${Option(review).getOrElse("")}").trim
+
+  /** Native RDD filter: keep only well-formed, in-scope reviews (Polarity 1..5, known Type). */
+  def isValidReview(r: ReviewRecord): Boolean =
+    r.title != null && r.title.nonEmpty &&
+    r.review != null && r.review.nonEmpty &&
+    r.polarity >= 1.0 && r.polarity <= 5.0 &&
+    Set("Restaurant", "Hotel", "Attractive").contains(r.reviewType) &&
+    r.text.nonEmpty
+
+  /**
+   * Extracts a ReviewRecord RDD from a DataFrame using native RDD transformations (map).
+   * This is the RDD-based entry point for raw text extraction and cleaning.
+   */
+  def toReviewRecordRDD(df: DataFrame): RDD[ReviewRecord] =
+    df.rdd.map { row =>
+      ReviewRecord(
+        id = row.getAs[Long]("Id"),
+        title = row.getAs[String]("Title"),
+        review = row.getAs[String]("Review"),
+        polarity = row.getAs[Double]("Polarity"),
+        town = Option(row.getAs[String]("Town")).getOrElse(""),
+        region = Option(row.getAs[String]("Region")).getOrElse(""),
+        reviewType = row.getAs[String]("Type"),
+        text = buildText(row.getAs[String]("Title"), row.getAs[String]("Review"))
+      )
+    }
+
+  /**
+   * Extracts an IndexedRecord RDD from an already label-indexed DataFrame.
+   */
+  def toIndexedRecordRDD(df: DataFrame): RDD[IndexedRecord] = {
+    val hasStratum = df.columns.contains("Type_Polarity")
+    df.rdd.map { row =>
+      val typePolarity = if (hasStratum) {
+        row.getAs[String]("Type_Polarity")
+      } else {
+        s"${row.getAs[String]("Type")}_${row.getAs[Double]("Polarity").toInt}"
+      }
+      IndexedRecord(
+        id = row.getAs[Long]("Id"),
+        title = row.getAs[String]("Title"),
+        review = row.getAs[String]("Review"),
+        polarity = row.getAs[Double]("Polarity"),
+        label = row.getAs[Double]("label"),
+        town = Option(row.getAs[String]("Town")).getOrElse(""),
+        region = Option(row.getAs[String]("Region")).getOrElse(""),
+        reviewType = row.getAs[String]("Type"),
+        typePolarity = typePolarity,
+        text = row.getAs[String]("text")
+      )
+    }
+  }
 
   sealed trait FeatureExtractorType
   case object TFIDF extends FeatureExtractorType
@@ -141,7 +235,9 @@ object Preprocessing {
   }
 
   def indexLabelsOnly(df: DataFrame, labelCol: String = "Polarity", outputCol: String = "label"): DataFrame = {
-    val withText = createTextColumn(df, titleCol = "Title", reviewCol = "Review", outputCol = "text")
+    // Preserve text already produced by the RDD-based preprocessing stage when present,
+    // otherwise build it from Title + Review (DataFrame-only fallback).
+    val withText = if (df.columns.contains("text")) df else createTextColumn(df, titleCol = "Title", reviewCol = "Review", outputCol = "text")
     val indexer = buildLabelIndexerStage(labelCol, outputCol)
     val model = indexer.fit(withText)
     model.transform(withText)

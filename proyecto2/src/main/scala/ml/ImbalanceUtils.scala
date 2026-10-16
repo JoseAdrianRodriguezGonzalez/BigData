@@ -3,6 +3,10 @@ package ml
 import org.apache.spark.sql.{DataFrame, Dataset, Row}
 import org.apache.spark.sql.functions._
 import org.apache.spark.sql.expressions.Window
+import org.apache.spark.rdd.RDD
+import org.apache.spark.rdd.RDD.rddToPairRDDFunctions
+import scala.reflect.ClassTag
+import scala.math.Ordering
 
 object ImbalanceUtils {
 
@@ -224,8 +228,92 @@ object ImbalanceUtils {
   }
 }
 
+/**
+ * RDD-first balancing pipeline.
+ *
+ * The train/validation/test split and the re-sampling strategies run on
+ * Spark RDDs (Pair RDD `sampleByKey` / `subtractByKey` for stratified sampling,
+ * native `rdd.filter()` + `rdd.sample()` + `rdd.union()` for random
+ * undersampling). The balanced RDD is converted back to a DataFrame only when
+ * it is handed to Spark ML feature transformers/estimators.
+ */
 object BalancePipeline {
   import ImbalanceUtils._
+
+  /**
+   * Builds a pair RDD keyed by (Type, Polarity): RDD[((Type, Polarity), Row)].
+   * Used for stratified sampling across the 15 Type * Polarity combinations.
+   */
+  private def toStratumPairRDD(
+      df: DataFrame,
+      typeCol: String = "Type",
+      polarityCol: String = "Polarity"
+  ): RDD[((String, Double), Row)] = {
+    val typeIdx = df.schema.fieldIndex(typeCol)
+    val polarityIdx = df.schema.fieldIndex(polarityCol)
+    df.rdd.map { row => ((row.getString(typeIdx), row.getDouble(polarityIdx)), row) }
+  }
+
+  /**
+   * Stratified train/validation/test split on a pair RDD using Pair RDD
+   * transformations (sampleByKey + subtractByKey) across the K strata.
+   */
+  private def stratifiedSplitRDD3[K, V](
+      pairRDD: RDD[(K, V)],
+      trainRatio: Double,
+      valRatio: Double,
+      testRatio: Double,
+      seed: Long
+  )(implicit kt: ClassTag[K], ord: Ordering[K], vt: ClassTag[V]): (RDD[V], RDD[V], RDD[V]) = {
+    require(math.abs(trainRatio + valRatio + testRatio - 1.0) < 1e-10, "Ratios must sum to 1.0")
+    val counts = pairRDD.countByKey()
+    val trainFractions = counts.map { case (k, _) => k -> trainRatio }.toMap
+    val trainPairs = pairRDD.sampleByKey(withReplacement = false, trainFractions, seed)
+    val train = trainPairs.values
+    // Exact-pair complement: values not sampled into train (subtract, not subtractByKey)
+    val remaining = pairRDD.subtract(trainPairs)
+    val remainingCounts = remaining.countByKey()
+    val valFrac = valRatio / (valRatio + testRatio)
+    val valFractions = remainingCounts.map { case (k, _) => k -> valFrac }.toMap
+    val valPairs = remaining.sampleByKey(withReplacement = false, valFractions, seed)
+    val validation = valPairs.values
+    val test = remaining.subtract(valPairs).values
+    (train, validation, test)
+  }
+
+  /**
+   * Stratified composite undersampling on a pair RDD: reduces every stratum to
+   * the minimum stratum count using Pair RDD sampleByKey.
+   */
+  private def stratifiedCompositeUndersampleRDD[K, V](
+      pairRDD: RDD[(K, V)],
+      seed: Long = 42
+  )(implicit kt: ClassTag[K], ord: Ordering[K], vt: ClassTag[V]): RDD[V] = {
+    val counts = pairRDD.countByKey()
+    if (counts.isEmpty) return pairRDD.values
+    val minCount = counts.values.min
+    val fractions = counts.map { case (k, cnt) => k -> (minCount.toDouble / cnt) }.toMap
+    pairRDD.sampleByKey(withReplacement = false, fractions, seed).values
+  }
+
+  /**
+   * Random undersampling on an RDD using native RDD functions:
+   * rdd.filter() per class + rdd.sample(fraction) then rdd.union().
+   */
+  private def undersampleRDDByLabel[V](
+      rdd: RDD[V],
+      getLabel: V => String,
+      seed: Long
+  )(implicit vt: ClassTag[V]): RDD[V] = {
+    val counts = rdd.map(v => (getLabel(v), 1L)).reduceByKey(_ + _).collectAsMap()
+    if (counts.isEmpty) return rdd
+    val minCount = counts.values.min
+    val fractions = counts.map { case (label, cnt) => label -> (minCount.toDouble / cnt) }
+    val sampled = fractions.toSeq.map { case (label, frac) =>
+      rdd.filter(v => getLabel(v) == label).sample(withReplacement = false, frac, seed)
+    }
+    sampled.reduce((a, b) => a.union(b))
+  }
 
   def run(
       df: DataFrame,
@@ -233,11 +321,21 @@ object BalancePipeline {
       typeCol: String = "Type",
       polarityCol: String = "Polarity"
   ): (DataFrame, DataFrame, DataFrame) = {
+    val spark = df.sparkSession
+    import spark.implicits._
+
     val dfWithStratum = createStratumColumn(df, typeCol, polarityCol)
-    val (trainRaw, valRaw, testRaw) = stratifiedSplit(dfWithStratum, "Type_Polarity", 0.7, 0.2, 0.1, config.seed)
+    val schema = dfWithStratum.schema
+
+    // Pair RDD: RDD[((Type, Polarity), Row)] -> stratified split across the 15 strata
+    val pairRDD = toStratumPairRDD(dfWithStratum, typeCol, polarityCol)
+    val (trainRDD, valRDD, testRDD) = stratifiedSplitRDD3(pairRDD, 0.7, 0.2, 0.1, config.seed)
+
+    val trainRaw = spark.createDataFrame(trainRDD, schema)
+    val valRaw = spark.createDataFrame(valRDD, schema)
+    val testRaw = spark.createDataFrame(testRDD, schema)
 
     val trainBalanced = applyBalancing(trainRaw, config, typeCol, polarityCol)
-
     (trainBalanced, valRaw, testRaw)
   }
 
@@ -248,8 +346,19 @@ object BalancePipeline {
       typeCol: String = "Type",
       polarityCol: String = "Polarity"
   ): (DataFrame, DataFrame, DataFrame) = {
+    val spark = df.sparkSession
+    import spark.implicits._
+
     val dfWithStratum = createStratumColumn(df, typeCol, polarityCol)
-    val (trainRaw, valRaw, testRaw) = stratifiedSplit(dfWithStratum, "Type_Polarity", 0.7, 0.2, 0.1, config.seed)
+    val schema = dfWithStratum.schema
+
+    // Pair RDD: RDD[((Type, Polarity), Row)] -> stratified split across the 15 strata
+    val pairRDD = toStratumPairRDD(dfWithStratum, typeCol, polarityCol)
+    val (trainRDD, valRDD, testRDD) = stratifiedSplitRDD3(pairRDD, 0.7, 0.2, 0.1, config.seed)
+
+    val trainRaw = spark.createDataFrame(trainRDD, schema)
+    val valRaw = spark.createDataFrame(valRDD, schema)
+    val testRaw = spark.createDataFrame(testRDD, schema)
 
     analyzeBalance(trainRaw, "Type_Polarity", Some(outputPath), "train_original")
     analyzeBalance(valRaw, "Type_Polarity", Some(outputPath), "val_original")
@@ -260,5 +369,42 @@ object BalancePipeline {
     analyzeBalance(trainBalanced, config.targetColumn, Some(outputPath), s"train_${config.strategy}")
 
     (trainBalanced, valRaw, testRaw)
+  }
+
+  def applyBalancing(
+      df: DataFrame,
+      config: BalanceConfig,
+      typeCol: String = "Type",
+      polarityCol: String = "Polarity"
+  ): DataFrame = {
+    config.strategy match {
+      case NoBalancing =>
+        df
+
+      case ClassWeights =>
+        addClassWeights(df, config.targetColumn, "class_weight")
+
+      case RandomUndersampling =>
+        val spark = df.sparkSession
+        import spark.implicits._
+        val labelIdx = df.schema.fieldIndex(config.targetColumn)
+        // RDD random undersampling: filter per class + sample + union
+        val balanced = undersampleRDDByLabel[Row](
+          df.rdd,
+          row => Option(row.getAs[Any](labelIdx)).map(_.toString).getOrElse(""),
+          config.seed
+        )
+        spark.createDataFrame(balanced, df.schema)
+
+      case StratifiedCompositeUndersampling =>
+        val spark = df.sparkSession
+        import spark.implicits._
+        val stratumCol = config.stratumColumn.getOrElse("Type_Polarity")
+        val dfWithStratum = if (df.columns.contains(stratumCol)) df else createStratumColumn(df, typeCol, polarityCol, stratumCol)
+        // Pair RDD: RDD[((Type, Polarity), Row)] -> stratified composite undersampling
+        val pairRDD = toStratumPairRDD(dfWithStratum, typeCol, polarityCol)
+        val balanced = stratifiedCompositeUndersampleRDD(pairRDD, config.seed)
+        spark.createDataFrame(balanced, dfWithStratum.schema)
+    }
   }
 }
