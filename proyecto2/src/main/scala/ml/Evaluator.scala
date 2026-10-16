@@ -6,6 +6,7 @@ import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.apache.spark.sql.functions._
 import org.apache.spark.sql.types._
 import org.apache.spark.rdd.RDD
+import org.apache.spark.rdd.RDD.rddToPairRDDFunctions
 
 object Evaluator {
 
@@ -99,6 +100,91 @@ object Evaluator {
       precisionPerClass = precisionPerClass,
       recallPerClass = recallPerClass,
       confusionMatrix = confusionMatrix
+    )
+  }
+
+  /**
+   * Extracts (prediction, target) pairs back into an RDD for custom RDD-based
+   * metrics evaluation, alongside the standard MulticlassClassificationEvaluator.
+   */
+  def predictionAndLabelsRDD(
+      predictions: DataFrame,
+      config: EvaluationConfig = EvaluationConfig()
+  ): RDD[(Double, Double)] = {
+    predictions.select(config.predictionCol, config.labelCol).rdd.map { row =>
+      (row.getDouble(0), row.getDouble(1))
+    }
+  }
+
+  /**
+   * Custom RDD-based metrics computed from an RDD[(Double, Double)] of
+   * (prediction, target) tuples: builds the confusion matrix via reduceByKey
+   * and derives per-class / macro / weighted precision, recall and F1.
+   */
+  def computeRDDBasedMetrics(
+      predictionAndLabels: RDD[(Double, Double)]
+  ): Map[String, Double] = {
+    val total = predictionAndLabels.count()
+    if (total == 0) return Map[String, Double]()
+
+    val correct = predictionAndLabels.filter { case (p, l) => p == l }.count()
+    val accuracy = correct.toDouble / total
+
+    // Confusion counts keyed by (predictedInt, actualInt), built with Pair RDD reduceByKey
+    val cm = predictionAndLabels
+      .map { case (p, l) => ((p.toInt, l.toInt), 1L) }
+      .reduceByKey(_ + _)
+      .collectAsMap()
+
+    val labels = cm.keySet.flatMap { case (p, l) => Seq(p, l) }.toSeq.sorted
+
+    var tpMap = Map[Int, Long]()
+    var fpMap = Map[Int, Long]()
+    var fnMap = Map[Int, Long]()
+    labels.foreach { c =>
+      val tp = cm.getOrElse((c, c), 0L)
+      val fp = labels.filter(_ != c).map(l => cm.getOrElse((c, l), 0L)).sum
+      val fn = labels.filter(_ != c).map(p => cm.getOrElse((p, c), 0L)).sum
+      tpMap += (c -> tp)
+      fpMap += (c -> fp)
+      fnMap += (c -> fn)
+    }
+
+    val f1PerClass = labels.map { c =>
+      val tp = tpMap(c).toDouble
+      val fp = fpMap(c).toDouble
+      val fn = fnMap(c).toDouble
+      val prec = if (tp + fp > 0) tp / (tp + fp) else 0.0
+      val rec = if (tp + fn > 0) tp / (tp + fn) else 0.0
+      c -> (if (prec + rec > 0) 2 * prec * rec / (prec + rec) else 0.0)
+    }.toMap
+    val precisionPerClass = labels.map { c =>
+      val tp = tpMap(c).toDouble
+      val fp = fpMap(c).toDouble
+      c -> (if (tp + fp > 0) tp / (tp + fp) else 0.0)
+    }.toMap
+    val recallPerClass = labels.map { c =>
+      val tp = tpMap(c).toDouble
+      val fn = fnMap(c).toDouble
+      c -> (if (tp + fn > 0) tp / (tp + fn) else 0.0)
+    }.toMap
+
+    val support = labels.map(c => c -> (tpMap(c) + fnMap(c)).toDouble).toMap
+    val f1Macro = f1PerClass.values.sum / f1PerClass.size
+    val precisionMacro = precisionPerClass.values.sum / precisionPerClass.size
+    val recallMacro = recallPerClass.values.sum / recallPerClass.size
+    val f1Weighted = labels.map(c => f1PerClass(c) * support(c)).sum / total
+    val precisionWeighted = labels.map(c => precisionPerClass(c) * support(c)).sum / total
+    val recallWeighted = labels.map(c => recallPerClass(c) * support(c)).sum / total
+
+    Map[String, Double](
+      "accuracy" -> accuracy,
+      "f1_macro" -> f1Macro,
+      "f1_weighted" -> f1Weighted,
+      "precision_macro" -> precisionMacro,
+      "precision_weighted" -> precisionWeighted,
+      "recall_macro" -> recallMacro,
+      "recall_weighted" -> recallWeighted
     )
   }
 
