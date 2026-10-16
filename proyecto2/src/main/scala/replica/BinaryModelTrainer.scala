@@ -81,6 +81,10 @@ object BinaryModelTrainer {
     val testPreds = model.transform(testDF)
       .select("documentId", "label", "probability", "rawPrediction", "prediction")
 
+    println(s"  [$keyStr] trainPreds columns: ${trainPreds.columns.mkString(", ")}")
+    println(s"  [$keyStr] valPreds columns: ${valPreds.columns.mkString(", ")}")
+    println(s"  [$keyStr] testPreds columns: ${testPreds.columns.mkString(", ")}")
+
     val metrics = evaluateBinary(valPreds)
 
     println(f"  $keyStr%-30s AUC=${metrics.auc}%.4f F1=${metrics.f1}%.4f Acc=${metrics.accuracy}%.4f (${trainingTimeMs}ms)")
@@ -121,11 +125,13 @@ object BinaryModelTrainer {
       println(s"Warning: Binary data path $path does not exist")
       return Seq.empty
     }
-    dir.listFiles()
+    val keys = dir.listFiles()
       .filter(_.isDirectory)
       .map(f => ClassKey.fromString(f.getName.replace("_", ":")))
       .toSeq
       .sortBy(_.toString)
+    println(s"Discovered class keys from $path: ${keys.map(_.toString)}")
+    keys
   }
 
   def persistModels(

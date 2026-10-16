@@ -33,6 +33,7 @@ object MetaFeatureBuilder {
       case TypeTask =>
         binaryResults.keys.filter(_.namespace == "type").toSeq.sortBy(_.toString)
     }
+    println(s"MetaFeatureBuilder: relevantKeys for $task = ${relevantKeys.map(_.toString)}")
 
     val labelCol = task match {
       case PolarityTask => "polarity"
