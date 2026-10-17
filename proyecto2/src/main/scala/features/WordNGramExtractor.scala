@@ -4,7 +4,7 @@ import org.apache.spark.sql.functions._
 import org.apache.spark.ml.Pipeline
 import org.apache.spark.ml.feature.{NGram, HashingTF, IDF, CountVectorizer}
 import org.apache.spark.rdd.RDD
-import DataDocuments.{Document, NGramExperimentSummary}
+import DataDocuments.{Document, NGramExperimentSummary, DocumentNGrams, NGramDocumentFeatures}
 
 // Configuracion sellada para los diferentes ordenes de n-gramas soportados
 sealed abstract class NGramConfig(val name: String, val orders: Seq[Int], val description: String) extends Product with Serializable
@@ -91,12 +91,12 @@ object WordNGramExtractor {
       text: String,
       filterStopwords: Boolean = false,
       customStopwords: Set[String] = Set.empty
-  ): Seq[String] = {
+  ): Vector[String] = {
     if (text == null || text.trim.isEmpty) {
-      Seq.empty[String]
+      Vector.empty[String]
     } else {
       val lower = text.toLowerCase
-      val rawTokens = TokenPattern.findAllIn(lower).toSeq
+      val rawTokens = TokenPattern.findAllIn(lower).toVector
 
       if (filterStopwords && customStopwords.nonEmpty) {
         // Se preservan siempre las palabras de negacion
@@ -109,13 +109,13 @@ object WordNGramExtractor {
   }
 
   // n-gramas de orden N a partir de una secuencia de tokens
-  def extractNGramsFromTokens(tokens: Seq[String], n: Int): Seq[String] = {
+  def extractNGramsFromTokens(tokens: Seq[String], n: Int): Vector[String] = {
     if (n <= 0 || tokens.length < n) {
-      Seq.empty[String]
+      Vector.empty[String]
     } else if (n == 1) {
-      tokens
+      tokens.toVector
     } else {
-      tokens.sliding(n).map(_.mkString(" ")).toSeq
+      tokens.sliding(n).map(_.mkString(" ")).toVector
     }
   }
 
@@ -125,12 +125,67 @@ object WordNGramExtractor {
       config: NGramConfig,
       filterStopwords: Boolean = false,
       customStopwords: Set[String] = Set.empty
-  ): Seq[String] = {
+  ): Vector[String] = {
     val tokens = tokenize(text, filterStopwords, customStopwords)
-    config.orders.flatMap(order => extractNGramsFromTokens(tokens, order))
+    config.orders.flatMap(order => extractNGramsFromTokens(tokens, order)).toVector
   }
 
-  // DataFrame usando NGram de Spark ML para ordenes superiores y tokens directos para unigramas
+  // Extrae todos los órdenes de n-gramas (unigramas, bigramas, trigramas) en un solo pase sobre RDD[Document]
+  def extractAllConfigurationsRDD(
+      documents: RDD[Document],
+      filterStopwords: Boolean = false,
+      customStopwords: Set[String] = Set.empty
+  ): RDD[DocumentNGrams] = {
+    val effectiveDiscards = if (filterStopwords && customStopwords.nonEmpty) {
+      customStopwords -- SpanishNegationWords
+    } else {
+      Set.empty[String]
+    }
+    val doFilter = filterStopwords && effectiveDiscards.nonEmpty
+
+    documents.map { doc =>
+      val tokens = tokenize(doc.text, doFilter, effectiveDiscards)
+      val unigrams = tokens
+      val bigrams = extractNGramsFromTokens(tokens, 2)
+      val trigrams = extractNGramsFromTokens(tokens, 3)
+      DocumentNGrams(
+        id = doc.id,
+        polarity = doc.polarity,
+        documentType = doc.documentType,
+        unigrams = unigrams,
+        bigrams = bigrams,
+        trigrams = trigrams
+      )
+    }
+  }
+
+  // Proyecta RDD[DocumentNGrams] a RDD[NGramDocumentFeatures] para auditoría y exportación
+  def projectFeaturesForExportRDD(
+      rddNGrams: RDD[DocumentNGrams],
+      previewLimit: Int = 5
+  ): RDD[NGramDocumentFeatures] = {
+    rddNGrams.map { doc =>
+      val uCount = doc.unigrams.length
+      val bCount = doc.bigrams.length
+      val tCount = doc.trigrams.length
+      val uPreview = if (doc.unigrams.isEmpty) "" else doc.unigrams.take(previewLimit).mkString("; ")
+      val bPreview = if (doc.bigrams.isEmpty) "" else doc.bigrams.take(previewLimit).mkString("; ")
+      val tPreview = if (doc.trigrams.isEmpty) "" else doc.trigrams.take(previewLimit).mkString("; ")
+      NGramDocumentFeatures(
+        id = doc.id,
+        polarity = doc.polarity,
+        documentType = doc.documentType,
+        unigramCount = uCount,
+        bigramCount = bCount,
+        trigramCount = tCount,
+        unigramsPreview = uPreview,
+        bigramsPreview = bPreview,
+        trigramsPreview = tPreview
+      )
+    }
+  }
+
+  // Excepción permitida: Adaptador para pipelines de Spark ML que requieren DataFrame
   def extractDataFrame(
       df: DataFrame,
       config: NGramConfig,
@@ -329,7 +384,39 @@ object WordNGramExtractor {
     model.transform(df).drop("_raw_features")
   }
 
-  // Conteo total de ocurrencias de terminos sumando la longitud de los arreglos
+  // Conteo total de ocurrencias de terminos mediante agregacion distribuida pura en RDD
+  def countOccurrencesRDD(rddTerms: RDD[Seq[String]]): Long = {
+    rddTerms.map(_.length.toLong).reduce(_ + _)
+  }
+
+  // Conteo de terminos unicos en el vocabulario mediante deduplicacion distribuida pura en RDD
+  def countDistinctTermsRDD(rddTerms: RDD[Seq[String]]): Long = {
+    rddTerms.flatMap(identity).filter(_.nonEmpty).distinct().count()
+  }
+
+  // Calcula resumen de metricas para una configuracion evaluada sobre RDD
+  def computeMetricsRDD(
+      rddTerms: RDD[Seq[String]],
+      config: NGramConfig,
+      totalReviews: Long,
+      elapsedTimeMs: Long
+  ): NGramExperimentSummary = {
+    val totalOccurrences = countOccurrencesRDD(rddTerms)
+    val distinctTerms = countDistinctTermsRDD(rddTerms)
+    val elapsedTimeSec = elapsedTimeMs / 1000.0
+
+    NGramExperimentSummary(
+      configurationName = config.name,
+      orders = config.orders.mkString("+"),
+      reviewsProcessed = totalReviews,
+      totalOccurrences = totalOccurrences,
+      distinctTerms = distinctTerms,
+      elapsedTimeMs = elapsedTimeMs,
+      elapsedTimeSec = elapsedTimeSec
+    )
+  }
+
+  // Excepcion permitida: Adaptadores para calculo sobre DataFrame cuando la entrada ya es tabular
   def countOccurrences(df: DataFrame, colName: String): Long = {
     val row = df.select(sum(size(col(colName)))).first()
     if (row.isNullAt(0)) 0L else row.getLong(0)
