@@ -64,6 +64,22 @@ flowchart TD
     class PC1,PC2,PC3,PC4 computer
 ```
 
+Al haber asegurado esta conexión, podemos probar en las computadoras en linux, si esta conectando
+```bash
+ip link
+ip addr
+ip route
+```
+
+
+Sin embargo, para un diagnostico rapido y comprimido, pueden ejecutar `netdiag.sh` en sus sistemas linux. 
+```bash
+chmod +x ./netdiag.sh
+./netdiag.sh
+``` 
+
+```
+```
 ## Capa 2
 ## Capa 3
 ## Capa 4
