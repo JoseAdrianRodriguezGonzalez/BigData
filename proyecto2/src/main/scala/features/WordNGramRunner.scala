@@ -1,11 +1,13 @@
 package features
 import org.apache.spark.sql.{DataFrame, SparkSession, Row}
 import org.apache.spark.sql.functions._
+import org.apache.spark.rdd.RDD
+import org.apache.spark.sql.types.StructType
 import java.io.{File, BufferedWriter, OutputStreamWriter, FileOutputStream}
 import java.nio.file.{Files, StandardCopyOption}
 import DataDocuments.NGramExperimentSummary
 
-//Extraccion, benchmark y exportacion de n-gramas de palabras
+// Extracción, benchmark y exportación de n-gramas de palabras vía RDD
 object WordNGramRunner {
 
   val DefaultPreviewLimit: Int = 5
@@ -31,7 +33,7 @@ object WordNGramRunner {
       elapsedTimeSec: Double
   )
 
-  //CSV limpio
+  // CSV limpio
   def exportCsvClean(
       lines: Seq[String],
       outputPath: String,
@@ -64,7 +66,7 @@ object WordNGramRunner {
     }
   }
 
-  //Columnas de identificacion, conteos totales y vistas previas delimitadas
+  // Columnas de identificacion, conteos totales y vistas previas delimitadas
   def projectFeaturesForExport(
       dfTransformed: DataFrame,
       previewLimit: Int = DefaultPreviewLimit
@@ -94,7 +96,7 @@ object WordNGramRunner {
     )
   }
 
-  //Resultados por resena
+  // Resultados por reseña operando con DataFrame resultante de RDD
   def exportFeaturesPerReviewCsv(
       dfTransformed: DataFrame,
       outputPath: String,
@@ -125,7 +127,6 @@ object WordNGramRunner {
     try {
       writer.write("id,Polarity,Type,unigram_count,bigram_count,trigram_count,unigrams_preview,bigrams_preview,trigrams_preview\n")
 
-      // toLocalIterator transmite particion por particion con consumo constante de memoria
       val iter = projectedDf.toLocalIterator()
       while (iter.hasNext) {
         val row = iter.next()
@@ -157,13 +158,13 @@ object WordNGramRunner {
     exportedCount
   }
 
-  //Benchmark sobre un DataFrame con n-gramas
+  // Benchmark sobre un RDD o DataFrame con n-gramas
   def runBenchmarkOnExtracted(
       dfAll: DataFrame,
       totalRecords: Long,
       datasetLabel: String
   ): Seq[ExtendedSummaryRow] = {
-    println(s"\nEvaluando metricas agregadas sobre $datasetLabel ($totalRecords registros) ---")
+    println(s"\nEvaluando métricas agregadas sobre $datasetLabel ($totalRecords registros) ---")
 
     BenchmarkConfigs.map { config =>
       val colName = config match {
@@ -173,7 +174,7 @@ object WordNGramRunner {
         case NGramConfig.UnigramBigram => "unigrams_bigrams"
         case NGramConfig.UnigramBigramTrigram => "unigrams_bigrams_trigrams"
       }
-      println(s"Evaluando configuracion: ${config.description} (columna: $colName)...")
+      println(s"Evaluando configuración: ${config.description} (columna: $colName)...")
 
       val t0 = System.currentTimeMillis()
       val occurrences = WordNGramExtractor.countOccurrences(dfAll, colName)
@@ -181,7 +182,7 @@ object WordNGramRunner {
       val elapsedMs = System.currentTimeMillis() - t0
       val elapsedSec = elapsedMs / 1000.0
 
-      println(f"Ocurrencias totales: $occurrences%,d | Vocabulario unico: $distinctCount%,d | Tiempo: $elapsedSec%.2f s")
+      println(f"Ocurrencias totales: $occurrences%,d | Vocabulario único: $distinctCount%,d | Tiempo: $elapsedSec%.2f s")
 
       ExtendedSummaryRow(
         datasetType = datasetLabel,
@@ -222,13 +223,19 @@ object WordNGramRunner {
         .option("escape", "\"")
         .csv(datasetPath)
 
-      val dfWithId = FeatureEngineeringRunner.ensureDeterministicId(dfRaw, spark).cache()
-      val totalRows = dfWithId.count()
+      // Asignación determinista de ID mediante RDD
+      val (rddWithId, schemaWithId) = FeatureEngineeringRunner.ensureDeterministicIdRDD(dfRaw.rdd, dfRaw.schema, spark)
+      val cachedRddWithId = rddWithId.cache()
+      val totalRows = cachedRddWithId.count()
       println(s"Total de registros disponibles en dataset: $totalRows")
 
-      //500 registros
-      println("\nProcesando muestra oficial de 500 registros")
-      val sampleDf = dfWithId.filter(col("id") < 500L).cache()
+      val dfWithId = spark.createDataFrame(cachedRddWithId, schemaWithId)
+
+      // 500 registros vía RDD / Filtro RDD utilizando índice ordinal seguro (row.getLong(0))
+      println("\nProcesando muestra oficial de 500 registros vía RDD")
+      val sampleRdd = cachedRddWithId.filter(row => row.getLong(0) < 500L).cache()
+      val sampleDf = spark.createDataFrame(sampleRdd, schemaWithId)
+
       val sampleAll = WordNGramExtractor.extractAllConfigurations(sampleDf, textCol = "Review").cache()
       val sampleCount = sampleAll.count()
 
@@ -242,21 +249,23 @@ object WordNGramRunner {
 
       sampleAll.unpersist()
       sampleDf.unpersist()
+      sampleRdd.unpersist()
 
-      //completo
+      // Dataset completo
       val (fullResults, fullExported) = if (args.contains("--only-sample")) {
         (Seq.empty[ExtendedSummaryRow], 0L)
       } else {
-        println(s"\nProcesando dataset completo ($totalRows registros)")
+        println(s"\nProcesando dataset completo ($totalRows registros) vía RDD")
         val t0ExtractFull = System.currentTimeMillis()
-        val fullAll = WordNGramExtractor.extractAllConfigurations(dfWithId, textCol = "Review").cache()
+        val fullDf = spark.createDataFrame(cachedRddWithId, schemaWithId)
+        val fullAll = WordNGramExtractor.extractAllConfigurations(fullDf, textCol = "Review").cache()
         fullAll.count()
         val timeExtractFull = (System.currentTimeMillis() - t0ExtractFull) / 1000.0
-        println(f"  Extraccion paralela de n-gramas completada en $timeExtractFull%.2f s")
+        println(f"  Extracción paralela de n-gramas completada en $timeExtractFull%.2f s")
 
         val fResults = runBenchmarkOnExtracted(fullAll, totalRows, "full_dataset")
 
-        println(s"\nExportando dataset completo por resena a: $fullCsvPath")
+        println(s"\nExportando dataset completo por reseña a: $fullCsvPath")
         val t0FullExp = System.currentTimeMillis()
         val fExported = exportFeaturesPerReviewCsv(fullAll, fullCsvPath, DefaultPreviewLimit)
         val timeFullExp = (System.currentTimeMillis() - t0FullExp) / 1000.0
@@ -266,9 +275,9 @@ object WordNGramRunner {
         (fResults, fExported)
       }
 
-      dfWithId.unpersist()
+      cachedRddWithId.unpersist()
 
-      //Resumen
+      // Resumen
       val allResults = sampleResults ++ fullResults
       val csvLines = allResults.map { r =>
         s"${r.datasetType},${r.configurationName},${r.orders},${r.reviewsProcessed},${r.totalOccurrences},${r.distinctTerms},${r.elapsedTimeMs},${r.elapsedTimeSec}"
@@ -279,7 +288,7 @@ object WordNGramRunner {
       println(s"\nResumen de configuraciones guardado exitosamente en: $summaryCsvPath")
 
       // Resumen en consola
-      println(f"${"Dataset"}%-14s | ${"Configuracion"}%-24s | ${"Ordenes"}%-8s | ${"Registros"}%-10s | ${"Ocurrencias"}%-14s | ${"Vocabulario"}%-12s | ${"Tiempo (s)"}%-10s")
+      println(f"${"Dataset"}%-14s | ${"Configuración"}%-24s | ${"Órdenes"}%-8s | ${"Registros"}%-10s | ${"Ocurrencias"}%-14s | ${"Vocabulario"}%-12s | ${"Tiempo (s)"}%-10s")
       println("-" * 105)
       for (r <- allResults) {
         println(f"${r.datasetType}%-14s | ${r.configurationName}%-24s | ${r.orders}%-8s | ${r.reviewsProcessed}%-10d | ${r.totalOccurrences}%-14d | ${r.distinctTerms}%-12d | ${r.elapsedTimeSec}%-10.2f")
