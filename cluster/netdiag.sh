@@ -86,66 +86,19 @@ else
   warn "No hay ruta IPv4 predeterminada por $IFACE"
   GW=""
 fi
+section "4. Ethernet y velocidad"
 
-section "4. Gateway"
+section "5. Velocidad Ethernet"
 
-if [[ -n "${GW:-}" ]]; then
-  if ping -I "$IFACE" -c 2 -W 2 "$GW" >/dev/null 2>&1; then
-    ok "Gateway responde: $GW"
-  else
-    warn "Gateway sin respuesta ICMP: $GW"
-    info "Puede bloquear ping; comprobar ARP y conectividad adicional"
-  fi
-
-  ip neigh show dev "$IFACE" |
-    awk -v gw="$GW" '$1==gw {print "Vecino del gateway: " $0}'
-else
-  warn "No se puede probar el gateway IPv4"
-fi
-
-section "5. Ethernet y velocidad"
-
-if command -v ethtool >/dev/null 2>&1; then
-  ETHTOOL="$(ethtool "$IFACE" 2>/dev/null || true)"
+if sudo sh -c 'command -v ethtool >/dev/null 2>&1'; then
+  ETHTOOL="$(sudo ethtool "$IFACE")"
   grep -E 'Speed:|Duplex:|Auto-negotiation:|Link detected:' \
     <<<"$ETHTOOL" || true
 else
-  warn "ethtool no instalado; velocidad no comprobada"
+  warn "ethtool no instalado"
 fi
 
-section "6. Bridge Linux"
-
-if command -v bridge >/dev/null 2>&1; then
-  BRIDGE_INFO="$(bridge link show dev "$IFACE" 2>/dev/null || true)"
-  if [[ -n "$BRIDGE_INFO" ]]; then
-    info "$BRIDGE_INFO"
-    if grep -q 'master ' <<<"$BRIDGE_INFO"; then
-      ok "La interfaz pertenece a un bridge Linux"
-    else
-      info "No aparece asociada a un bridge Linux"
-    fi
-  else
-    info "Sin información de bridge para $IFACE"
-  fi
-else
-  warn "Comando bridge no disponible"
-fi
-
-section "7. DNS e Internet"
-
-if getent ahosts deb.debian.org >/dev/null 2>&1; then
-  ok "Resolución DNS funcional para deb.debian.org"
-else
-  warn "No se pudo resolver deb.debian.org"
-fi
-
-if ping -I "$IFACE" -c 2 -W 2 1.1.1.1 >/dev/null 2>&1; then
-  ok "IP externa responde por ICMP (1.1.1.1)"
-else
-  warn "Sin respuesta ICMP de 1.1.1.1"
-fi
-
-section "8. Comunicación con otro nodo"
+section "5. Comunicación con otro nodo"
 
 if [[ -n "$PEER" ]]; then
   if ping -I "$IFACE" -c 2 -W 2 "$PEER" >/dev/null 2>&1; then

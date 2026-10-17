@@ -78,8 +78,25 @@ chmod +x ./netdiag.sh
 ./netdiag.sh
 ``` 
 
-```
-```
+
+Este diagnostico te puede indicar desde que ip tienes, mac,el estado,  de la itnerfaz que detecto, el enrutamiento, y si se puede comunicar con otro nodo
+
+Para capa 1, lo importante es la información que está en la sección de _*Interfaz fisica*_ y 4 sobre la velocidad. Sin embargo necesita un paquete llamado `ethtool`, 
+
+> [!TIP]
+> Debian
+> ```bash
+>  sudo apt install ethtool 
+> ```
+> Arch 
+> ```bash
+> sudo pacman -S ethtool 
+> ``` 
+
+> [!IMPORTANT] 
+> Lo importante a observar aqui, es la velocidad, por lo general se espera que sea de 1000 y que diga `Link detected: yes `
+
+
 ## Capa 2
 ## Capa 3
 ## Capa 4
