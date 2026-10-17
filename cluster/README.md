@@ -13,7 +13,7 @@ Esta guía se dividirá en las 7 capas OSI, el objeto final es que un modelo se 
 - [Capa 7](#capa-7)
 
 ## Capa 1
-Para la capa 1, consiste en la etapa física de la conexión, es decir, tener un cable ethernet, una ponchadora, conectores RJ45, probadores de cables y finalmente tener un cable ethernet.
+Para la capa 1 fisica , consiste en la etapa física de la conexión, es decir, tener un cable ethernet, una ponchadora, conectores RJ45, probadores de cables y finalmente tener un cable ethernet.
 
 ### Como ponchar un cable?
 ![Tutorial](./how-to-crimp-rj45-connector.jpg)
@@ -97,15 +97,24 @@ Para capa 1, lo importante es la información que está en la sección de _*Inte
 > Lo importante a observar aqui, es la velocidad, por lo general se espera que sea de 1000 y que diga `Link detected: yes `
 
 ## Capa 2
-Para la capa 2, lo importante es obtener el valor de mac del dispositivo actual, es decir las interfaces, las direcciones IP, vecinos y rutas, esto principalmente se puede hacer con el comando `ip neigh`, pero con el script `netdiag.sh`, ademas de mencionar los resumens de mac, puedes observar los posbiles vecinos que pueden ser alcanzados, en el script, si tu colocas la ip de otro nodo 
+Para la capa 2 de enlace, lo importante es obtener el valor de mac del dispositivo actual, es decir las interfaces, las direcciones IP, vecinos y rutas, esto principalmente se puede hacer con el comando `ip neigh`, pero con el script `netdiag.sh`, ademas de mencionar los resumens de mac, puedes observar los posbiles vecinos que pueden ser alcanzados, en el script, si tu colocas la ip de otro nodo 
 ```bash 
-```
 ./netdiag.sh enp6s0 192.168.1.103
 ``` 
-```
+
 El dispositivo de consulta aprende la mac de ese nuevo dispositivo. EL primer parametro es el nombre de la interfaz que tengas de ethernet, y es importante que coloques un nombre que empiece con `enp`, ya que es el indicador de linux para decir que es una conexión por medio de ethernet. 
 ./netdiag.sh enp6s0 192.168.1.103
 ## Capa 3
+
+Para la capa 3 de red, el script `netdiag.sh`, hace gran parte de analisis de esta sección, ya que comandos como 
+```bash
+ip -4 addr 
+ip -6 addr 
+ip -4 route 
+```
+Ya comprobamos la capa de enlace, ahora, esta sección nos debe de indicar nuestra dirección IPv4 e IPv6
+
+Esta sección es importante, por que de aquí se definirán las siguientes fases, y es que, aquí se comenzará a definir nuestra topología lógica, y para la cantidad de computadoras que se desea conectar, es importante verificar con netdiag.sh sus, ips, que red están, para poder hacer la sub red
 ## Capa 4
 ## Capa 5
 ## Capa 6
