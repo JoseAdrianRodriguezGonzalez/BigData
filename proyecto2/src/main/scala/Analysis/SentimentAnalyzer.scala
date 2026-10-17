@@ -1,8 +1,10 @@
 package analysis
 
 import analysis.SentimentLexicons._
+import org.apache.spark.rdd.RDD
+import DataDocuments.Document // Asegura la compatibilidad con las clases de documentos del proyecto
 
-class SentimentAnalyzer(maxNegationWindow: Int = 3) {
+class SentimentAnalyzer(val maxNegationWindow: Int = 3) extends Serializable {
 
   // Función para calcular el score base de un token: +1 positivo, -1 negativo, 0 neutro
   def getSentimentValue(token: String): Int = {
@@ -17,8 +19,8 @@ class SentimentAnalyzer(maxNegationWindow: Int = 3) {
 
     // 1. Conteos y Densidades básicas
     val sentimentVals = tokens.map(t => (t, getSentimentValue(t)))
-    val posTokens = sentimentVals.filter(_._2 > 1) // o == 1
-    val negTokens = sentimentVals.filter(_._2 < -1) // o == -1
+    val posTokens = sentimentVals.filter(_._2 > 0) // o == 1
+    val negTokens = sentimentVals.filter(_._2 < 0) // o == -1
     
     // Recalculando con base en getSentimentValue exacto
     val positiveList = sentimentVals.filter(_._2 > 0)
@@ -31,8 +33,6 @@ class SentimentAnalyzer(maxNegationWindow: Int = 3) {
     val negativeDensity = negCount / totalTokens
 
     // 2. Score léxico de sentimiento (LSS) y Sentiment Intensity
-    // LSS = sum(Sentiment(T) / |token|) -> equivalente a la suma de scores dividida
-    //       por el total de tokens o la suma de sentimientos netos normalizada.
     val totalSentimentSum = sentimentVals.map(_._2).sum
     val lexicalSentimentScore = totalSentimentSum.toDouble / totalTokens
 
@@ -85,7 +85,6 @@ class SentimentAnalyzer(maxNegationWindow: Int = 3) {
     val negatedSentimentScore = if (totalTokens > 0) negatedSentimentSum / totalTokens else 0.0
 
     // 5. Transición de sentimientos
-    // TransitionRate = |cambios de polaridad| / (|sentiment tokens| - 1)
     val activeSentimentTokens = sentimentVals.filter(_._2 != 0).map(_._2)
     val polarityChanges = activeSentimentTokens.sliding(2).count {
       case Seq(a, b) => (a > 0 && b < 0) || (a < 0 && b > 0)
@@ -114,5 +113,28 @@ class SentimentAnalyzer(maxNegationWindow: Int = 3) {
       transitionRate = transitionRate,
       adversarialConnectorCount = adversarialConnectorCount
     )
+  }
+
+  /**
+   * Transforma un RDD de secuencias de tokens de forma distribuida para extraer características de sentimiento.
+   */
+  def extractRDD(tokenRdd: RDD[(Long, Seq[String])]): RDD[(Long, SentimentFeatures)] = {
+    val window = maxNegationWindow
+    tokenRdd.map { case (id, tokens) =>
+      val analyzer = new SentimentAnalyzer(window)
+      (id, analyzer.extractFeatures(tokens))
+    }
+  }
+
+  /**
+   * Sobrecarga para procesar directamente un RDD de Documents si se requiere en la canalización RDD.
+   */
+  def extractFromDocumentsRDD(docRdd: RDD[Document], tokenizerFunc: String => Seq[String]): RDD[(Long, SentimentFeatures)] = {
+    val window = maxNegationWindow
+    docRdd.map { doc =>
+      val analyzer = new SentimentAnalyzer(window)
+      val tokens = tokenizerFunc(doc.text)
+      (doc.id, analyzer.extractFeatures(tokens))
+    }
   }
 }
