@@ -2,23 +2,24 @@ package features
 import org.apache.spark.sql.DataFrame
 import org.apache.spark.sql.functions._
 import org.apache.spark.ml.feature.VectorAssembler
+import org.apache.spark.rdd.RDD
 import opennlp.tools.postag.{POSModel, POSTaggerME}
 import DataDocuments.{Document, SyntacticFeatures, SyntacticDocumentFeatures}
 
-//Extractor de caracteristicas sintacticas ligeras mediante POS tagging
+// Extractor de características sintácticas ligeras mediante POS tagging
 class SyntacticFeatureExtractor(
     val modelResourcePath: String = SyntacticFeatureExtractor.DefaultModelResourcePath
 ) extends Serializable {
 
-  //Regex para separar tokens conservando palabras y signos de puntuacion
+  // Regex para separar tokens conservando palabras y signos de puntuación
   @transient private lazy val tokenRegex = "([\\p{L}\\p{N}]+|[^\\s\\p{L}\\p{N}])".r
 
-  //Segmenta el texto en oraciones respetando delimitadores oracionales
+  // Segmenta el texto en oraciones respetando delimitadores oracionales
   private def splitIntoSentences(text: String): Array[String] = {
     text.split("(?<=[.!?])\\s+|[\\r\\n]+").map(_.trim).filter(_.nonEmpty)
   }
 
-  //Extrae las cinco proporciones sintacticas a partir de un texto
+  // Extrae las cinco proporciones sintácticas a partir de un texto
   def extractFromText(text: String): SyntacticFeatures = {
     if (text == null || text.trim.isEmpty) {
       SyntacticFeatures(
@@ -41,7 +42,7 @@ class SyntacticFeatureExtractor(
       } else {
         val tagger = SyntacticFeatureExtractor.getTagger(modelResourcePath)
 
-        //Etiqueta cada oracion de forma independiente respetando limites oracionales
+        // Etiqueta cada oración de forma independiente respetando límites oracionales
         val allTaggedPairs = sentences.flatMap { sentence =>
           val tokens = tokenRegex.findAllIn(sentence).toArray
           if (tokens.isEmpty) {
@@ -52,7 +53,7 @@ class SyntacticFeatureExtractor(
           }
         }
 
-        //Filtra signos de puntuacion y simbolos para el denominador lexico
+        // Filtra signos de puntuación y símbolos para el denominador léxico
         val lexicalPairs = allTaggedPairs.filter { case (token, tag) =>
           tag != "PUNCT" && tag != "SYM" && token.exists(ch => Character.isLetterOrDigit(ch))
         }
@@ -85,7 +86,7 @@ class SyntacticFeatureExtractor(
     }
   }
 
-  //Extrae caracteristicas a partir de un Document, preservando id, polarity y documentType
+  // Extrae características a partir de un Document, preservando id, polarity y documentType
   def extract(doc: Document): SyntacticDocumentFeatures = {
     val feat = extractFromText(doc.text)
     SyntacticDocumentFeatures(
@@ -100,7 +101,18 @@ class SyntacticFeatureExtractor(
     )
   }
 
-  //Transforma un DataFrame agregando columnas sintacticas y vector ensamblado
+  /**
+   * Transforma un RDD de Documents de forma distribuida para extraer características sintácticas.
+   */
+  def extractRDD(documents: RDD[Document]): RDD[SyntacticDocumentFeatures] = {
+    val resource = modelResourcePath
+    documents.map { doc =>
+      val extractor = SyntacticFeatureExtractor.getOrCreateWorkerExtractor(resource)
+      extractor.extract(doc)
+    }
+  }
+
+  // Transforma un DataFrame agregando columnas sintácticas y vector ensamblado
   def extractDataFrame(
       df: DataFrame,
       textCol: String = "Review",
@@ -108,7 +120,7 @@ class SyntacticFeatureExtractor(
   ): DataFrame = {
     val resource = modelResourcePath
 
-    //UDF distribuido con inicializacion segura por worker
+    // UDF distribuido con inicialización segura por worker
     val extractUdf = udf((text: String) => {
       val extractor = SyntacticFeatureExtractor.getOrCreateWorkerExtractor(resource)
       val f = extractor.extractFromText(text)
@@ -152,13 +164,13 @@ object SyntacticFeatureExtractor {
     "noun_ratio"
   )
 
-  //Cache por JVM de modelos cargados asociados a su ruta
+  // Cache por JVM de modelos cargados asociados a su ruta
   private val modelCache = new java.util.concurrent.ConcurrentHashMap[String, POSModel]()
 
-  //Cache por JVM de extractores asociados a su ruta
+  // Cache por JVM de extractores asociados a su ruta
   private val extractorCache = new java.util.concurrent.ConcurrentHashMap[String, SyntacticFeatureExtractor]()
 
-  //Taggers por hilo asociados a cada ruta para evitar concurrencia y recargas
+  // Taggers por hilo asociados a cada ruta para evitar concurrencia y recargas
   private val threadLocalTaggers = new ThreadLocal[java.util.Map[String, POSTaggerME]] {
     override def initialValue(): java.util.Map[String, POSTaggerME] = new java.util.HashMap[String, POSTaggerME]()
   }
@@ -168,7 +180,7 @@ object SyntacticFeatureExtractor {
       override def apply(path: String): POSModel = {
         val stream = getClass.getResourceAsStream(path)
         if (stream == null) {
-          throw new IllegalStateException(s"No se encontro el modelo POS en: $path")
+          throw new IllegalStateException(s"No se encontró el modelo POS en: $path")
         }
         try {
           new POSModel(stream)
@@ -198,4 +210,3 @@ object SyntacticFeatureExtractor {
     })
   }
 }
-
