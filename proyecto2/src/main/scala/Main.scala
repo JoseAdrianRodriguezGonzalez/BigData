@@ -73,11 +73,11 @@ object Main {
       Document(
         id = row.getLong(0), // Columna 0: id
         title = if (!row.isNullAt(1)) row.getString(1) else "", // Columna 1: Title
-        text = row.getString(2),                                 // Columna 2: Review
-        polarity = row.getDouble(3),                            // Columna 3: Polarity
-        town = row.getString(4),                                 // Columna 4: Town
-        region = row.getString(5),                               // Columna 5: Region
-        documentType = row.getString(6)                          // Columna 6: Type
+        text = row.getString(2),                            // Columna 2: Review
+        polarity = row.getDouble(3),                        // Columna 3: Polarity
+        town = row.getString(4),                            // Columna 4: Town
+        region = row.getString(5),                          // Columna 5: Region
+        documentType = row.getString(6)                     // Columna 6: Type
       )
     }.cache()
 
@@ -147,6 +147,26 @@ object Main {
     }
     val bowDocuments = BagOfWords.build(tokenizedDocuments, vocabulary)
     val tfidf = Tfidf.build(bowDocuments)
+
+    println("\n==== Cálculo de TF-IDF Sublineal (TF = 1 + log(TF)) ====")
+
+    // 1. Preparar el RDD (id, tokens)
+    val tokenizedPairRDD = tokenizedDocuments.map(doc => (doc.id, doc.tokens))
+
+    // 2. Calcular las frecuencias e IDF sublineales
+    val sublinearTfIdfRDD = _root_.vocabulary.SublinearTfIdf.computeTfIdfRDD(tokenizedPairRDD)
+
+    // 3. Inspeccionar en consola los primeros 3 documentos para verificar visualmente
+    println("\nMuestra de vectores TF-IDF Sublineales (primeros 3 documentos):")
+    sublinearTfIdfRDD.take(3).foreach { case (docId, weights) =>
+      val topTerms = weights.toSeq.sortBy(-_._2).take(5).map { case (term, score) => f"$term: $score%.4f" }.mkString(", ")
+      println(s"Doc $docId -> [$topTerms]")
+    }
+
+    // 4. Guardar en disco el CSV resultante
+    val outputPath = "info_data/tfidf/sublinear_tfidf_features.csv"
+    _root_.vocabulary.SublinearTfIdf.saveToCsv(sublinearTfIdfRDD, outputPath)
+    println(s"\n¡Características TF-IDF Sublineales guardadas con éxito en: $outputPath!")
 
     // NER + Coocurrencias usando Spark NLP mediante la interfaz RDD
     new java.io.File("info_data/ner").mkdirs()
