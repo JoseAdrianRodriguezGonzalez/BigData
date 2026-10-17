@@ -24,8 +24,11 @@ La imagen que se muestra es el mejor tutorial, solamente que se necesita otra im
 
 2. Segundo,Desamarra y separa los cables y dependiendo del cable, tendran o un hilo de seguimiento o un plastico, recortalo lo más pequeño posible. 
 
-> [!WARNING]
 
+
+
+
+> [!WARNING]
 > Después, para el paso 3, la recomendación es que antes tomes de referencia la imagen ![conexion](./rj45.png), esto indica como debes de colocar los cables en los conectores del RJ45, asegurate que los dientes de metal esten mirando hacia arriba. Dependiendo de lo que vayas a conectar debes de seguir uno u otro patrón, aunque en hardware moderno, ya no hay problema con eso, y por lo general maneja el estándar T-568B
 
 4. Ya que te aseguraste de ordenar y emparejarlos, recorta los cables al punto que queden nivelados todos, ya que si un cables es más grande que otro, puede hacer que no empaten bien con los dientes.
