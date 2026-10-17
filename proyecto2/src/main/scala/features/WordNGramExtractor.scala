@@ -3,7 +3,8 @@ import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.apache.spark.sql.functions._
 import org.apache.spark.ml.Pipeline
 import org.apache.spark.ml.feature.{NGram, HashingTF, IDF, CountVectorizer}
-import DataDocuments.NGramExperimentSummary
+import org.apache.spark.rdd.RDD
+import DataDocuments.{Document, NGramExperimentSummary}
 
 // Configuracion sellada para los diferentes ordenes de n-gramas soportados
 sealed abstract class NGramConfig(val name: String, val orders: Seq[Int], val description: String) extends Product with Serializable
@@ -46,12 +47,25 @@ class WordNGramExtractor(
     WordNGramExtractor.tokenize(text, filterStopwords, customStopwords)
   }
 
-  //n-gramas a partir de texto en memoria
+  // n-gramas a partir de texto en memoria
   def extractFromText(text: String): Seq[String] = {
     WordNGramExtractor.extractFromText(text, config, filterStopwords, customStopwords)
   }
 
-  //DataFrame agregando la columna de n-gramas especificada
+  /**
+   * Transforma un RDD de Documents de forma distribuida para extraer n-gramas.
+   */
+  def extractRDD(documents: RDD[Document]): RDD[(Long, Seq[String])] = {
+    val cfg = config
+    val doFilter = filterStopwords
+    val stopwords = customStopwords
+    documents.map { doc =>
+      val ngrams = WordNGramExtractor.extractFromText(doc.text, cfg, doFilter, stopwords)
+      (doc.id, ngrams)
+    }
+  }
+
+  // DataFrame agregando la columna de n-gramas especificada
   def extractDataFrame(
       df: DataFrame,
       textCol: String = "Review",
@@ -94,7 +108,7 @@ object WordNGramExtractor {
     }
   }
 
-  //n-gramas de orden N a partir de una secuencia de tokens
+  // n-gramas de orden N a partir de una secuencia de tokens
   def extractNGramsFromTokens(tokens: Seq[String], n: Int): Seq[String] = {
     if (n <= 0 || tokens.length < n) {
       Seq.empty[String]
@@ -105,7 +119,7 @@ object WordNGramExtractor {
     }
   }
 
-  //n-gramas de texto para una configuracion dada
+  // n-gramas de texto para una configuracion dada
   def extractFromText(
       text: String,
       config: NGramConfig,
@@ -116,7 +130,7 @@ object WordNGramExtractor {
     config.orders.flatMap(order => extractNGramsFromTokens(tokens, order))
   }
 
-  //DataFrame usando NGram de Spark ML para ordenes superiores y tokens directos para unigramas
+  // DataFrame usando NGram de Spark ML para ordenes superiores y tokens directos para unigramas
   def extractDataFrame(
       df: DataFrame,
       config: NGramConfig,
@@ -132,7 +146,7 @@ object WordNGramExtractor {
     }
     val doFilter = filterStopwords && effectiveDiscards.nonEmpty
 
-    //UDF de tokenizacion distribuida
+    // UDF de tokenizacion distribuida
     val tokenizeUdf = udf((text: String) => {
       if (text == null || text.trim.isEmpty) {
         Array.empty[String]
@@ -197,7 +211,7 @@ object WordNGramExtractor {
     }
   }
 
-  //5 configuraciones en un solo pase sobre el DataFrame
+  // 5 configuraciones en un solo pase sobre el DataFrame
   def extractAllConfigurations(
       df: DataFrame,
       textCol: String = "Review",
