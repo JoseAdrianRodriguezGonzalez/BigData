@@ -18,7 +18,42 @@ Para la capa 1, consiste en la etapa física de la conexión, es decir, tener un
 ### Como ponchar un cable?
 ![Tutorial](./how-to-crimp-rj45-connector.jpg)
 
-1.- Primero:Agarra tu cable y corta el plastico de cobe
+La imagen que se muestra es el mejor tutorial, solamente que se necesita otra imaggen pare describir el paso 4 
+
+1. Primeramente, tienes que cortar la cobertura del cable utp, cuidando de no cortar el UTP, por si mismo, lo recomendable es recortar hasta 3.8 cm o un poquito mas del componente RJ45,(que es el plastico que permite coenctar los dispositivos)
+
+2. Segundo,Desamarra y separa los cables y dependiendo del cable, tendran o un hilo de seguimiento o un plastico, recortalo lo más pequeño posible. 
+
+> [!WARNING]
+
+> Después, para el paso 3, la recomendación es que antes tomes de referencia la imagen ![conexion](./rj45.png), esto indica como debes de colocar los cables en los conectores del RJ45, asegurate que los dientes de metal esten mirando hacia arriba. Dependiendo de lo que vayas a conectar debes de seguir uno u otro patrón, aunque en hardware moderno, ya no hay problema con eso, y por lo general maneja el estándar T-568B
+
+4. Ya que te aseguraste de ordenar y emparejarlos, recorta los cables al punto que queden nivelados todos, ya que si un cables es más grande que otro, puede hacer que no empaten bien con los dientes.
+
+5. Aqui, acorde a la imagen del tutorial,coloca el RJ45 y empuja el cable hasta que lleguen al tope fisico del RJ45. Por seguridad, es recomendable que parte del cable protector quede dentro del rj45, esto evitara problemas a futuro de que el cable UTP se llegue a romper, por eso la recomendación del tamaño de recorte.
+
+6. Según la imagen de tutorial, la siguiente parte, es que ya teniendo colocadoos y de haber asegurado los cables, ahora se momento de crimpar. Coloca el componente de plastico en la entrada de la muesca de arriba del crimpador, tiene dos lados, uno con placa metal que presenta muescas, es aqui, donde el otro lado de ese orifico, insertas el RJ45, los diente se acomodan a esas muescas. Y crimpas.
+7. Finalmente, si se tiene un tester de cables, para ver si funciona, se coloca una parte del cable en la caja mas grande del ester y el otro extremo en el mas pequeño, esto simula una conexion externa. Los ledes deben de prender del 1 al 8 seguidos, al mismo tiempo, una conexion erronea, podria ser que un led no encienda o que el led 4 de la caja mayor encienda y el led 5 de la caja chica encienda, (un ejemplo).
+
+Teniendo esto, ahora si se puede probar conectando el cable ethernet 
+Podmos obsevar el diagrama de conexión en la imagen
+
+flowchart TD
+    R["Router"]
+    S["Switch"]
+
+    R -- "Cable Ethernet desde puerto LAN" --> S
+
+    S --- PC1["PC 1"]
+    S --- PC2["PC 2"]
+    S --- PC3["PC 3"]
+    S --- PC4["PC 4"]
+
+    classDef network fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+    classDef computer fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+
+    class R,S network
+    class PC1,PC2,PC3,PC4 computer
 
 
 ## Capa 2
