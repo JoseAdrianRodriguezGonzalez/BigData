@@ -47,7 +47,6 @@ CARRIER="$(cat "/sys/class/net/$IFACE/carrier" 2>/dev/null || echo 0)"
 info "Interfaz: $IFACE"
 info "MAC: $MAC"
 info "Estado: $STATE"
-info "Flags: $FLAGS"
 
 if [[ "$FLAGS" == *"<"*UP* ]]; then
   ok "Interfaz administrativamente habilitada"
