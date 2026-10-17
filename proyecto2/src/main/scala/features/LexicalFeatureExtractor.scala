@@ -1,7 +1,8 @@
 package features
-import org.apache.spark.sql.{DataFrame, SparkSession}
+import org.apache.spark.sql.{DataFrame, SparkSession, Row}
 import org.apache.spark.sql.functions._
 import org.apache.spark.ml.feature.VectorAssembler
+import org.apache.spark.rdd.RDD
 import preprocessing.{BasicTextNormalizer, BasicTokenizer, SpanishStopwordFilter}
 import DataDocuments.{Document, LexicalFeatures, LexicalDocumentFeatures}
 
@@ -17,7 +18,7 @@ Características extraídas:
    6. stopword_count: Número de tokens que coinciden con el diccionario de stopwords.
    7. stopword_ratio: Proporción de stopwords (stopword_count / total_tokens).
    8. ttr: Type-Token Ratio (|V| / |T| = unique_tokens / total_tokens).
- */
+*/
 class LexicalFeatureExtractor(
     val longWordThreshold: Int = LexicalFeatureExtractor.DefaultLongWordThreshold,
     stopwordResourcePath: String = "/stopwords/spanish.txt"
@@ -27,7 +28,7 @@ class LexicalFeatureExtractor(
   @transient private lazy val tokenizer = new BasicTokenizer()
   @transient private lazy val stopwordFilter = new SpanishStopwordFilter(stopwordResourcePath)
 
-//Extrae características léxicas a partir de una cadena de texto.
+  // Extrae características léxicas a partir de una cadena de texto.
   def extractFromText(text: String, threshold: Int = longWordThreshold): LexicalFeatures = {
     if (text == null || text.trim.isEmpty) {
       LexicalFeatures(
@@ -80,7 +81,7 @@ class LexicalFeatureExtractor(
     }
   }
 
-//Extrae características a partir de un Document, preservando id, polarity y documentType.
+  // Extrae características a partir de un Document, preservando id, polarity y documentType.
   def extract(doc: Document): LexicalDocumentFeatures = {
     val feat = extractFromText(doc.text, longWordThreshold)
     LexicalDocumentFeatures(
@@ -99,12 +100,20 @@ class LexicalFeatureExtractor(
   }
 
   /**
+   * Transforma un RDD de Documents de forma distribuida para extraer características léxicas.
+   */
+  def extractRDD(documents: RDD[Document]): RDD[LexicalDocumentFeatures] = {
+    val threshold = longWordThreshold
+    val resource = stopwordResourcePath
+    documents.map { doc =>
+      val extractor = LexicalFeatureExtractor.getOrCreateWorkerInstance(threshold, resource)
+      extractor.extract(doc)
+    }
+  }
+
+  /**
    * Transforma un DataFrame de Spark agregando las columnas léxicas individuales
    * y un vector ensamblado 'lexical_features' para Spark ML.
-   *
-   * @param df DataFrame de entrada (debe contener la columna textual especificada).
-   * @param textCol Nombre de la columna de texto (por defecto "Review").
-   * @param assembleVector Si es true, genera la columna 'lexical_features' de tipo Vector.
    */
   def extractDataFrame(
       df: DataFrame,
@@ -114,7 +123,7 @@ class LexicalFeatureExtractor(
     val threshold = longWordThreshold
     val resource = stopwordResourcePath
 
-    //UDF distribuido con inicialización segura por worker
+    // UDF distribuido con inicialización segura por worker
     val extractUdf = udf((text: String) => {
       val extractor = LexicalFeatureExtractor.getOrCreateWorkerInstance(threshold, resource)
       val f = extractor.extractFromText(text, threshold)
@@ -178,4 +187,3 @@ object LexicalFeatureExtractor {
     })
   }
 }
-
