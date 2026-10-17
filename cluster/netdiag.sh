@@ -86,9 +86,7 @@ else
   warn "No hay ruta IPv4 predeterminada por $IFACE"
   GW=""
 fi
-section "4. Ethernet y velocidad"
-
-section "5. Velocidad Ethernet"
+section "4 Velocidad Ethernet"
 
 if sudo sh -c 'command -v ethtool >/dev/null 2>&1'; then
   ETHTOOL="$(sudo ethtool "$IFACE")"
@@ -97,8 +95,37 @@ if sudo sh -c 'command -v ethtool >/dev/null 2>&1'; then
 else
   warn "ethtool no instalado"
 fi
+section "5. Enlace de datos"
 
-section "5. Comunicación con otro nodo"
+info "MAC local: $(cat "/sys/class/net/$IFACE/address")"
+
+if command -v ip >/dev/null 2>&1; then
+  ip neigh show dev "$IFACE"
+
+  if [[ -n "$PEER" ]]; then
+    # Genera tráfico para intentar descubrir al vecino.
+    ping -I "$IFACE" -c 1 -W 2 "$PEER" >/dev/null 2>&1 || true
+
+    NEIGH="$(ip neigh show to "$PEER" dev "$IFACE")"
+
+    if [[ -n "$NEIGH" ]]; then
+      info "$NEIGH"
+
+      if grep -Eq 'lladdr [[:xdigit:]:]+' <<<"$NEIGH" &&
+        ! grep -Eq ' (FAILED|INCOMPLETE)( |$)' <<<"$NEIGH"; then
+        ok "Dirección MAC del vecino aprendida"
+      else
+        warn "Vecino sin una dirección MAC válida confirmada"
+      fi
+    else
+      warn "No hay entrada del vecino $PEER en la tabla"
+    fi
+  else
+    info "Para comprobar otro nodo: ./netdiag.sh $IFACE IP_DEL_NODO"
+  fi
+fi
+
+section "6. Comunicación con otro nodo"
 
 if [[ -n "$PEER" ]]; then
   if ping -I "$IFACE" -c 2 -W 2 "$PEER" >/dev/null 2>&1; then

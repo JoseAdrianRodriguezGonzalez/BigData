@@ -4,13 +4,13 @@ En este tutorial, vendrá una guía documentada de como hacer un cluster desde c
 Esta guía se dividirá en las 7 capas OSI, el objeto final es que un modelo se entrene en Spark, de manera distribuida, por lo que este flujo vendrá siguiendo y asegurando el funcionamiento de las 7 capas.
 
 ## Tabla de contenido
-- [Capa 1](#capa1)
-- [Capa 2](#capa2)
-- [Capa 3](#capa3)
-- [Capa 4](#capa4)
-- [Capa 5](#capa5)
-- [Capa 6](#capa6)
-- [Capa 7](#capa7)
+- [Capa 1](#capa-1)
+- [Capa 2](#capa-2)
+- [Capa 3](#capa-3)
+- [Capa 4](#capa-4)
+- [Capa 5](#capa-5)
+- [Capa 6](#capa-6)
+- [Capa 7](#capa-7)
 
 ## Capa 1
 Para la capa 1, consiste en la etapa física de la conexión, es decir, tener un cable ethernet, una ponchadora, conectores RJ45, probadores de cables y finalmente tener un cable ethernet.
@@ -96,8 +96,15 @@ Para capa 1, lo importante es la información que está en la sección de _*Inte
 > [!IMPORTANT] 
 > Lo importante a observar aqui, es la velocidad, por lo general se espera que sea de 1000 y que diga `Link detected: yes `
 
-
 ## Capa 2
+Para la capa 2, lo importante es obtener el valor de mac del dispositivo actual, es decir las interfaces, las direcciones IP, vecinos y rutas, esto principalmente se puede hacer con el comando `ip neigh`, pero con el script `netdiag.sh`, ademas de mencionar los resumens de mac, puedes observar los posbiles vecinos que pueden ser alcanzados, en el script, si tu colocas la ip de otro nodo 
+```bash 
+```
+./netdiag.sh enp6s0 192.168.1.103
+``` 
+```
+El dispositivo de consulta aprende la mac de ese nuevo dispositivo. EL primer parametro es el nombre de la interfaz que tengas de ethernet, y es importante que coloques un nombre que empiece con `enp`, ya que es el indicador de linux para decir que es una conexión por medio de ethernet. 
+./netdiag.sh enp6s0 192.168.1.103
 ## Capa 3
 ## Capa 4
 ## Capa 5
