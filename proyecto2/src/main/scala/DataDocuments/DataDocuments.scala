@@ -120,3 +120,19 @@ case class StructuralDocumentFeatures(
     polarity: Double,
     documentType: String
 )
+
+case class NamedEntity(
+    documentId: Long,
+    entityText: String,
+    entityType: String
+)
+
+case class NGramExperimentSummary(
+    configurationName: String,
+    orders: String,
+    reviewsProcessed: Long,
+    totalOccurrences: Long,
+    distinctTerms: Long,
+    elapsedTimeMs: Long,
+    elapsedTimeSec: Double
+)
