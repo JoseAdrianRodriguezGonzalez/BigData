@@ -136,3 +136,26 @@ case class NGramExperimentSummary(
     elapsedTimeMs: Long,
     elapsedTimeSec: Double
 )
+
+// Representación tipada de n-gramas por orden extraídos de un documento
+case class DocumentNGrams(
+    id: Long,
+    polarity: Double,
+    documentType: String,
+    unigrams: Seq[String],
+    bigrams: Seq[String],
+    trigrams: Seq[String]
+)
+
+// Representación tipada de características de n-gramas por documento para exportación y análisis
+case class NGramDocumentFeatures(
+    id: Long,
+    polarity: Double,
+    documentType: String,
+    unigramCount: Int,
+    bigramCount: Int,
+    trigramCount: Int,
+    unigramsPreview: String,
+    bigramsPreview: String,
+    trigramsPreview: String
+)
