@@ -36,15 +36,16 @@ object RDDMetaFeatureBuilder {
     println(s"MetaFeatureBuilder: Using ${relevantKeys.size} binary models")
     
     // Get all unique document IDs from first model's predictions
-    val firstKey = relevantKeys(4)
-    val allDocIds = binaryResults(firstKey).trainPredictions
-      .union(binaryResults(firstKey).valPredictions)
-      .union(binaryResults(firstKey).testPredictions)
-      .map{
-        case (id, valor) =>
-          id
-      }
-      .cache()
+val allDocIds = relevantKeys
+  .map { key =>
+    binaryResults(key).trainPredictions
+      .union(binaryResults(key).valPredictions)
+      .union(binaryResults(key).testPredictions)
+      .map { case (id, valor) => id }
+  }
+  .reduce(_.union(_))
+  .distinct()
+  .cache()
     
     println(s"Total documents: ${allDocIds.count()}")
     
