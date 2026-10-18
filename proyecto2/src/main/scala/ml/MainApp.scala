@@ -113,7 +113,7 @@ object MainApp {
     df = df.withColumn("id", monotonically_increasing_id())
 
     // Agregar características adicionales desde el CSV externo
-    // Se puede usar 1 o mas csv
+    // Se puede agrgar 1 o mas csv, pero es uno a la vez
     df = enriquecerConCsv(df, "info_data/sentiment/sentiment_features_cleaned.csv", spark)
     df = enriquecerConCsv(df, "info_data/feature_engineering/lexical_features_full.csv", spark)
 
