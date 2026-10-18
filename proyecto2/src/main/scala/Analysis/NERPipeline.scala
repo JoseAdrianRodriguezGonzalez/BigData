@@ -1,9 +1,8 @@
 package analysis
 
-import org.apache.spark.sql.{DataFrame, SparkSession, Row}
+import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.apache.spark.sql.functions._
 import org.apache.spark.rdd.RDD
-import org.apache.spark.sql.types.StructType
 
 import DataDocuments.{Document, NamedEntity}
 
@@ -16,67 +15,100 @@ import org.apache.spark.ml.Pipeline
 
 object NERPipeline {
 
-  // Método adaptado para recibir un RDD[Document] o RDD[Row] y convertirlo internamente para Spark NLP
+  /**
+   * Recibe un RDD[Document]
+   * y devuelve un RDD[NamedEntity].
+   */
   def runRDD(
       spark: SparkSession,
       documentRdd: RDD[Document],
       outputDir: String = "info_data/ner"
-  ): Seq[NamedEntity] = {
-    // Convertimos el RDD de documentos a DataFrame para que Spark NLP pueda procesarlo mediante anotadores
-    val reviewsDf = spark.createDataFrame(documentRdd.map(doc => (doc.id, doc.text))).toDF("id", "Review")
-    runDataFrame(spark, reviewsDf, outputDir)
+  ): RDD[NamedEntity] = {
+
+    val reviewsDf =
+      spark
+        .createDataFrame(
+          documentRdd.map(doc =>
+            (doc.id, doc.text)
+          )
+        )
+        .toDF(
+          "id",
+          "Review"
+        )
+
+    runDataFrame(
+      spark,
+      reviewsDf,
+      outputDir
+    )
   }
 
-  // Sobrecarga operando directamente con DataFrame (para mantener compatibilidad absoluta)
+  /**
+   * Recibe DataFrame y devuelve RDD[NamedEntity].
+   */
   def runDataFrame(
       spark: SparkSession,
       reviews: DataFrame,
       outputDir: String = "info_data/ner"
-  ): Seq[NamedEntity] = {
+  ): RDD[NamedEntity] = {
 
-    println("\n==== NER Analysis (Spanish BERT) via Pipeline ====")
-
-    import spark.implicits._
+    println(
+      "\n==== NER Analysis (Spanish BERT) via Pipeline ===="
+    )
 
     new java.io.File(outputDir).mkdirs()
 
-    // Verificamos si ya cuenta con una columna ID o la normalizamos a doc_id
-    val inputDf = if (reviews.columns.contains("id")) {
-      reviews
-        .select(
-          col("id").as("doc_id"),
-          col("Review")
-        )
-        .na.drop()
-    } else {
-      reviews
-        .select(
-          monotonically_increasing_id().as("doc_id"),
-          col("Review")
-        )
-        .na.drop()
-    }
+    val inputDf =
+      if (reviews.columns.contains("id")) {
 
-    // 1. Documento
+        reviews
+          .select(
+            col("id").as("doc_id"),
+            col("Review")
+          )
+          .na
+          .drop()
+
+      } else {
+
+        reviews
+          .select(
+            monotonically_increasing_id().as("doc_id"),
+            col("Review")
+          )
+          .na
+          .drop()
+      }
+
+    // Documento
     val documentAssembler =
       new DocumentAssembler()
         .setInputCol("Review")
         .setOutputCol("document")
 
-    // 2. Tokenización
+    // Tokenización
     val tokenizer =
       new Tokenizer()
         .setInputCols("document")
         .setOutputCol("token")
 
-    // 3. Clasificador de tokens con BERT en Español (BETO NER)
+    // Modelo BETO NER
     val tokenClassifier =
       BertForTokenClassification
-        .pretrained("bert_token_classifier_spanish_ner", "es")
-        .setInputCols(Array("document", "token"))
+        .pretrained(
+          "bert_token_classifier_spanish_ner",
+          "es"
+        )
+        .setInputCols(
+          Array(
+            "document",
+            "token"
+          )
+        )
         .setOutputCol("ner")
 
-    // 4. Conversión BIO -> Entidades estándar (LOC, PER, ORG, etc.)
+    // Conversión BIO → entidades
     val nerConverter =
       new NerConverter()
         .setInputCols(
@@ -88,7 +120,6 @@ object NERPipeline {
         )
         .setOutputCol("entities")
 
-    // 5. Ensamblaje del Pipeline
     val pipeline =
       new Pipeline()
         .setStages(
@@ -106,28 +137,32 @@ object NERPipeline {
     val result =
       model.transform(inputDf)
 
-    val entities =
+    val entitiesDf =
       result
         .select(
           col("doc_id"),
-          explode(col("entities")).as("entity")
+          explode(
+            col("entities")
+          ).as("entity")
         )
         .select(
           col("doc_id"),
-          col("entity.result").as("entity_text"),
-          col("entity.metadata")("entity").as("entity_type")
+          col("entity.result")
+            .as("entity_text"),
+          col("entity.metadata")("entity")
+            .as("entity_type")
         )
 
-    println("\nPrimeras entidades detectadas:")
+    println(
+      "\nPrimeras entidades detectadas:"
+    )
 
-    entities.show(
+    entitiesDf.show(
       50,
       truncate = false
     )
 
-    entities
-      .coalesce(1)
-      .write
+    entitiesDf.write
       .mode("overwrite")
       .option("header", "true")
       .csv(
@@ -139,18 +174,20 @@ object NERPipeline {
     )
 
     val summary =
-      entities
+      entitiesDf
         .groupBy("entity_type")
         .count()
-        .orderBy(desc("count"))
+        .orderBy(
+          desc("count")
+        )
 
-    println("\nResumen por tipo:")
+    println(
+      "\nResumen por tipo:"
+    )
 
     summary.show(false)
 
-    summary
-      .coalesce(1)
-      .write
+    summary.write
       .mode("overwrite")
       .option("header", "true")
       .csv(
@@ -161,31 +198,45 @@ object NERPipeline {
       s"Resumen guardado en: $outputDir/entity_summary"
     )
 
-    val entitiesCollected =
-      entities
-        .collect()
-        .map { row =>
-          NamedEntity(
-            documentId = row.getAs("doc_id"),
-            entityText = row.getAs("entity_text"),
-            entityType = row.getAs("entity_type")
-          )
-        }
-        .toSeq
+    // CONVERSIÓN A RDD
+    val entitiesRDD =
+      entitiesDf.rdd.map { row =>
+
+        NamedEntity(
+          documentId =
+            row.getAs("doc_id")
+            ,
+
+          entityText =
+            row.getAs("entity_text")
+            ,
+
+          entityType =
+            row.getAs("entity_type")
+            
+        )
+      }
 
     println(
-      s"\nTotal de entidades encontradas: ${entitiesCollected.size}"
+      s"\nTotal de entidades encontradas: ${entitiesRDD.count()}"
     )
 
-    entitiesCollected
+    entitiesRDD
   }
 
-  // Método auxiliar legacy para mantener compatibilidad si se llamaba directamente a `run`
+  /**
+   * Alias para compatibilidad.
+   */
   def run(
       spark: SparkSession,
       reviews: DataFrame,
       outputDir: String = "info_data/ner"
-  ): Seq[NamedEntity] = {
-    runDataFrame(spark, reviews, outputDir)
+  ): RDD[NamedEntity] = {
+
+    runDataFrame(
+      spark,
+      reviews,
+      outputDir
+    )
   }
 }
