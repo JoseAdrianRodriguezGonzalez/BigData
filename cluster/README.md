@@ -91,7 +91,19 @@ Para capa 1, lo importante es la información que está en la sección de _*Inte
 > Arch 
 > ```bash
 > sudo pacman -S ethtool 
-> ``` 
+> ```
+> Gentoo 
+> ```bash 
+> sudo emerge --ask sys-apps/ethtool 
+> ```
+> Nixos 
+> ```bash 
+> sudo nano /etc/nixos/configuration.nix 
+> {pkgs, ...};
+> {
+> environment.systemPackages = with pkgs; [ethtool];
+> }
+> ```
 
 > [!IMPORTANT] 
 > Lo importante a observar aqui, es la velocidad, por lo general se espera que sea de 1000 y que diga `Link detected: yes `
