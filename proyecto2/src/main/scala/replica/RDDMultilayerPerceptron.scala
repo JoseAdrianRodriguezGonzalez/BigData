@@ -106,17 +106,17 @@ object RDDMultilayerPerceptron {
     )
   }
   
-  /**
-   * Convert RDMMetaFeatures to MLlib LabeledPoint
-   */
-  def toLabeledPoint(meta: RDMMetaFeatures): org.apache.spark.mllib.regression.LabeledPoint = {
-    org.apache.spark.mllib.regression.LabeledPoint(meta.label, meta.features)
-  }
+  //
+  // * Convert RDMMetaFeatures to MLlib LabeledPoint
+ // =
+  //def toLabeledPoint(meta: RDMMetaFeatures): org.apache.spark.mllib.regression.LabeledPoint = {
+   // org.apache.spark.mllib.regression.LabeledPoint(meta.label, meta.features)
+  //}
   
-  /**
-   * Convert RDD[RDMMetaFeatures] to RDD[LabeledPoint]
-   */
-  def toLabeledPoints(metaFeatures: RDD[RDMMetaFeatures]): RDD[org.apache.spark.mllib.regression.LabeledPoint] = {
-    metaFeatures.map(toLabeledPoint)
-  }
+
+   //* Convert RDD[RDMMetaFeatures] to RDD[LabeledPoint]
+   
+  //def toLabeledPoints(metaFeatures: RDD[RDMMetaFeatures]): RDD[org.apache.spark.mllib.regression.LabeledPoint] = {
+   // metaFeatures.map(toLabeledPoint)
+  //}
 }

@@ -56,7 +56,7 @@ object OptimizedHardNegativeMining {
     }.toArray.sortBy(_.toString)
     
     val keyToIdx = relevantKeys.zipWithIndex.toMap
-    val idxToKey = keyToIdx.map(_.swap)
+    //val idxToKey = keyToIdx.map(_.swap)
     
     // Convert centroids to MLlib vectors and pre-compute norms
     val centroidData = relevantKeys.map { key =>
@@ -71,7 +71,7 @@ object OptimizedHardNegativeMining {
     val keyToIdxBC = sc.broadcast(keyToIdx)
     
     // Split documents using simple random split
-    val splits = documents.randomSplit(Array(trainRatio, valRatio, testRatio), seed)
+    val splits = stratifiedsplit(documents, Array(0.7, 0.2, 0.1))
     val trainDocs = splits(0).cache()
     val valDocs = splits(1).cache()
     val testDocs = splits(2).cache()
@@ -155,7 +155,12 @@ object OptimizedHardNegativeMining {
     // Use treeReduce to merge top-K across partitions (NO driver collection of full data)
     
     val candidateMultiplier = 20
-    
+    val vocabSize = tfidfDocs.flatMap{
+      tfidf =>
+        tfidf.weights.keys
+    }.fold(0)(math.max) + 1
+
+
     val results = relevantKeys.zipWithIndex.map { case (key, idx) =>
       val trainPosDocs = docsWithSplit
         .filter { case (_, (doc, split)) => split == "train" && ClassKey.matches(doc, key) }
@@ -190,20 +195,16 @@ object OptimizedHardNegativeMining {
       }
       
       // Convert to RDDLabeledPoint
-      val tfidfWeightsMap = tfidfDocs
-        .map { tfidf => (tfidf.id, tfidf.weights) }
-        .collectAsMap()
-        .toMap
-      
-      // Get global vocabulary size from the vocabulary used to build TF-IDF
-      val vocabSize = tfidfWeightsMap.values.flatMap(_.keys).max + 1
-      
-      val trainPosLP = trainPosDocs.map(doc => toLabeledPoint(doc, 1.0, tfidfWeightsMap, vocabSize))
-      val trainNegLP = trainNeg.map(doc => toLabeledPoint(doc, 0.0, tfidfWeightsMap, vocabSize))
-      val valPosLP = valPosDocs.map(doc => toLabeledPoint(doc, 1.0, tfidfWeightsMap, vocabSize))
-      val valNegLP = valNeg.map(doc => toLabeledPoint(doc, 0.0, tfidfWeightsMap, vocabSize))
-      val testPosLP = testPosDocs.map(doc => toLabeledPoint(doc, 1.0, tfidfWeightsMap, vocabSize))
-      val testNegLP = testNeg.map(doc => toLabeledPoint(doc, 0.0, tfidfWeightsMap, vocabSize))
+      val tfidfByIdForLabels = tfidfDocs.map{
+        tfidf =>
+          (tfidf.id, tfidf.weights)
+      }
+      val trainPosLP = label_documents(trainPosDocs, 1.0, tfidfByIdForLabels, vocabSize)
+      val trainNegLP = label_documents(trainNeg, 0.0, tfidfByIdForLabels, vocabSize)
+      val valPosLP = label_documents(valPosDocs, 1.0, tfidfByIdForLabels, vocabSize)
+      val valNegLP = label_documents(valNeg, 0.0, tfidfByIdForLabels, vocabSize)
+      val testPosLP = label_documents(testPosDocs, 1.0, tfidfByIdForLabels, vocabSize)
+      val testNegLP = label_documents(testNeg, 0.0, tfidfByIdForLabels, vocabSize)
       
       key -> RDBinaryDataset3Way(key, trainPosLP, trainNegLP, valPosLP, valNegLP, testPosLP, testNegLP)
     }.toMap
@@ -331,18 +332,77 @@ object OptimizedHardNegativeMining {
         dotProduct(sv, dv)
     }
   }
-
-  // Convert Document to RDDLabeledPoint
-  private def toLabeledPoint(
-      doc: Document,
-      label: Double,
-      tfidfWeightsMap: scala.collection.immutable.Map[Long, Map[Int, Double]],
-      vocabSize: Int
-  ): RDDLabeledPoint = {
-    val weights = tfidfWeightsMap.getOrElse(doc.id, Map.empty[Int, Double])
-    val indices = weights.keys.toArray.sorted
-    val values = indices.map(weights)
-    val vector = org.apache.spark.mllib.linalg.Vectors.sparse(vocabSize, indices, values)
-    RDDLabeledPoint(label, vector, doc.id)
+  private def stratifiedsplit(
+    documents: RDD[Document],
+    split: Array[Double],
+    seed: Int = 42,
+  )(implicit sc: SparkContext): Array[RDD[Document]] = { 
+    //se obtienen las combinaciones de polarity y type, se transforman en lista
+    val combinaciones  = documents.map{
+      doc => (doc.polarity, doc.documentType)
+    }.distinct().collect()
+    //en base a esas combinaciones se realizaran splits
+    println("combinando")
+    val splist_combinaciones = combinaciones.map{
+      case (polarity, doc_type) =>
+      //se diltran en base a acda combinacion
+        val agrupados_combinacion = documents.filter{
+          doc =>  
+            doc.polarity == polarity && doc.documentType == doc_type
+        }
+//se utiliza el randomsplit para sacar los correspondientes a cada clase, mas que nada por facilidad
+        val splits = agrupados_combinacion.randomSplit(split, seed)
+//se regresan los splits
+        splits
+    }
+    //se crea un arreglo de cada uno
+    val regreso = Array(
+      //lo anterior regresaba un array[rdd], por lo uqe se iterara sobre cada elemento, y sobre ese elementpo
+      //sobre el elemento correspondiente a train, test y val
+      sc.union(splist_combinaciones.map(_(0))),
+      sc.union(splist_combinaciones.map(_(1))),
+      sc.union(splist_combinaciones.map(_(2)))
+    )
+    println(regreso(0).count())
+    println(regreso(1).count())
+    println(regreso(2).count())
+    return regreso
   }
+//funcion creada para evitar sobrecargar la memoria
+  private def to_label_point_from_weights(
+    doc: Document,
+    weights: Map[Int, Double],
+    label: Double,
+    vocabSize: Int
+  ): RDDLabeledPoint = {
+    //extrae llaves y prdena para evitar un error futuro
+    val indices = weights.keys.toArray.sorted
+    
+    val values = indices.map(weights)
+    val vector = org.apache.spark.mllib.linalg.Vectors.sparse(
+      vocabSize,
+      indices,
+      values
+    )
+    return RDDLabeledPoint(label, vector, doc.id)
+  }
+
+  def label_documents(
+    docs: RDD[Document],
+    label: Double,
+    tfidfByIdForLabels: RDD[(Long, Map[Int, Double])],
+    vocabSize: Int
+  ): RDD[RDDLabeledPoint] = {
+    docs.map(doc => (doc.id, doc)).join(tfidfByIdForLabels).map{
+      case (_, (doc, weights)) => 
+        to_label_point_from_weights(
+          doc,
+          weights,
+          label,
+          vocabSize
+        )
+    }
+  }
+
+
 }
