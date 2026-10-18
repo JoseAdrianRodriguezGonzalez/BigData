@@ -15,7 +15,7 @@ import preprocessing.{
 import balancing.BalancingMethods
 import java.io.File
 import org.apache.spark.ml.classification.MultilayerPerceptronClassifier
-import org.apache.spark.ml.evaluation.MulticlassClassificationEvaluator
+import org.apache.spark.mllib.evaluation.MulticlassMetrics
 
 /**
  * RDD-Native Pipeline Orchestrator.
@@ -159,7 +159,7 @@ object RDDPipeline {
     
     // Build meta-features for polarity
     val metaPolarity = RDDMetaFeatureBuilder.build(binaryResultsMap, RDDMetaFeatureBuilder.PolarityTask, sc).keyBy(_.documentId).partitionBy(partitioner)
-    //println(s"Polarity meta-features: ${metaPolarity.count()} documents")
+    println(s"Polarity meta-features: ${metaPolarity.count()} documents")
     
     // Build meta-features for type
     //val metaType = RDDMetaFeatureBuilder.build(binaryResultsMap, RDDMetaFeatureBuilder.TypeTask, sc).keyBy(_.documentId)
@@ -176,13 +176,13 @@ object RDDPipeline {
     //}
     val doc_by_id_hash = document_by_id.partitionBy(partitioner)
     
-    val meta_df = metaPolarity.join(document_by_id).map{
+    val meta_df = metaPolarity.join(doc_by_id_hash).map{
       case (id, (features, doc)) => 
       val mlFeatures =org.apache.spark.ml.linalg.Vectors.dense(features.features.toArray)
         (
           id,
           mlFeatures,
-          doc.polarity - 1,
+          doc.polarity,
           doc.documentType
         )
     }
@@ -198,33 +198,28 @@ object RDDPipeline {
       "polarity",
       "type"
     )
-
+    train_df.select("polarity").distinct().show()
     val test_df = meta_test.toDF(
       "documentId",
       "features",
       "polarity",
       "type"
     )
+    train_df.select("polarity").distinct().show()
     val val_df = meta_val.toDF(
       "documentId",
       "features",
       "polarity",
       "type"
     )
+    val_df.select("polarity").distinct().show()
 
     val input_layers = Array(8)
     val HIDDEN_LAYERS = Array.fill(10)(10)
     val output_classes_polarity = Array(5)
     val output_classes_type = Array(3)
 
-
-    val evaluator_polarity = new MulticlassClassificationEvaluator()
-    .setLabelCol("polarity")
-    .setPredictionCol("prediction")
-
-
-
-
+    /*
     val layers_polarity = input_layers ++ HIDDEN_LAYERS ++ output_classes_polarity
     //val layers_type = input_layers ++ HIDDEN_LAYERS ++ output_classes_type
 
@@ -244,12 +239,26 @@ object RDDPipeline {
     val val_pred_polarity = fit_model_polarity.transform(val_df)
     //test_pred_polarity.select("polarity", "prediction").show(30, false)
 
-    val evaluacion_test_polarity = evaluator_polarity.setMetricName("f1").evaluate(test_pred_polarity)
-    val evaluacion_val_polarity = evaluator_polarity.setMetricName("f1").evaluate(val_pred_polarity)
-    println("polarity")
-    println(evaluacion_test_polarity)
-    println(evaluacion_val_polarity)
+val predictionAndLabelsTest = test_pred_polarity
+  .select("prediction", "polarity")
+  .rdd
+  .map(row => (row.getDouble(0), row.getDouble(1)))
 
+val predictionAndLabelsVal = val_pred_polarity
+  .select("prediction", "polarity")
+  .rdd
+  .map(row => (row.getDouble(0), row.getDouble(1)))
+
+// Crear métricas
+val metricsTest = new MulticlassMetrics(predictionAndLabelsTest)
+val metricsVal = new MulticlassMetrics(predictionAndLabelsVal)
+
+// F1-score
+//val evaluacion_test_polarity = metricsTest.weightedFMeasure
+//val evaluacion_val_polarity = metricsVal.weightedFMeasure
+
+println(metricsTest.confusionMatrix)
+*/
 
     
   }
@@ -265,9 +274,9 @@ object RDDPipeline {
       println(s"Training model for $key...")
       
       // Convert to MLlib LabeledPoint
-      val trainData = RDDLogisticRegression.toLabeledPoints(ds.train)
-      val valData = RDDLogisticRegression.toLabeledPoints(ds.validation)
-      val testData = RDDLogisticRegression.toLabeledPoints(ds.test)
+      val trainData = ds.train
+      val valData = ds.validation
+      val testData = ds.test
       
       // Train and evaluate
       val (model, trainPreds, valPreds, testPreds, metrics, trainingTime) = 

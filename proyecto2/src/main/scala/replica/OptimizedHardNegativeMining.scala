@@ -342,7 +342,6 @@ object OptimizedHardNegativeMining {
       doc => (doc.polarity, doc.documentType)
     }.distinct().collect()
     //en base a esas combinaciones se realizaran splits
-    println("combinando")
     val splist_combinaciones = combinaciones.map{
       case (polarity, doc_type) =>
       //se diltran en base a acda combinacion
@@ -363,9 +362,6 @@ object OptimizedHardNegativeMining {
       sc.union(splist_combinaciones.map(_(1))),
       sc.union(splist_combinaciones.map(_(2)))
     )
-    println(regreso(0).count())
-    println(regreso(1).count())
-    println(regreso(2).count())
     return regreso
   }
 //funcion creada para evitar sobrecargar la memoria
