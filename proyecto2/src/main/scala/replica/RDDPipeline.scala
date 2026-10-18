@@ -1,5 +1,5 @@
 package replica
-
+import org.apache.spark.HashPartitioner
 import org.apache.spark.mllib.linalg.{Vector => MLLibVector}
 import org.apache.spark.mllib.regression.LabeledPoint
 import org.apache.spark.rdd.RDD
@@ -14,6 +14,8 @@ import preprocessing.{
 }
 import balancing.BalancingMethods
 import java.io.File
+import org.apache.spark.ml.classification.MultilayerPerceptronClassifier
+import org.apache.spark.ml.evaluation.MulticlassClassificationEvaluator
 
 /**
  * RDD-Native Pipeline Orchestrator.
@@ -37,6 +39,8 @@ object RDDPipeline {
       .setMaster("local[*]")
       .set("spark.sql.shuffle.partitions", "8")
       .set("spark.default.parallelism", "8")
+      .set("spark.driver.memory", "16g")
+      .set("spark.executor.memory", "16g")
     
     val spark = SparkSession.builder().config(conf).getOrCreate()
     val sc = spark.sparkContext
@@ -52,7 +56,7 @@ object RDDPipeline {
       dataPath: String = "data/Rest-Mex_2025_train.csv",
       binaryDataPath: String = "data/binary_rdd",
       modelOutputPath: String = "models_rdd",
-      sampleFraction: Double = 0.01
+      sampleFraction: Double = 1.0
   )(implicit spark: SparkSession, sc: SparkContext): Unit = {
     
     import spark.implicits._
@@ -76,8 +80,8 @@ object RDDPipeline {
         title = row.getAs[String]("Title"),
         text = row.getAs[String]("Review"),
         polarity = row.getAs[Double]("Polarity"),
-        town = "",
-        region = "",
+        town = row.getAs[String]("Town"),
+        region = row.getAs[String]("Region"),
         documentType = row.getAs[String]("Type")
       )
     }.cache()
@@ -91,7 +95,7 @@ object RDDPipeline {
       new BasicTextNormalizer(), new BasicTokenizer(),
       new SpanishStopwordFilter(), new BasicTokenizerFilter()
     )
-    
+    val document_by_id = documents.keyBy(_.id)
     val tokenized = documents.map(pipeline.process)
     val vocab = Vocabulary.build(tokenized, 2)
     println(s"Vocabulary size: ${vocab.tokenToId.size}")
@@ -129,7 +133,7 @@ object RDDPipeline {
     println(s"Binary model training took ${(t4 - t3) / 1000.0} seconds")
     
     binaryResults.foreach { case (key, result) =>
-      println(f"  ${key.toString}%-30s AUC=${result.metrics.auc}%.4f F1=${result.metrics.f1}%.4f")
+      println(f"  ${key.toString}%-30s AUC=${result.metrics.auc}%.4f F1=${result.metrics.f1}%.4f Recall=${result.metrics.recall}%.4f")
     }
     
     // ============ 6. BUILD META-FEATURES ============
@@ -148,82 +152,106 @@ object RDDPipeline {
         trainingTimeMs = v.trainingTimeMs
       )
     }
+
+    val numPartitions = sc.defaultParallelism
+    val partitioner = new HashPartitioner(numPartitions)
+
     
     // Build meta-features for polarity
-    val metaPolarity = RDDMetaFeatureBuilder.build(binaryResultsMap, RDDMetaFeatureBuilder.PolarityTask, sc)
-    println(s"Polarity meta-features: ${metaPolarity.count()} documents")
+    val metaPolarity = RDDMetaFeatureBuilder.build(binaryResultsMap, RDDMetaFeatureBuilder.PolarityTask, sc).keyBy(_.documentId).partitionBy(partitioner)
+    //println(s"Polarity meta-features: ${metaPolarity.count()} documents")
     
     // Build meta-features for type
-    val metaType = RDDMetaFeatureBuilder.build(binaryResultsMap, RDDMetaFeatureBuilder.TypeTask, sc)
-    println(s"Type meta-features: ${metaType.count()} documents")
+    //val metaType = RDDMetaFeatureBuilder.build(binaryResultsMap, RDDMetaFeatureBuilder.TypeTask, sc).keyBy(_.documentId)
+    //println(s"Type meta-features: ${metaType.count()} documents")
+
+//    val real_meta_features = metaPolarity.join(metaType).map{
+  //    case (id, (p, t)) =>
+    //    val documentId = id
+      //  val features = org.apache.spark.ml.linalg.Vectors.dense(p.features.toArray ++ t.features.toArray)
+        //(
+          //id,
+          //features
+        //)
+    //}
+    val doc_by_id_hash = document_by_id.partitionBy(partitioner)
     
-    val t6 = System.currentTimeMillis()
-    println(s"Meta-feature building took ${(t6 - t5) / 1000.0} seconds")
-    
-    // ============ 7. TRAIN FUSION MLP ============
-    println("\n=== 7. Training Fusion MLP ===")
-    val t7 = System.currentTimeMillis()
-    
-    // Convert meta-features to LabeledPoint for MLP
-    val polarityTrain = RDDMultilayerPerceptron.toLabeledPoints(
-      RDDMetaFeatureBuilder.split(metaPolarity, 0.7, 0.2, 0.1, 42)._1
-    )
-    val polarityVal = RDDMultilayerPerceptron.toLabeledPoints(
-      RDDMetaFeatureBuilder.split(metaPolarity, 0.7, 0.2, 0.1, 42)._2
-    )
-    val polarityTest = RDDMultilayerPerceptron.toLabeledPoints(
-      RDDMetaFeatureBuilder.split(metaPolarity, 0.7, 0.2, 0.1, 42)._3
-    )
-    
-val fusionPolarity = RDDMultilayerPerceptron.trainAndEvaluate(
-      polarityTrain, polarityVal, polarityTest, numClasses = 5
-  )
-  
-  val typeTrain = RDDMultilayerPerceptron.toLabeledPoints(
-    RDDMetaFeatureBuilder.split(metaType, 0.7, 0.2, 0.1, 42)._1
-  )
-  val typeVal = RDDMultilayerPerceptron.toLabeledPoints(
-    RDDMetaFeatureBuilder.split(metaType, 0.7, 0.2, 0.1, 42)._2
-  )
-  val typeTest = RDDMultilayerPerceptron.toLabeledPoints(
-    RDDMetaFeatureBuilder.split(metaType, 0.7, 0.2, 0.1, 42)._3
-  )
-  
-  val fusionType = RDDMultilayerPerceptron.trainAndEvaluate(
-    typeTrain, typeVal, typeTest, numClasses = 3
-  )
-    
-    val t8 = System.currentTimeMillis()
-    println(s"Fusion MLP training took ${(t8 - t7) / 1000.0} seconds")
-    
-    // ============ 8. RESULTS ============
-    println("\n=== RESULTS ===")
-    println("Polarity Fusion MLP:")
-    printMetrics("Polarity", fusionPolarity._2, "Train")
-    printMetrics("Polarity", fusionPolarity._3, "Val")
-    printMetrics("Polarity", fusionPolarity._4, "Test")
-    
-    println("\nType Fusion MLP:")
-    printMetrics("Type", fusionType._2, "Train")
-    printMetrics("Type", fusionType._3, "Val")
-    printMetrics("Type", fusionType._4, "Test")
-    
-    // Save models
-    println("\n=== Saving Models ===")
-    new File(modelOutputPath).mkdirs()
-    fusionPolarity._1.save(sc, s"$modelOutputPath/fusion_polarity")
-    fusionType._1.save(sc, s"$modelOutputPath/fusion_type")
-    
-    // Save binary models
-    binaryResults.foreach { case (key, result) =>
-      val keyStr = key.toString.replace(":", "_")
-      result.model.save(sc, s"$modelOutputPath/binary/$keyStr")
+    val meta_df = metaPolarity.join(document_by_id).map{
+      case (id, (features, doc)) => 
+      val mlFeatures =org.apache.spark.ml.linalg.Vectors.dense(features.features.toArray)
+        (
+          id,
+          mlFeatures,
+          doc.polarity - 1,
+          doc.documentType
+        )
     }
+
+    val meta_df_splits = meta_df.randomSplit(Array(0.7, 0.2, 0.1))
+    val meta_train = meta_df_splits(0)
+    val meta_test = meta_df_splits(1)
+    val meta_val = meta_df_splits(2)
+
+    val train_df = meta_train.toDF(
+      "documentId",
+      "features",
+      "polarity",
+      "type"
+    )
+
+    val test_df = meta_test.toDF(
+      "documentId",
+      "features",
+      "polarity",
+      "type"
+    )
+    val val_df = meta_val.toDF(
+      "documentId",
+      "features",
+      "polarity",
+      "type"
+    )
+
+    val input_layers = Array(8)
+    val HIDDEN_LAYERS = Array.fill(10)(10)
+    val output_classes_polarity = Array(5)
+    val output_classes_type = Array(3)
+
+
+    val evaluator_polarity = new MulticlassClassificationEvaluator()
+    .setLabelCol("polarity")
+    .setPredictionCol("prediction")
+
+
+
+
+    val layers_polarity = input_layers ++ HIDDEN_LAYERS ++ output_classes_polarity
+    //val layers_type = input_layers ++ HIDDEN_LAYERS ++ output_classes_type
+
+    val model_polarity = new MultilayerPerceptronClassifier()
+    .setLayers(layers_polarity)
+    .setMaxIter(100)
+    .setBlockSize(128)
+    .setSeed(42)
+    .setFeaturesCol("features")
+    .setLabelCol("polarity")
+    .setPredictionCol("prediction")
+    .setSolver("l-bfgs")
+
+    val fit_model_polarity = model_polarity.fit(train_df)
+
+    val test_pred_polarity = fit_model_polarity.transform(test_df)
+    val val_pred_polarity = fit_model_polarity.transform(val_df)
+    //test_pred_polarity.select("polarity", "prediction").show(30, false)
+
+    val evaluacion_test_polarity = evaluator_polarity.setMetricName("f1").evaluate(test_pred_polarity)
+    val evaluacion_val_polarity = evaluator_polarity.setMetricName("f1").evaluate(val_pred_polarity)
+    println("polarity")
+    println(evaluacion_test_polarity)
+    println(evaluacion_val_polarity)
+
+
     
-    val totalTime = (System.currentTimeMillis() - startTotal) / 1000.0
-    println(f"\n=== PIPELINE COMPLETED IN $totalTime%.1f seconds ===")
-    println(f"Polarity Test F1 Macro: ${fusionPolarity._4.f1Macro}%.4f")
-    println(f"Type Test F1 Macro:     ${fusionType._4.f1Macro}%.4f")
   }
   
   /**

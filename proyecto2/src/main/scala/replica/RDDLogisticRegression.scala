@@ -102,9 +102,9 @@ object RDDLogisticRegression {
 
     // Multiclass metrics for F1, precision, recall, accuracy
     val multiMetrics = new org.apache.spark.mllib.evaluation.MulticlassMetrics(predictionsAndLabels)
-    val f1 = multiMetrics.fMeasure(1.0)  // F1 for positive class
-    val precision = multiMetrics.precision(1.0)
-    val recall = multiMetrics.recall(1.0)
+    val f1 = multiMetrics.fMeasure(1)  // F1 for positive class
+    val precision = multiMetrics.precision(1)
+    val recall = multiMetrics.recall(1)
     val accuracy = multiMetrics.accuracy
 
     RDBinaryMetrics(
@@ -140,6 +140,9 @@ object RDDLogisticRegression {
     val valPredictions = predictProbabilities(model, valData)
     val testPredictions = predictProbabilities(model, testData)
     val trainPredictions = predictProbabilities(model, trainData)
+    println(valPredictions.count())
+    println(testPredictions.count())
+    println(trainPredictions.count())
     
     // Evaluate on validation
     val metrics = evaluate(model, valData)

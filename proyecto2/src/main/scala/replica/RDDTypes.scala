@@ -41,7 +41,7 @@ case class RDBinaryDataset3Way(
 case class RDMMetaFeatures(
     documentId: Long,
     features: org.apache.spark.mllib.linalg.Vector,  // 8-dim probability vector
-    label: Double  // 0-4 for polarity, 0-2 for type
+    label: String  // 0-4 for polarity, 0-2 for type
 )
 
 // Trained binary model with its predictions on all splits
