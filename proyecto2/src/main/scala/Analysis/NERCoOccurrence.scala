@@ -1,6 +1,8 @@
 package analysis
 
 import DataDocuments.NamedEntity
+import org.apache.spark.rdd.RDD
+import org.apache.spark.sql.SparkSession
 
 case class Edge(
     source: String,
@@ -11,132 +13,127 @@ case class Edge(
 object NERCoOccurrence {
 
   /**
-   * Construye coocurrencias entre entidades
-   * detectadas por NER.
+   * Construye coocurrencias entre entidades detectadas
+   * por el NER utilizando RDDs distribuidos.
    */
   def buildCoOccurrences(
-      entities: Seq[NamedEntity]
-  ): Seq[Edge] = {
-
-    val counts =
-      scala.collection.mutable.Map[
-        (String, String),
-        Int
-      ]()
+      entities: RDD[NamedEntity]
+  ): RDD[Edge] = {
 
     val groupedByDoc =
       entities.groupBy(_.documentId)
 
-    groupedByDoc.foreach {
-      case (_, docEntities) =>
+    val pairs: RDD[((String, String), Int)] =
+      groupedByDoc.flatMap {
+        case (_, docEntities) =>
 
-        val uniqueEntities =
-          docEntities
-            .map(_.entityText.toLowerCase.trim)
-            .distinct
+          val uniqueEntities =
+            docEntities
+              .map(_.entityText.trim.toLowerCase)
+              .toSet
+              .toSeq
 
-        for {
-          i <- uniqueEntities.indices
-          j <- i + 1 until uniqueEntities.size
-        } {
+          val buffer =
+            scala.collection.mutable.ArrayBuffer[((String, String), Int)]()
 
-          val a = uniqueEntities(i)
-          val b = uniqueEntities(j)
+          for {
+            i <- uniqueEntities.indices
+            j <- (i + 1) until uniqueEntities.size
+          } {
 
-          val pair =
-            if (a < b)
-              (a, b)
-            else
-              (b, a)
+            val a = uniqueEntities(i)
+            val b = uniqueEntities(j)
 
-          counts.update(
-            pair,
-            counts.getOrElse(pair, 0) + 1
-          )
-        }
-    }
+            val pair =
+              if (a < b)
+                ((a, b), 1)
+              else
+                ((b, a), 1)
 
-    counts.toSeq
+            buffer += pair
+          }
+
+          buffer
+      }
+
+    pairs
+      .reduceByKey(_ + _)
       .map {
-        case ((source, target), weight) =>
+        case ((source, target), count) =>
           Edge(
             source,
             target,
-            weight
+            count
           )
       }
-      .sortBy(-_.weight)
   }
 
   /**
-   * Guarda aristas.
+   * Guarda las aristas del grafo.
    */
   def saveEdges(
-      edges: Seq[Edge],
-      path: String
+      edges: RDD[Edge],
+      outputPath: String
   ): Unit = {
 
-    val writer =
-      new java.io.PrintWriter(
-        new java.io.File(path),
-        "UTF-8"
-      )
+    val spark =
+      SparkSession.builder().getOrCreate()
 
-    writer.println("source,target,weight")
+    import spark.implicits._
 
-    edges.foreach { edge =>
-      writer.println(
-        s"${edge.source},${edge.target},${edge.weight}"
-      )
-    }
-
-    writer.close()
+    edges
+      .toDF()
+      .write
+      .mode("overwrite")
+      .option("header", "true")
+      .csv(outputPath)
   }
 
   /**
-   * Guarda nodos.
+   * Guarda los nodos del grafo.
    */
   def saveNodes(
-      entities: Seq[NamedEntity],
-      path: String
+      entities: RDD[NamedEntity],
+      outputPath: String
   ): Unit = {
 
-    val nodes =
+    val spark =
+      SparkSession.builder().getOrCreate()
+
+    import spark.implicits._
+
+    val nodesRDD =
       entities
-        .groupBy(_.entityText.toLowerCase)
-        .map {
-          case (entity, occurrences) =>
-            (
-              entity,
-              occurrences.size,
-              occurrences.head.entityType
-            )
+        .map { entity =>
+          (
+            entity.entityText.trim.toLowerCase,
+            entity.entityType
+          )
         }
-        .toSeq
-        .sortBy(-_._2)
+        .map(x => (x, 1))
+        .reduceByKey(_ + _)
+        .map {
+          case ((node, entityType), count) =>
+            (node, entityType, count)
+        }
 
-    val writer =
-      new java.io.PrintWriter(
-        new java.io.File(path),
-        "UTF-8"
+    nodesRDD
+      .toDF(
+        "node",
+        "type",
+        "count"
       )
-
-    writer.println(
-      "node,count,type"
-    )
-
-    nodes.foreach {
-      case (node, count, entityType) =>
-        writer.println(
-          s"$node,$count,$entityType"
-        )
-    }
-
-    writer.close()
+      .write
+      .mode("overwrite")
+      .option("header", "true")
+      .csv(outputPath)
   }
 
+  /**
+   * Imprime las coocurrencias más frecuentes.
+   */
   def printTopEdges(
-      edges: Seq[Edge],
+      edges: RDD[Edge],
       topN: Int = 20
   ): Unit = {
 
@@ -144,12 +141,15 @@ object NERCoOccurrence {
       s"\nTop $topN coocurrencias:"
     )
 
+    implicit val edgeOrdering: Ordering[Edge] =
+      Ordering.by((e: Edge) => -e.weight)
+
     edges
-      .take(topN)
+      .takeOrdered(topN)
       .foreach { edge =>
 
         println(
-          f"${edge.source}%-25s -> ${edge.target}%-25s (${edge.weight})"
+          f"${edge.source}%-30s -> ${edge.target}%-30s (${edge.weight})"
         )
       }
   }
