@@ -127,6 +127,64 @@ ip -4 route
 Ya comprobamos la capa de enlace, ahora, esta sección nos debe de indicar nuestra dirección IPv4 e IPv6
 
 Esta sección es importante, por que de aquí se definirán las siguientes fases, y es que, aquí se comenzará a definir nuestra topología lógica, y para la cantidad de computadoras que se desea conectar, es importante verificar con netdiag.sh sus, ips, que red están, para poder hacer la sub red
+
+## Creación de subred 
+La idea es tener una computadora que tenga doble interfaz red, una con wifi, y otra con Ethernet, para este ejemplo, la computadora que cumple con ese requisito será arch linux. Esto le permite estar conectado al internet pero a su vez, gestionar la subred creada. Para esta tarea, primero hay que confirmar que si exista forma de enlace
+
+```bash
+ip -br link 
+ip -br addr 
+
+```
+
+Con esto, se cofirma si tenemos esos enlaces, y es importante ver que diga `wlan`
+y coon `ip route`, podemos ver la manera en que la interfaz usa la computadora para la salida a internet 
+```
+```
+
+Ahora, revisemos las interfaces activas
+```bash
+nmcli -f NAME,TYPE,DEVICE connection show --active
+```
+
+# Topologia de red final 
+```mermaid 
+
+flowchart TD
+    INTERNET((Internet))
+    ROUTER["Router doméstico<br/>192.168.1.254"]
+
+    WIFI["Arch Linux<br/>wlan0 · Wi-Fi"]
+    GATEWAY["Arch Linux<br/>enp0s31f6 · Ethernet"]
+
+    SWITCH["Switch Ethernet<br/>8 puertos · No administrable"]
+
+    DEBIAN["Nodo 1 · Debian<br/>Spark Master + Worker"]
+    NODE2["Nodo 2<br/>Worker"]
+    NODE3["Nodo 3<br/>Worker"]
+    NODE4["Nodo 4<br/>Worker"]
+
+    INTERNET --- ROUTER
+    ROUTER -. "Wi-Fi" .-> WIFI
+    WIFI --- ARCH["Mismo equipo físico: Arch Linux"]
+    ARCH --- GATEWAY
+    GATEWAY -- "Cable Ethernet" --> SWITCH
+
+    SWITCH -- "Ethernet" --> DEBIAN
+    SWITCH -- "Ethernet" --> NODE2
+    SWITCH -- "Ethernet" --> NODE3
+    SWITCH -- "Ethernet" --> NODE4
+
+    classDef gateway fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef cluster fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef network fill:#f3f4f6,stroke:#6b7280,color:#111827
+
+    class WIFI,GATEWAY,ARCH gateway
+    class DEBIAN,NODE2,NODE3,NODE4 cluster
+    class ROUTER,SWITCH network
+```
+
+
 ## Capa 4
 ## Capa 5
 ## Capa 6
