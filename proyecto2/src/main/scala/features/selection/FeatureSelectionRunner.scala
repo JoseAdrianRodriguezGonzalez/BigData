@@ -1,5 +1,6 @@
 package features.selection
-import org.apache.spark.sql.SparkSession
+import org.apache.spark.sql.{SparkSession, Row}
+import org.apache.spark.sql.types.StructType
 import org.apache.spark.rdd.RDD
 import org.apache.spark.mllib.regression.LabeledPoint
 import java.io.File
@@ -17,6 +18,53 @@ import vocabulary.BagOfWords
 
 //Separa, ajusta y evalúa estadísticamente la selección de características
 object FeatureSelectionRunner {
+
+  //Parseo
+  def parseDocumentsRDD(rddWithId: RDD[Row], schemaWithId: StructType): RDD[Document] = {
+    val idIdx = schemaWithId.fieldIndex("id")
+    val titleIdx = schemaWithId.fieldIndex("Title")
+    val reviewIdx = schemaWithId.fieldIndex("Review")
+    val polIdx = schemaWithId.fieldIndex("Polarity")
+    val townIdx = schemaWithId.fieldIndex("Town")
+    val regIdx = schemaWithId.fieldIndex("Region")
+    val typeIdx = schemaWithId.fieldIndex("Type")
+
+    rddWithId.map { row =>
+      val id = row.getLong(idIdx)
+      val title = if (row.isNullAt(titleIdx)) "" else row.getString(titleIdx)
+      val review = if (row.isNullAt(reviewIdx)) "" else row.getString(reviewIdx)
+      val polarity = if (row.isNullAt(polIdx)) Double.NaN else {
+        row.get(polIdx) match {
+          case d: java.lang.Double => d.doubleValue()
+          case f: java.lang.Float => f.doubleValue()
+          case i: java.lang.Integer => i.toDouble
+          case l: java.lang.Long => l.toDouble
+          case s: java.lang.Short => s.toDouble
+          case b: java.lang.Byte => b.toDouble
+          case str: String => scala.util.Try(str.toDouble).getOrElse(Double.NaN)
+          case _ => Double.NaN
+        }
+      }
+      val town = if (row.isNullAt(townIdx)) "" else row.getString(townIdx)
+      val region = if (row.isNullAt(regIdx)) "" else row.getString(regIdx)
+      val docType = if (row.isNullAt(typeIdx)) "" else row.getString(typeIdx)
+
+      Document(id, title, review, polarity, town, region, docType)
+    }
+  }
+
+  //Extracción estructural
+  //Parámetros alpha, beta y gamma tomados de FeatureEngineeringRunner
+  def extractStructuralRDD(docs: RDD[Document]): RDD[StructuralDocumentFeatures] = {
+    docs.map { doc =>
+      val extractor = features.StructuralFeatureExtractor.getOrCreateWorkerInstance(
+        features.StructuralFeatureExtractor.DefaultAlpha,
+        features.StructuralFeatureExtractor.DefaultBeta,
+        features.StructuralFeatureExtractor.DefaultGamma
+      )
+      extractor.extract(doc)
+    }
+  }
 
   def main(args: Array[String]): Unit = {
     val isSample = args.contains("--only-sample")
@@ -47,8 +95,8 @@ object FeatureSelectionRunner {
       val rddRaw = dfRaw.rdd
 
       //Asignación determinista de ID y mapeo
-      val (rddWithId, _) = FeatureEngineeringRunner.ensureDeterministicIdRDD(rddRaw, dfRaw.schema, spark)
-      val allDocsRDD = FeatureEngineeringRunner.parseDocumentsRDD(rddWithId)
+      val (rddWithId, schemaWithId) = FeatureEngineeringRunner.ensureDeterministicIdRDD(rddRaw, dfRaw.schema, spark)
+      val allDocsRDD = parseDocumentsRDD(rddWithId, schemaWithId)
       val documentsRDD = (if (isSample) {
         allDocsRDD.filter(_.id < 500L)
       } else {
@@ -104,15 +152,14 @@ object FeatureSelectionRunner {
         println("Extrayendo características")
         val lexicalExtractor = new features.LexicalFeatureExtractor()
         val syntacticExtractor = new features.SyntacticFeatureExtractor()
-        val structuralExtractor = new features.StructuralFeatureExtractor()
 
         val trLex = lexicalExtractor.extractRDD(trainDocsRDD).cache()
         val trSyn = syntacticExtractor.extractRDD(trainDocsRDD).cache()
-        val trStr = structuralExtractor.extractRDD(trainDocsRDD).cache()
+        val trStr = extractStructuralRDD(trainDocsRDD).cache()
 
         val teLex = lexicalExtractor.extractRDD(testDocsRDD).cache()
         val teSyn = syntacticExtractor.extractRDD(testDocsRDD).cache()
-        val teStr = structuralExtractor.extractRDD(testDocsRDD).cache()
+        val teStr = extractStructuralRDD(testDocsRDD).cache()
 
         (trLex, trSyn, trStr, teLex, teSyn, teStr)
       }
@@ -161,7 +208,7 @@ object FeatureSelectionRunner {
       val reducedTestType = anovaTypeModel.transform(testLpType)
       println(s"Conjunto de prueba transformado exitosamente a dimensión: ${reducedTestType.first().features.size}")
 
-      // Liberación de RDDs numéricos ya utilizados
+      //Liberación 
       trainLpPolarity.unpersist()
       testLpPolarity.unpersist()
       trainLpType.unpersist()
@@ -200,7 +247,7 @@ object FeatureSelectionRunner {
         trainBowRDD, trainLabelsRDD, vocabSize, TargetVariable.DocumentType
       ).cache()
 
-      // BoW para prueba (utiliza el vocabulario ya aprendido en train, sin aprender nuevos términos)
+      //BoW para prueba
       val testTokenizedRDD: RDD[TokenizedDocument] = testDocsRDD.map { doc =>
         val norm = normalizer.normalize(doc.text)
         val tokens = tokenizer.tokenize(norm)
@@ -227,13 +274,12 @@ object FeatureSelectionRunner {
       val reducedTestTerms = chiSqModel.transform(testLpBinaryTerms)
       println(s"Conjunto de prueba transformado exitosamente a dimensión reducida: ${reducedTestTerms.first().features.size}")
 
-      // Muestra los primeros 15 términos seleccionados con su estadística Chi2 y formato explícito de p-value
+      //Chi2 y formato explícito de p-value
       println("\nTop 15 términos unigramas más discriminantes para DocumentType:")
       val topScores = chiSqModel.featureScores.filter(_.selected).sortBy(-_.score).take(15)
       topScores.zipWithIndex.foreach { case (fs, i) =>
         println(f"  ${i + 1}%2d. '${fs.featureName}%-20s'  Chi2 = ${fs.score}%10.2f  (p-val: ${fs.formattedPValue})")
       }
-
       trainTokenizedRDD.unpersist()
       trainLpBinaryTerms.unpersist()
       testLpBinaryTerms.unpersist()
