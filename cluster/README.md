@@ -126,68 +126,69 @@ ip -4 route
 ```
 Ya comprobamos la capa de enlace, ahora, esta sección nos debe de indicar nuestra dirección IPv4 e IPv6
 
-Esta sección es importante, por que de aquí se definirán las siguientes fases, y es que, aquí se comenzará a definir nuestra topología lógica, y para la cantidad de computadoras que se desea conectar, es importante verificar con netdiag.sh sus, ips, que red están, para poder hacer la sub red
-
-## Creación de subred 
-La idea es tener una computadora que tenga doble interfaz red, una con wifi, y otra con Ethernet, para este ejemplo, la computadora que cumple con ese requisito será arch linux. Esto le permite estar conectado al internet pero a su vez, gestionar la subred creada. Para esta tarea, primero hay que confirmar que si exista forma de enlace
-
-```bash
-ip -br link 
-ip -br addr 
-
-```
-
-Con esto, se cofirma si tenemos esos enlaces, y es importante ver que diga `wlan`
-y coon `ip route`, podemos ver la manera en que la interfaz usa la computadora para la salida a internet 
-```
-```
-
-Ahora, revisemos las interfaces activas
-```bash
-nmcli -f NAME,TYPE,DEVICE connection show --active
-```
-
-# Topologia de red final 
-```mermaid 
-
-flowchart TD
-    INTERNET((Internet))
-    ROUTER["Router doméstico<br/>192.168.1.254"]
-
-    WIFI["Arch Linux<br/>wlan0 · Wi-Fi"]
-    GATEWAY["Arch Linux<br/>enp0s31f6 · Ethernet"]
-
-    SWITCH["Switch Ethernet<br/>8 puertos · No administrable"]
-
-    DEBIAN["Nodo 1 · Debian<br/>Spark Master + Worker"]
-    NODE2["Nodo 2<br/>Worker"]
-    NODE3["Nodo 3<br/>Worker"]
-    NODE4["Nodo 4<br/>Worker"]
-
-    INTERNET --- ROUTER
-    ROUTER -. "Wi-Fi" .-> WIFI
-    WIFI --- ARCH["Mismo equipo físico: Arch Linux"]
-    ARCH --- GATEWAY
-    GATEWAY -- "Cable Ethernet" --> SWITCH
-
-    SWITCH -- "Ethernet" --> DEBIAN
-    SWITCH -- "Ethernet" --> NODE2
-    SWITCH -- "Ethernet" --> NODE3
-    SWITCH -- "Ethernet" --> NODE4
-
-    classDef gateway fill:#dbeafe,stroke:#2563eb,color:#172554
-    classDef cluster fill:#dcfce7,stroke:#16a34a,color:#14532d
-    classDef network fill:#f3f4f6,stroke:#6b7280,color:#111827
-
-    class WIFI,GATEWAY,ARCH gateway
-    class DEBIAN,NODE2,NODE3,NODE4 cluster
-    class ROUTER,SWITCH network
-```
+Esta sección es importante, por que de aquí se definirán las siguientes fases, y es que, aquí se comenzará a definir nuestra topología lógica, y para la cantidad de computadoras que se desea conectar, podemos definir una red privada. Aqui el uso de un router externo es importante, sin embargo, para experimentos iniciales, podemos seguir instanciandonos de un router de la casa global
 
 
 ## Capa 4
-## Capa 5
-## Capa 6
 
+Para la capa 4, una forma de comprobarlo es con el paquete `iperf3`, este permite que el nodo maestro, pueda reibir peticiones, y verificar si esas peticiones si son enviadas, si son recibidas, y los puertos.
+Para esta capa, se deben de realizar varios experimentos, el primero. En la computadora maestra, que tiene un sistema operativo debe de ejecutar
+```bash
+sudo apt install iperf3 
+iperf3 -s 
+```
+
+Por medio de esto, indicamos que el será el servidor. Ahora cada nodo, prueba 
+lo siguiente 
+
+```bash
+iperf3 -c IP_DEL_SERVIDOR 
+```
+
+Esa ip la pueden encontrar ejecutando en ese servidor el archvio de aqui llamada `netdiag.sh` o `ip -br addr`
+Ese comando, mide el rendimiento TCP  entre los equipos
+
+```bash
+iperf3 -c IP_DEL_SERVIDOR -R 
+```
+
+Ahora con ese comando, puedes ver el flujo inverso.
+Y para observar conexiones simultaneas 
+
+```bash
+iperf3 -c IP_DEL_SERVIDOR  -P 4 
+```
+
+Se puede adicionalmente probar el UDP y la pérdida de paquetes con iperf3,
+```bash
+iperf3 -c IP_DEL_SERVIDOR -u -b 20M -t 30  
+```
+Esta prueba envia UDP  a 20 megabits por segundo durante 30 segundos, puedes enviar mas pero depende de la velocidad de transferencia que tenga tu dispositivo yl que te haay dicho netdiag
+
+4. Verificar puertos TCP
+Además de medir el rendimiento, vamos a comprobar que puedes establecer conexiones TCP.
+En Debian, con iperf3 -s todavía en ejecución, desde Arch ejecuta:
+```bash
+nc -vz -w 3 IP_DE_DEBIAN 5201
+```
+Si nc no está instalado:
+- Debian: ` sudo apt install netcat-openbsd`
+- Arch: ` sudo pacman -S openbsd-netcat` 
+- Gentoo: puedes instalar netcat según el paquete disponible en tu perfil.
+- NixOS: `nix-shell -p netcat-openbsd `
+
+## Capa 5
+Para esta capa y la siguiente, no existe como tal, una separación real en linux, y la mejor forma que se puede comprobar es con la capa 7, ya que ahí directamente podemos hacer envios y trasnferencias de archivos, con esto se comprueba que la capa 5,6 y 7 están correctas y listo para montar un cluster de apache spark 
+Y finalmente 
+
+```bash 
+ss -lntp | grep 5201
+```
+ Esto en el servidor o computadora maestra aun ejecutando iperf3 
+
+## Capa 6
+Lo mencionado anterior
 
 ## Capa 7
+
+Para instalar openssh
