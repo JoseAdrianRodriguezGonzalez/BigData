@@ -235,4 +235,33 @@ services.openssh = {
 };
 ```
 Y finalmente `sudo nixos-rebuild switch` 
+### Verificar que el servidor está funcionando
+En cada computadora donde activaste el servidor, ejecuta el comando adecuado.
+En Debian:
+```bash 
+systemctl status ssh
+```
 
+En Arch:
+```bash 
+
+systemctl status sshd
+```
+
+
+En Gentoo con OpenRC:
+```bash 
+
+sudo rc-service sshd status
+```
+
+
+En NixOS:
+```bash 
+
+systemctl status sshd
+```
+
+
+Después verifica el puerto de escucha:
+sudo ss -lntp | grep ':22'
