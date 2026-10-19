@@ -1,5 +1,4 @@
 package ml
-
 import org.apache.spark.ml.evaluation.MulticlassClassificationEvaluator
 import org.apache.spark.mllib.evaluation.MulticlassMetrics
 import org.apache.spark.sql.{DataFrame, SparkSession}
@@ -8,7 +7,6 @@ import org.apache.spark.sql.types._
 import org.apache.spark.rdd.RDD
 
 object Evaluator {
-
   case class MetricResult(
     accuracy: Double,
     f1Weighted: Double,
@@ -102,6 +100,91 @@ object Evaluator {
     )
   }
 
+  /**
+   * Extracts (prediction, target) pairs back into an RDD for custom RDD-based
+   * metrics evaluation, alongside the standard MulticlassClassificationEvaluator.
+   */
+  def predictionAndLabelsRDD(
+      predictions: DataFrame,
+      config: EvaluationConfig = EvaluationConfig()
+  ): RDD[(Double, Double)] = {
+    predictions.select(config.predictionCol, config.labelCol).rdd.map { row =>
+      (row.getDouble(0), row.getDouble(1))
+    }
+  }
+
+  /**
+   * Custom RDD-based metrics computed from an RDD[(Double, Double)] of
+   * (prediction, target) tuples: builds the confusion matrix via reduceByKey
+   * and derives per-class / macro / weighted precision, recall and F1.
+   */
+  def computeRDDBasedMetrics(
+      predictionAndLabels: RDD[(Double, Double)]
+  ): Map[String, Double] = {
+    val total = predictionAndLabels.count()
+    if (total == 0) return Map[String, Double]()
+
+    val correct = predictionAndLabels.filter { case (p, l) => p == l }.count()
+    val accuracy = correct.toDouble / total
+
+    // Confusion counts keyed by (predictedInt, actualInt), built with Pair RDD reduceByKey
+    val cm = predictionAndLabels
+      .map { case (p, l) => ((p.toInt, l.toInt), 1L) }
+      .reduceByKey(_ + _)
+      .collectAsMap()
+
+    val labels = cm.keySet.flatMap { case (p, l) => Seq(p, l) }.toSeq.sorted
+
+    var tpMap = Map[Int, Long]()
+    var fpMap = Map[Int, Long]()
+    var fnMap = Map[Int, Long]()
+    labels.foreach { c =>
+      val tp = cm.getOrElse((c, c), 0L)
+      val fp = labels.filter(_ != c).map(l => cm.getOrElse((c, l), 0L)).sum
+      val fn = labels.filter(_ != c).map(p => cm.getOrElse((p, c), 0L)).sum
+      tpMap += (c -> tp)
+      fpMap += (c -> fp)
+      fnMap += (c -> fn)
+    }
+
+    val f1PerClass = labels.map { c =>
+      val tp = tpMap(c).toDouble
+      val fp = fpMap(c).toDouble
+      val fn = fnMap(c).toDouble
+      val prec = if (tp + fp > 0) tp / (tp + fp) else 0.0
+      val rec = if (tp + fn > 0) tp / (tp + fn) else 0.0
+      c -> (if (prec + rec > 0) 2 * prec * rec / (prec + rec) else 0.0)
+    }.toMap
+    val precisionPerClass = labels.map { c =>
+      val tp = tpMap(c).toDouble
+      val fp = fpMap(c).toDouble
+      c -> (if (tp + fp > 0) tp / (tp + fp) else 0.0)
+    }.toMap
+    val recallPerClass = labels.map { c =>
+      val tp = tpMap(c).toDouble
+      val fn = fnMap(c).toDouble
+      c -> (if (tp + fn > 0) tp / (tp + fn) else 0.0)
+    }.toMap
+
+    val support = labels.map(c => c -> (tpMap(c) + fnMap(c)).toDouble).toMap
+    val f1Macro = f1PerClass.values.sum / f1PerClass.size
+    val precisionMacro = precisionPerClass.values.sum / precisionPerClass.size
+    val recallMacro = recallPerClass.values.sum / recallPerClass.size
+    val f1Weighted = labels.map(c => f1PerClass(c) * support(c)).sum / total
+    val precisionWeighted = labels.map(c => precisionPerClass(c) * support(c)).sum / total
+    val recallWeighted = labels.map(c => recallPerClass(c) * support(c)).sum / total
+
+    Map[String, Double](
+      "accuracy" -> accuracy,
+      "f1_macro" -> f1Macro,
+      "f1_weighted" -> f1Weighted,
+      "precision_macro" -> precisionMacro,
+      "precision_weighted" -> precisionWeighted,
+      "recall_macro" -> recallMacro,
+      "recall_weighted" -> recallWeighted
+    )
+  }
+
   def printMetrics(metrics: MetricResult, labelMapping: Option[Map[Double, String]] = None): Unit = {
     println("\n=== Model Evaluation Metrics ===")
     println(f"Accuracy:           ${metrics.accuracy}%.4f")
@@ -138,36 +221,43 @@ object Evaluator {
       configName: String,
       spark: SparkSession
   ): Unit = {
-    import spark.implicits._
-    import java.io.File
+    import java.io.{File, PrintWriter}
 
-    // Ensure output directory exists
-    new File(outputPath).mkdirs()
-
-    val summary = Seq(
-      ("accuracy", metrics.accuracy),
-      ("f1_weighted", metrics.f1Weighted),
-      ("f1_macro", metrics.f1Macro),
-      ("precision_weighted", metrics.precisionWeighted),
-      ("precision_macro", metrics.precisionMacro),
-      ("recall_weighted", metrics.recallWeighted),
-      ("recall_macro", metrics.recallMacro)
-    ).toDF("metric", "value")
-
-    val perClass = metrics.f1PerClass.toSeq.map { case (cls, f1) =>
-      (cls.toInt, f1,
-        metrics.precisionPerClass.getOrElse(cls, 0.0),
-        metrics.recallPerClass.getOrElse(cls, 0.0))
-    }.toDF("class", "f1", "precision", "recall")
+    val dir = new File(outputPath)
+    if (!dir.exists()) dir.mkdirs()
 
     try {
-      summary.write.mode("overwrite").option("header", "true").csv(s"$outputPath/${modelName}_${configName}_summary.csv")
-      perClass.write.mode("overwrite").option("header", "true").csv(s"$outputPath/${modelName}_${configName}_per_class.csv")
+      val sumFile = new File(s"$outputPath/${modelName}_${configName}_summary.csv")
+      val sumWriter = new PrintWriter(sumFile, "UTF-8")
+      try {
+        sumWriter.println("metric,value")
+        sumWriter.println(s"accuracy,${metrics.accuracy}")
+        sumWriter.println(s"f1_weighted,${metrics.f1Weighted}")
+        sumWriter.println(s"f1_macro,${metrics.f1Macro}")
+        sumWriter.println(s"precision_weighted,${metrics.precisionWeighted}")
+        sumWriter.println(s"precision_macro,${metrics.precisionMacro}")
+        sumWriter.println(s"recall_weighted,${metrics.recallWeighted}")
+        sumWriter.println(s"recall_macro,${metrics.recallMacro}")
+      } finally {
+        sumWriter.close()
+      }
+
+      val pcFile = new File(s"$outputPath/${modelName}_${configName}_per_class.csv")
+      val pcWriter = new PrintWriter(pcFile, "UTF-8")
+      try {
+        pcWriter.println("class,f1,precision,recall")
+        metrics.f1PerClass.toSeq.sortBy(_._1).foreach { case (cls, f1) =>
+          val prec = metrics.precisionPerClass.getOrElse(cls, 0.0)
+          val rec = metrics.recallPerClass.getOrElse(cls, 0.0)
+          pcWriter.println(s"${cls.toInt},$f1,$prec,$rec")
+        }
+      } finally {
+        pcWriter.close()
+      }
     } catch {
       case e: Exception =>
         println(s"Warning: Could not save metrics: ${e.getMessage}")
     }
-    perClass.write.mode("overwrite").option("header", "true").csv(s"$outputPath/${modelName}_${configName}_per_class.csv")
   }
 
   def compareModels(
@@ -238,29 +328,34 @@ object ModelComparison {
   )
 
   def logExperiment(result: ExperimentResult, outputPath: String, spark: SparkSession): Unit = {
-    import spark.implicits._
-    import java.io.File
+    import java.io.{File, FileWriter, PrintWriter}
 
-    // Ensure output directory exists
-    new File(outputPath).mkdirs()
-
-    val summary = Seq(
-      ("model", result.modelName),
-      ("features", result.featureConfig),
-      ("balancing", result.balanceConfig),
-      ("accuracy", result.metrics.accuracy.toString),
-      ("f1_weighted", result.metrics.f1Weighted.toString),
-      ("f1_macro", result.metrics.f1Macro.toString),
-      ("precision_weighted", result.metrics.precisionWeighted.toString),
-      ("precision_macro", result.metrics.precisionMacro.toString),
-      ("recall_weighted", result.metrics.recallWeighted.toString),
-      ("recall_macro", result.metrics.recallMacro.toString),
-      ("training_time_ms", result.trainingTimeMs.toString),
-      ("timestamp", result.timestamp)
-    ).toDF("parameter", "value")
+    val dir = new File(outputPath)
+    if (!dir.exists()) dir.mkdirs()
 
     try {
-      summary.write.mode("append").option("header", "true").csv(s"$outputPath/experiment_log.csv")
+      val logFile = new File(s"$outputPath/experiment_log.csv")
+      val writeHeader = !logFile.exists() || logFile.length() == 0
+      val writer = new PrintWriter(new FileWriter(logFile, true))
+      try {
+        if (writeHeader) {
+          writer.println("parameter,value")
+        }
+        writer.println(s"model,${result.modelName}")
+        writer.println(s"features,${result.featureConfig}")
+        writer.println(s"balancing,${result.balanceConfig}")
+        writer.println(s"accuracy,${result.metrics.accuracy}")
+        writer.println(s"f1_weighted,${result.metrics.f1Weighted}")
+        writer.println(s"f1_macro,${result.metrics.f1Macro}")
+        writer.println(s"precision_weighted,${result.metrics.precisionWeighted}")
+        writer.println(s"precision_macro,${result.metrics.precisionMacro}")
+        writer.println(s"recall_weighted,${result.metrics.recallWeighted}")
+        writer.println(s"recall_macro,${result.metrics.recallMacro}")
+        writer.println(s"training_time_ms,${result.trainingTimeMs}")
+        writer.println(s"timestamp,${result.timestamp}")
+      } finally {
+        writer.close()
+      }
       println(s"Experiment logged to $outputPath/experiment_log.csv")
     } catch {
       case e: Exception =>
