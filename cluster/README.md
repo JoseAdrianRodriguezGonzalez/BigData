@@ -191,4 +191,48 @@ Lo mencionado anterior
 
 ## Capa 7
 
-Para instalar openssh
+Como funcionara inicialmente:
+
+```mermaid
+flowchart LR
+    A["Arch Linux<br/>Cliente SSH"] -->|"TCP · Puerto 22"| B["Debian<br/>Servidor SSH"]
+    C["Gentoo<br/>Cliente SSH"] -->|"TCP · Puerto 22"| B
+    D["NixOS<br/>Cliente SSH"] -->|"TCP · Puerto 22"| B
+    B --> E["Shell remota<br/>Comandos y administración"]
+
+    classDef client fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef server fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class A,C,D client
+    class B,E server
+```
+
+
+Para instalar ssh,se hace asi en sistemas basados en debian 
+```bash 
+sudo apt update
+sudo apt install openssh-server openssh-client
+sudo systemctl enable --now ssh
+```
+Sistemas basados en arch 
+```bash
+sudo pacman -S openssh
+sudo systemctl enable --now sshd
+```
+Gentoo 
+```bash 
+sudo emerge --ask net-misc/openssh
+sudo rc-update add sshd default
+sudo rc-service sshd start
+```
+Nixos
+```bash
+services.openssh = {
+  enable = true;
+  settings = {
+    PasswordAuthentication = true;
+    PermitRootLogin = "no";
+  };
+};
+```
+Y finalmente `sudo nixos-rebuild switch` 
+
