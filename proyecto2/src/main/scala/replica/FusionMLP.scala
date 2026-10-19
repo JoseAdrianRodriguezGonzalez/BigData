@@ -1,12 +1,13 @@
 package replica
 
-import org.apache.spark.ml.classification.{MultilayerPerceptronClassifier, MultilayerPerceptronClassificationModel}
+import org.apache.spark.ml.classification.{LogisticRegression, LogisticRegressionModel}
 import org.apache.spark.ml.evaluation.MulticlassClassificationEvaluator
-import org.apache.spark.ml.feature.IndexToString
+import org.apache.spark.ml.feature.{StringIndexer, IndexToString}
 import org.apache.spark.sql.{DataFrame, SparkSession}
+import org.apache.spark.sql.functions._
 
 case class FusionResult(
-    model: MultilayerPerceptronClassificationModel,
+    model: LogisticRegressionModel,
     trainMetrics: FusionMetrics,
     valMetrics: FusionMetrics,
     testMetrics: FusionMetrics,
@@ -24,58 +25,166 @@ case class FusionMetrics(
 
 object FusionMLP {
 
-  private val HIDDEN_LAYERS = Array.fill(10)(10)
-
-  def train(
-      metaFeatures: MetaFeatureMatrix,
+  /**
+   * Train weighted multinomial Logistic Regression on meta-features.
+   * Supports class weights via weightCol for class imbalance (Cui et al., CVPR 2019).
+   * Simpler than MLP, supports weightCol natively.
+   */
+  def trainFromDataFrames(
+      trainDF: DataFrame,
+      valDF: DataFrame,
+      testDF: DataFrame,
       numClasses: Int,
-      maxIter: Int = 10,
-      seed: Long = 42
+      labelCol: String = "label",
+      featuresCol: String = "features",
+      maxIter: Int = 100,
+      seed: Long = 42,
+      useClassWeights: Boolean = true,
+      beta: Double = 0.9999
   )(implicit spark: SparkSession): FusionResult = {
 
-    val layers = Array(8) ++ HIDDEN_LAYERS ++ Array(numClasses)
+    import spark.implicits._
 
-    val mlp = new MultilayerPerceptronClassifier()
-      .setLayers(layers)
+    println(s"Training Weighted Multinomial Logistic Regression on meta-features")
+    println(s"  useClassWeights=$useClassWeights")
+
+    // Check if label column is string and needs indexing
+    val (indexedTrainDF, indexedValDF, indexedTestDF, labelIndexer) = {
+      val labelType = trainDF.schema(labelCol).dataType
+      if (labelType == org.apache.spark.sql.types.StringType) {
+        println(s"  Label column '$labelCol' is StringType, applying StringIndexer")
+        val indexer = new StringIndexer()
+          .setInputCol(labelCol)
+          .setOutputCol(labelCol + "_indexed")
+          .setHandleInvalid("keep")
+          .fit(trainDF)
+        val indexedTrain = indexer.transform(trainDF).withColumnRenamed(labelCol, labelCol + "_original").withColumnRenamed(labelCol + "_indexed", labelCol)
+        val indexedVal = indexer.transform(valDF).withColumnRenamed(labelCol, labelCol + "_original").withColumnRenamed(labelCol + "_indexed", labelCol)
+        val indexedTest = indexer.transform(testDF).withColumnRenamed(labelCol, labelCol + "_original").withColumnRenamed(labelCol + "_indexed", labelCol)
+        (indexedTrain, indexedVal, indexedTest, Some(indexer))
+      } else {
+        (trainDF, valDF, testDF, None)
+      }
+    }
+
+    // Add class weights if enabled
+    val (weightedTrainDF, classPriors) = if (useClassWeights) {
+      val weighted = addClassWeights(indexedTrainDF, labelCol, beta)
+      val priors = computeClassPriors(indexedTrainDF, labelCol, numClasses)
+      (weighted, priors)
+    } else {
+      val priors = computeClassPriors(indexedTrainDF, labelCol, numClasses)
+      (indexedTrainDF, priors)
+    }
+
+    val lr = new LogisticRegression()
       .setMaxIter(maxIter)
-      .setBlockSize(128)
-      .setSeed(seed)
-      .setSolver("l-bfgs")
-      .setStepSize(0.03)
-      .setTol(1e-6)
-      .setFeaturesCol("metaFeatures")
-      .setLabelCol("label")
+      .setRegParam(0.01)
+      .setElasticNetParam(0.0)
+      .setStandardization(true)
+      .setFitIntercept(true)
+      .setFeaturesCol(featuresCol)
+      .setLabelCol(labelCol)
       .setPredictionCol("prediction")
       .setProbabilityCol("probability")
+      .setRawPredictionCol("rawPrediction")
+      .setFamily("multinomial")
+      .setTol(1e-6)
 
-    println(s"Training MLP with architecture: ${layers.mkString(" → ")}")
+    if (useClassWeights) {
+      lr.setWeightCol("weight")
+    }
+
+    println(s"Training Multinomial Logistic Regression with ${numClasses} classes")
+
     val startTime = System.currentTimeMillis()
-    val model = mlp.fit(metaFeatures.train)
+    val model = lr.fit(weightedTrainDF)
     val trainingTimeMs = System.currentTimeMillis() - startTime
     println(s"Training completed in ${trainingTimeMs}ms")
 
-    val trainMetrics = evaluate(model, metaFeatures.train)
-    val valMetrics = evaluate(model, metaFeatures.validation)
-    val testMetrics = evaluate(model, metaFeatures.test)
+    // Evaluate
+    // Evaluate on indexed DataFrames (labels are now numeric)
+    val trainMetrics = evaluate(model, indexedTrainDF)
+    val valMetrics = evaluate(model, indexedValDF)
+    val testMetrics = evaluate(model, indexedTestDF)
 
-    val predictions = model.transform(metaFeatures.test)
+    val predictions = model.transform(testDF)
 
     FusionResult(model, trainMetrics, valMetrics, testMetrics, predictions, None)
   }
 
-  def trainWithLabelConverter(
-      metaFeatures: MetaFeatureMatrix,
-      numClasses: Int,
-      labelConverter: IndexToString,
-      maxIter: Int = 10,
-      seed: Long = 42
-  )(implicit spark: SparkSession): FusionResult = {
-    val result = train(metaFeatures, numClasses, maxIter, seed)
-    result.copy(labelConverter = Some(labelConverter))
+  private def addClassWeights(
+      df: DataFrame,
+      labelCol: String,
+      beta: Double
+  ): DataFrame = {
+    import df.sparkSession.implicits._
+
+    val classCounts = df.groupBy(labelCol).count().collect()
+
+    // Handle both numeric and string labels
+    val countsMap = classCounts.map { row =>
+      val label = row.get(0)
+      val cls = label match {
+        case d: Double => d.toInt
+        case s: String => s.hashCode.toInt
+        case i: Int => i
+        case l: Long => l.toInt
+        case _ => label.toString.hashCode.toInt
+      }
+      cls -> row.getLong(1)
+    }.toMap
+
+    val effectiveNum = countsMap.map { case (cls, n) =>
+      cls -> (1 - math.pow(beta, n)) / (1 - beta)
+    }
+    val weights = effectiveNum.map { case (cls, e) =>
+      cls -> (1 - beta) / e
+    }
+    val avgWeight = weights.values.sum / weights.size
+    val normalizedWeights = weights.map { case (cls, w) => cls -> (w / avgWeight) }
+
+    println(s"  Fusion LR class weights: ${normalizedWeights.toSeq.sortBy(_._1).mkString(", ")}")
+
+    val weightMap = normalizedWeights
+    val weightUDF = udf((label: Any) => {
+      val cls = label match {
+        case d: Double => d.toInt
+        case s: String => s.hashCode.toInt
+        case i: Int => i
+        case l: Long => l.toInt
+        case _ => label.toString.hashCode.toInt
+      }
+      weightMap.getOrElse(cls, 1.0)
+    })
+
+    df.withColumn("weight", weightUDF(col(labelCol)))
+  }
+
+  private def computeClassPriors(
+      df: DataFrame,
+      labelCol: String,
+      numClasses: Int
+  ): Array[Double] = {
+    val counts = df.groupBy(labelCol).count().collect()
+    val total = counts.map(_.getLong(1)).sum.toDouble
+    val priors = Array.fill(numClasses)(0.0)
+
+    // Create a mapping from label to index
+    val labels = df.select(labelCol).distinct().collect().map(_.get(0).toString).sorted
+    val labelToIndex = labels.zipWithIndex.toMap
+
+    counts.foreach { row =>
+      val label = row.get(0).toString
+      val idx = labelToIndex(label)
+      val cnt = row.getLong(1)
+      priors(idx) = cnt / total
+    }
+    priors.map(p => if (p == 0.0) 1e-10 else p)
   }
 
   private def evaluate(
-      model: MultilayerPerceptronClassificationModel,
+      model: LogisticRegressionModel,
       df: DataFrame
   ): FusionMetrics = {
 
@@ -88,8 +197,8 @@ object FusionMLP {
 
     val f1MacroEval = accEval.setMetricName("f1")
     val f1WeightedEval = accEval.setMetricName("weightedFMeasure")
-    val precMacroEval = accEval.setMetricName("precision")
-    val recMacroEval = accEval.setMetricName("recall")
+    val precMacroEval = accEval.setMetricName("precisionByLabel")
+    val recMacroEval = accEval.setMetricName("recallByLabel")
 
     FusionMetrics(
       accuracy = accEval.evaluate(preds),
@@ -98,6 +207,34 @@ object FusionMLP {
       precisionMacro = precMacroEval.evaluate(preds),
       recallMacro = recMacroEval.evaluate(preds)
     )
+  }
+
+  // Backward compatibility
+  def train(
+      metaFeatures: MetaFeatureMatrix,
+      numClasses: Int,
+      maxIter: Int = 100,
+      seed: Long = 42
+  )(implicit spark: SparkSession): FusionResult = {
+    import spark.implicits._
+    val trainDF = metaFeatures.train.select("metaFeatures", "label")
+      .withColumnRenamed("metaFeatures", "features")
+    val valDF = metaFeatures.validation.select("metaFeatures", "label")
+      .withColumnRenamed("metaFeatures", "features")
+    val testDF = metaFeatures.test.select("metaFeatures", "label")
+      .withColumnRenamed("metaFeatures", "features")
+    trainFromDataFrames(trainDF, valDF, testDF, numClasses, maxIter = maxIter)
+  }
+
+  def trainWithLabelConverter(
+      metaFeatures: MetaFeatureMatrix,
+      numClasses: Int,
+      labelConverter: IndexToString,
+      maxIter: Int = 100,
+      seed: Long = 42
+  )(implicit spark: SparkSession): FusionResult = {
+    val result = train(metaFeatures, numClasses, maxIter, seed)
+    result.copy(labelConverter = Some(labelConverter))
   }
 
   def printMetrics(taskName: String, metrics: FusionMetrics, split: String): Unit = {

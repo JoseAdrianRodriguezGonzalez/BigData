@@ -404,5 +404,190 @@ object OptimizedHardNegativeMining {
     }
   }
 
-
+  /**
+   * Build 8 balanced binary datasets using PRE-SPLIT train/val/test documents and TF-IDF.
+   * This version avoids data leakage by using pre-computed splits and TF-IDF.
+   * 
+   * @param trainDocs Training documents
+   * @param valDocs Validation documents
+   * @param testDocs Test documents
+   * @param trainTfidf Training TF-IDF (IDF computed on train only)
+   * @param valTfidf Validation TF-IDF (IDF from train)
+   * @param testTfidf Test TF-IDF (IDF from train)
+   * @param centroids 8 centroids (5 polarity + 3 type) computed on train only
+   * @param vocabSize Vocabulary size (computed from TF-IDF if not provided)
+   * @return Map of ClassKey -> balanced binary datasets
+   */
+  def buildBinaryDatasets(
+      trainDocs: RDD[Document],
+      valDocs: RDD[Document],
+      testDocs: RDD[Document],
+      trainTfidf: RDD[TfidfDocument],
+      valTfidf: RDD[TfidfDocument],
+      testTfidf: RDD[TfidfDocument],
+      centroids: Map[ClassKey, org.apache.spark.ml.linalg.Vector],
+      vocabSize: Int
+  )(implicit sc: SparkContext): Map[ClassKey, RDBinaryDataset3Way] = {
+    
+    val numPartitions = trainDocs.getNumPartitions * 2
+    
+    // Filter centroids to only polarity + type (8 classes)
+    val relevantKeys = centroids.keys.filter { key =>
+      key.namespace == "polarity" || key.namespace == "type"
+    }.toArray.sortBy(_.toString)
+    
+    val keyToIdx = relevantKeys.zipWithIndex.toMap
+    
+    // Convert centroids to MLlib vectors and pre-compute norms
+    val centroidData = relevantKeys.map { key =>
+      val mlVec = centroids(key)
+      val mllibVec = VectorConverter.mlToMllib(mlVec)
+      val norm = math.sqrt(mllibVec.toArray.map(x => x * x).sum)
+      (keyToIdx(key), (mllibVec, norm))
+    }.toMap
+    
+    // Broadcast centroid data
+    val centroidBC = sc.broadcast(centroidData)
+    val keyToIdxBC = sc.broadcast(keyToIdx)
+    
+    // Combine all docs with split labels
+    val trainWithSplit = trainDocs.map(d => (d.id, (d, "train")))
+    val valWithSplit = valDocs.map(d => (d.id, (d, "val")))
+    val testWithSplit = testDocs.map(d => (d.id, (d, "test")))
+    
+    val docsWithSplit = trainWithSplit
+      .union(valWithSplit)
+      .union(testWithSplit)
+      .partitionBy(new HashPartitioner(numPartitions))
+      .cache()
+    
+    // TF-IDF by ID for all splits
+    val trainTfidfById = trainTfidf.keyBy(_.id).partitionBy(new HashPartitioner(numPartitions))
+    val valTfidfById = valTfidf.keyBy(_.id).partitionBy(new HashPartitioner(numPartitions))
+    val testTfidfById = testTfidf.keyBy(_.id).partitionBy(new HashPartitioner(numPartitions))
+    
+    val tfidfById = trainTfidfById.union(valTfidfById).union(testTfidfById).cache()
+    
+    // TF-IDF with norms as MLlib vectors
+    val tfidfWithNorm = tfidfById.mapValues { tfidf =>
+      val weights = tfidf.weights
+      val mllibVec = weightsToMllib(weights)
+      val norm = math.sqrt(mllibVec.toArray.map(x => x * x).sum)
+      (mllibVec, norm)
+    }.cache()
+    
+    // Pre-compute doc -> classIdx mapping (SINGLE PASS)
+    val docToClassIdxs = docsWithSplit.map { case (docId, (doc, split)) =>
+      val idxs = relevantKeys.zipWithIndex
+        .filter { case (key, _) => ClassKey.matches(doc, key) }
+        .map(_._2)
+      (docId, (idxs, split))
+    }.cache()
+    
+    // Count positives per class per split
+    val posCounts = docToClassIdxs
+      .flatMap { case (_, (idxs, split)) =>
+        idxs.map(idx => ((idx, split), 1L))
+      }
+      .reduceByKey(_ + _)
+      .collectAsMap()
+    
+    // ==================== HARD NEGATIVE MINING ====================
+    // Single pass: compute ALL 8 cosine similarities in ONE mapPartitions
+    
+    // Join negatives with TF-IDF
+    val negWithTfidf = docsWithSplit
+      .flatMap { case (docId, (doc, split)) =>
+        val posIdxs = relevantKeys.zipWithIndex
+          .filter { case (key, _) => ClassKey.matches(doc, key) }
+          .map(_._2)
+          .toSet
+        (0 until relevantKeys.length).filterNot(posIdxs.contains).map { idx =>
+          (docId, (idx, split, doc))
+        }
+      }
+      .join(tfidfWithNorm)
+      .map { case (docId, ((idx, split, doc), (tfidfVec, norm))) =>
+        (docId, (idx, split, doc, tfidfVec, norm))
+      }
+      .cache()
+    
+    // SINGLE PASS: Compute cosine similarity to ALL 8 centroids in one mapPartitions
+    val centroidBC2 = sc.broadcast(centroidData)
+    
+    val docKeyToSim = negWithTfidf.mapPartitions { iter =>
+      val centroidsMap = centroidBC2.value
+      iter.map { case (docId, (idx, split, doc, tfidfVec, norm)) =>
+        val (centroidVec, cNorm) = centroidsMap(idx)
+        val sim = if (norm == 0.0 || cNorm == 0.0) 0.0 else {
+          val dot = dotProduct(tfidfVec, centroidVec)
+          dot / (norm * cNorm)
+        }
+        (docId, (idx, split, sim))
+      }
+    }.cache()
+    
+    negWithTfidf.unpersist()
+    
+    // ==================== TOP-K PER CLASS PER PARTITION ====================
+    // Use treeReduce to merge top-K across partitions (NO driver collection of full data)
+    
+    val candidateMultiplier = 20
+    val effectiveVocabSize = if (vocabSize > 0) vocabSize else tfidfById.map(_._2.weights.keys.max).reduce(math.max) + 1
+    
+    val results = relevantKeys.zipWithIndex.map { case (key, idx) =>
+      val trainPosDocs = docsWithSplit
+        .filter { case (_, (doc, split)) => split == "train" && ClassKey.matches(doc, key) }
+        .map { case (_, (doc, _)) => doc }
+      val valPosDocs = docsWithSplit
+        .filter { case (_, (doc, split)) => split == "val" && ClassKey.matches(doc, key) }
+        .map { case (_, (doc, _)) => doc }
+      val testPosDocs = docsWithSplit
+        .filter { case (_, (doc, split)) => split == "test" && ClassKey.matches(doc, key) }
+        .map { case (_, (doc, _)) => doc }
+      
+      val nPosTrain = posCounts.getOrElse((idx, "train"), 0L)
+      val nPosVal = posCounts.getOrElse((idx, "val"), 0L)
+      val nPosTest = posCounts.getOrElse((idx, "test"), 0L)
+      
+      val trainNeg = if (key == ClassKey.PolarityKey(5)) {
+        selectAllOtherPolarities(docsWithSplit, "train")
+      } else {
+        selectHardNegatives(docKeyToSim, docsWithSplit, idx, "train", nPosTrain, candidateMultiplier)
+      }
+      
+      val valNeg = if (key == ClassKey.PolarityKey(5)) {
+        selectAllOtherPolarities(docsWithSplit, "val")
+      } else {
+        selectHardNegatives(docKeyToSim, docsWithSplit, idx, "val", nPosVal, candidateMultiplier)
+      }
+      
+      val testNeg = if (key == ClassKey.PolarityKey(5)) {
+        selectAllOtherPolarities(docsWithSplit, "test")
+      } else {
+        selectHardNegatives(docKeyToSim, docsWithSplit, idx, "test", nPosTest, candidateMultiplier)
+      }
+      
+      // Convert to RDDLabeledPoint
+      val tfidfByIdForLabels = tfidfById.mapValues(_.weights)
+      val trainPosLP = label_documents(trainPosDocs, 1.0, tfidfByIdForLabels, effectiveVocabSize)
+      val trainNegLP = label_documents(trainNeg, 0.0, tfidfByIdForLabels, effectiveVocabSize)
+      val valPosLP = label_documents(valPosDocs, 1.0, tfidfByIdForLabels, effectiveVocabSize)
+      val valNegLP = label_documents(valNeg, 0.0, tfidfByIdForLabels, effectiveVocabSize)
+      val testPosLP = label_documents(testPosDocs, 1.0, tfidfByIdForLabels, effectiveVocabSize)
+      val testNegLP = label_documents(testNeg, 0.0, tfidfByIdForLabels, effectiveVocabSize)
+      
+      key -> RDBinaryDataset3Way(key, trainPosLP, trainNegLP, valPosLP, valNegLP, testPosLP, testNegLP)
+    }.toMap
+    
+    // Cleanup
+    docsWithSplit.unpersist()
+    tfidfWithNorm.unpersist()
+    tfidfById.unpersist()
+    docToClassIdxs.unpersist()
+    docKeyToSim.unpersist()
+    negWithTfidf.unpersist()
+    
+    results
+  }
 }
