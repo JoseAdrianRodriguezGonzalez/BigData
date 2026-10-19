@@ -36,7 +36,6 @@ object Main {
       .option("escape", "\"")
       .option("encoding", "UTF-8")
       .csv(datasetPath)
-      .limit(500)
 
     reviewsRaw.printSchema()
 
@@ -44,6 +43,7 @@ object Main {
     val (rddRawWithId, schemaWithId) = features.FeatureEngineeringRunner.ensureDeterministicIdRDD(reviewsRaw.rdd, reviewsRaw.schema, spark)
     val reviewsWithIdDf = spark.createDataFrame(rddRawWithId, schemaWithId).cache()
 
+    /*
     // Léxicas y Estadísticas
     println("\nExtracción de Características Léxicas y Estadísticas")
     val lexicalExtractor = new features.LexicalFeatureExtractor()
@@ -67,8 +67,7 @@ object Main {
     // Destinos populares
     println("\n==== Análisis de Destinos Populares ====")
     PopularDestinations.ejecutar(reviewsWithIdDf)
-
-    // Conversión a RDD de Documentos válido utilizando índices de columna seguros por RDD
+    */
     val documents = rddRawWithId.map { row =>
       Document(
         id = row.getLong(0), // Columna 0: id
@@ -82,6 +81,7 @@ object Main {
     }.cache()
 
     // Características de sentimiento y negación (Dataset Original) vía RDD
+    /*
     println("\n==== Extrayendo Características de Sentimiento y Negación (dataset original) ====")
 
     val sentimentAnalyzer = new SentimentAnalyzer(maxNegationWindow = 3)
@@ -102,9 +102,10 @@ object Main {
       writer.println(s"$id,${f.positiveDensity},${f.negativeDensity},${f.positiveCount},${f.negativeCount},${f.lexicalSentimentScore},${f.sentimentIntensity},${f.intensifierCount},${f.intensifierDensity},${f.negationCount},${f.negatedPositiveCount},${f.negatedNegativeCount},${f.negatedSentimentScore},${f.averageNegationScope},${f.transitionRate},${f.adversarialConnectorCount}")
     }
     writer.close()
-    println("¡Archivo guardado con éxito en info_data/sentiment/sentiment_features_original.csv!")
+    println("Archivo guardado con éxito en info_data/sentiment/sentiment_features_original.csv")
+    */
 
-    // Preprocesamiento de Documentos vía RDD
+    //Preprocesamiento de Documentos
     println("\n==== Preprocesamiento de Documentos (Normalización, Tokenización, Stopwords) ====")
     val normalizer = new BasicTextNormalizer()
     val tokenizer = new BasicTokenizer()
@@ -115,6 +116,7 @@ object Main {
     val tokenizedDocuments = documents.map(pipeline.process).cache()
 
     // Características de sentimiento y negación (Dataset Limpio) vía RDD
+    /*
     println("\n==== Extrayendo Características de Sentimiento y Negación (Dataset Limpio) ====")
 
     val sentimentFeaturesCleanedRDD = tokenizedDocuments.map { doc =>
@@ -138,16 +140,23 @@ object Main {
     }
     writerCleaned.close()
     println("¡Archivo guardado con éxito en info_data/sentiment/sentiment_features_cleaned.csv!")
+    */
 
     // Vocabulario, BoW y TF-IDF
+    /*
     val vocabulary = Vocabulary.build(tokenizedDocuments, 2)
+    
     println(s"\nVocabulary size ${vocabulary.tokenToId.size}")
     vocabulary.tokenToId.toSeq.sortBy(_._2).take(20).foreach {
       case (token, id) => println(s"$id -> $token")
     }
+    
     val bowDocuments = BagOfWords.build(tokenizedDocuments, vocabulary)
     val tfidf = Tfidf.build(bowDocuments)
+    */
 
+    
+    /*
     println("\n==== Cálculo de TF-IDF Sublineal (TF = 1 + log(TF)) ====")
 
     // 1. Preparar el RDD (id, tokens)
@@ -166,41 +175,45 @@ object Main {
     // 4. Guardar en disco el CSV resultante
     val outputPath = "info_data/tfidf/sublinear_tfidf_features.csv"
     _root_.vocabulary.SublinearTfIdf.saveToCsv(sublinearTfIdfRDD, outputPath)
+    
     println(s"\n¡Características TF-IDF Sublineales guardadas con éxito en: $outputPath!")
+    */
+    
 
-    // NER + Coocurrencias usando Spark NLP mediante la interfaz RDD
+    
+    //NER + Coocurrencias
     new java.io.File("info_data/ner").mkdirs()
 
-    val entities: Seq[NamedEntity] =
+    val entitiesRDD =
       NERPipeline.runRDD(
         spark,
         documents,
         "info_data/ner"
       )
 
-    println(s"\nEntidades detectadas: ${entities.size}")
-
     println("\nPrimeras entidades encontradas:")
-    entities.take(20).foreach(println)
+    entitiesRDD.take(20).foreach(println)
 
-    println("\n==== NER Cooccurrence Analysis ====")
+    println("\nNER Cooccurrence Analysis")
 
-    val edges = NERCoOccurrence.buildCoOccurrences(entities)
+    val edgesRDD = NERCoOccurrence.buildCoOccurrences( entitiesRDD )
 
-    NERCoOccurrence.printTopEdges(edges, topN = 20)
+    NERCoOccurrence.printTopEdges(edgesRDD, topN = 20)
 
-    NERCoOccurrence.saveEdges(edges, "info_data/ner/cooccurrences.csv")
+    NERCoOccurrence.saveEdges(edgesRDD, "info_data/ner/cooccurrences.csv")
 
-    NERCoOccurrence.saveNodes(entities, "info_data/ner/nodes.csv")
+    NERCoOccurrence.saveNodes(entitiesRDD, "info_data/ner/nodes.csv")
 
     println("\nArchivos generados:")
     println("info_data/ner/entities/")
     println("info_data/ner/entity_summary/")
     println("info_data/ner/nodes.csv")
     println("info_data/ner/cooccurrences.csv")
+    
 
-    tfidf.take(5).foreach(println)
+    /*tfidf.take(5).foreach(println)*/
 
+    /*
     // Con BertfreeEmbedding
     val clusters = BertfreeEmbedding.build(
       tfidf,
@@ -220,6 +233,7 @@ object Main {
         println(f" $word%-20s $score%.4f")
       }
     }
+    */
     
     reviewsWithIdDf.unpersist()
     documents.unpersist()
