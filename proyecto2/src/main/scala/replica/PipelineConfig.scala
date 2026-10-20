@@ -21,7 +21,7 @@ case class PipelineConfig(
     maxIterBinary: Int = 100,
     maxIterFusion: Int = 100,
     regParamBinary: Double = 0.01,
-    betaClassWeights: Double = 0.9999,
+    betaClassWeights: Double = 0.99,
     useClassWeightsFusion: Boolean = true
 )
 
@@ -34,8 +34,8 @@ case class PipelineResult(
     fusionTypeMetrics: FusionMetrics,
     learningCurves: Option[LearningCurvesResult] = None,
     binaryModels: Map[ClassKey, LogisticRegressionModel] = Map.empty,
-    fusionPolarityModel: Option[LogisticRegressionModel] = None,
-    fusionTypeModel: Option[LogisticRegressionModel] = None
+    fusionPolarityModel: Option[org.apache.spark.ml.classification.MultilayerPerceptronClassificationModel] = None,
+    fusionTypeModel: Option[org.apache.spark.ml.classification.MultilayerPerceptronClassificationModel] = None
 )
 
 case class LearningCurvesResult(

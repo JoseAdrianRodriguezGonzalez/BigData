@@ -10,6 +10,7 @@ import org.apache.spark.sql.functions._
 import org.apache.spark.mllib.linalg.{Vector => MLLibVector, Vectors => MLLibVectors}
 import org.apache.spark.sql.DataFrame
 import org.apache.spark.sql.SparkSession
+import org.apache.spark.storage.StorageLevel
 import vocabulary.Vocabulary
 import DataDocuments.{VocabularyData, TfidfDocument, TokenizedDocument}
 import scala.util.Random
@@ -46,7 +47,8 @@ object RDDMetaFeatureBuilder {
       binaryModels: Map[ClassKey, LogisticRegressionModel] = Map.empty,
       trainDocs: RDD[DataDocuments.Document] = null,
       kFolds: Int = 5,
-      seed: Long = 42
+      seed: Long = 42,
+      beta: Double = 0.99
   )(implicit spark: SparkSession): RDD[RDMMetaFeatures] = {
     
     // Get relevant keys for this task (polarity: 5 keys, type: 3 keys)
@@ -68,7 +70,8 @@ object RDDMetaFeatureBuilder {
         trainDocs = trainDocs,
         relevantKeys = relevantKeys.toSeq,
         kFolds = kFolds,
-        seed = seed
+        seed = seed,
+        beta = beta
       )
     } else {
       println(s"MetaFeatureBuilder: Using full model predictions with ${relevantKeys.size} binary models")
@@ -145,6 +148,28 @@ object RDDMetaFeatureBuilder {
       }
     }
     
+    // DEBUG: Print meta-feature statistics
+    println(s"\n=== DEBUG: Meta-feature stats for $task ===")
+    val sampleFeatures = metaFeatures.take(1000)
+    if (sampleFeatures.nonEmpty) {
+      val featArrays = sampleFeatures.map(_.features.toArray)
+      val numFeats = featArrays(0).length
+      for (i <- 0 until numFeats) {
+        val vals = featArrays.map(_(i))
+        val mean = vals.sum / vals.length
+        val min = vals.min
+        val max = vals.max
+        val sorted = vals.sorted
+        val median = sorted(sorted.length / 2)
+        println(f"  Feature $i (${relevantKeys(i)}): mean=$mean%.4f median=$median%.4f min=$min%.4f max=$max%.4f")
+      }
+      // Show first few full vectors
+      println("  Sample vectors:")
+      sampleFeatures.take(5).foreach { mf =>
+        println(f"    ${mf.documentId} -> [${mf.features.toArray.map(v => f"$v%.4f").mkString(", ")}] label=${mf.label}")
+      }
+    }
+    
     metaFeatures
   }
   
@@ -160,7 +185,8 @@ object RDDMetaFeatureBuilder {
       trainDocs: RDD[DataDocuments.Document],
       relevantKeys: Seq[ClassKey],
       kFolds: Int,
-      seed: Long
+      seed: Long,
+      beta: Double = 0.99
   )(implicit spark: SparkSession): RDD[RDMMetaFeatures] = {
     
     println(s"Building OOF meta-features with ${kFolds}-fold CV on ${trainDocs.count()} training documents")
@@ -174,17 +200,19 @@ object RDDMetaFeatureBuilder {
     val trainDocsCount = trainDocs.count()
     println(s"Created folds for ${trainDocsCount} training documents")
     
-    // For each fold, train on K-1 folds, predict on held-out fold
+// For each fold, train on K-1 folds, predict on held-out fold
     val oofPredictions = (0 until kFolds).flatMap { foldIdx =>
       println(s"  Training fold ${foldIdx + 1}/$kFolds for OOF predictions...")
       
       // Train docs = all except current fold
-val trainFold = withFold.filter { case (_, fold) => fold != foldIdx }.map(_._1).cache()
-      val valFold = withFold.filter { case (_, fold) => fold == foldIdx }.map(_._1).cache()
+      val trainFold = withFold.filter { case (_, fold) => fold != foldIdx }.map(_._1).persist(StorageLevel.MEMORY_AND_DISK_SER)
+      val valFold = withFold.filter { case (_, fold) => fold == foldIdx }.map(_._1).persist(StorageLevel.MEMORY_AND_DISK_SER)
       
       println(s"    Fold $foldIdx: trainFold count = ${trainFold.count()}, valFold count = ${valFold.count()}")
       
       if (trainFold.isEmpty() || valFold.isEmpty()) {
+        trainFold.unpersist()
+        valFold.unpersist()
         Seq.empty[(Long, Array[Double])]
       } else {
         // Precompute vocabulary and IDF from trainFold (used for both training and validation)
@@ -197,7 +225,8 @@ val trainFold = withFold.filter { case (_, fold) => fold != foldIdx }.map(_._1).
           relevantKeys = relevantKeys,
           vocab = vocab,
           idf = idf,
-          foldIdx = foldIdx
+          foldIdx = foldIdx,
+          beta = beta
         )(sc, spark)
         
         // Broadcast models for prediction
@@ -205,6 +234,7 @@ val trainFold = withFold.filter { case (_, fold) => fold != foldIdx }.map(_._1).
         
         // Prepare validation data using SAME vocab/IDF
         val valWithTfidf = prepareValidationData(valFold, vocab, idf)(sc)
+          .persist(StorageLevel.MEMORY_AND_DISK_SER)
         println(s"    Fold $foldIdx: valWithTfidf count = ${valWithTfidf.count()}")
         
         // Check feature sizes
@@ -214,7 +244,7 @@ val trainFold = withFold.filter { case (_, fold) => fold != foldIdx }.map(_._1).
         }
         
         // Return (docId, probabilities) for this fold
-        valWithTfidf.map { case (docId, features) =>
+        val foldPredictions = valWithTfidf.map { case (docId, features) =>
           val probs = relevantKeys.map { key =>
             val model = broadcastModels.value(key)
             val mlFeatures = VectorConverter.mllibToMl(features)
@@ -222,6 +252,13 @@ val trainFold = withFold.filter { case (_, fold) => fold != foldIdx }.map(_._1).
           }.toArray
           (docId, probs)
         }.collect().toSeq
+        
+        // Unpersist validation data after collecting predictions for this fold
+        valWithTfidf.unpersist()
+        // Unpersist train/val folds after fold is done
+        trainFold.unpersist()
+        valFold.unpersist()
+        foldPredictions
       }
     }
     
@@ -268,7 +305,8 @@ val trainFold = withFold.filter { case (_, fold) => fold != foldIdx }.map(_._1).
       relevantKeys: Seq[ClassKey],
       vocab: VocabularyData,
       idf: Map[Int, Double],
-      foldIdx: Int
+      foldIdx: Int,
+      beta: Double = 0.99
   )(implicit sc: SparkContext, spark: SparkSession): Map[ClassKey, LogisticRegressionModel] = {
     
     import spark.implicits._
@@ -278,11 +316,11 @@ val trainFold = withFold.filter { case (_, fold) => fold != foldIdx }.map(_._1).
     
     // Use the FULL trainSubset for training (this is the K-1 folds for OOF)
     // Create minimal val/test splits (1 doc each) from trainSubset
-    val trainForModel = trainSubset.cache()
+    val trainForModel = trainSubset.persist(StorageLevel.MEMORY_AND_DISK_SER)
     val valForModel = trainSubset.take(1).toSeq
     val testForModel = trainSubset.take(2).drop(1).toSeq
-    val valForModelRDD = sc.parallelize(valForModel).cache()
-    val testForModelRDD = sc.parallelize(testForModel).cache()
+    val valForModelRDD = sc.parallelize(valForModel).persist(StorageLevel.MEMORY_AND_DISK_SER)
+    val testForModelRDD = sc.parallelize(testForModel).persist(StorageLevel.MEMORY_AND_DISK_SER)
     
     // Preprocess using PRECOMPUTED vocab and IDF
     val pipeline = new preprocessing.TextPipeline(
@@ -290,20 +328,20 @@ val trainFold = withFold.filter { case (_, fold) => fold != foldIdx }.map(_._1).
       new preprocessing.SpanishStopwordFilter(), new preprocessing.BasicTokenizerFilter()
     )
     
-    val trainTokenized = trainForModel.map(pipeline.process).cache()
+    val trainTokenized = trainForModel.map(pipeline.process).persist(StorageLevel.MEMORY_AND_DISK_SER)
     
     val trainBow = vocabulary.BagOfWords.build(trainTokenized, vocab)
     val trainTfidf = vocabulary.Tfidf.applyIDF(trainBow, idf)
-    trainTfidf.cache()
+    trainTfidf.persist(StorageLevel.MEMORY_AND_DISK_SER)
     
     // Apply to val/test using same vocab/IDF
     val valTokenized = valForModelRDD.map(pipeline.process)
     val valBow = vocabulary.BagOfWords.build(valTokenized, vocab)
-    val valTfidf = vocabulary.Tfidf.applyIDF(valBow, idf).cache()
+    val valTfidf = vocabulary.Tfidf.applyIDF(valBow, idf).persist(StorageLevel.MEMORY_AND_DISK_SER)
     
     val testTokenized = testForModelRDD.map(pipeline.process)
     val testBow = vocabulary.BagOfWords.build(testTokenized, vocab)
-    val testTfidf = vocabulary.Tfidf.applyIDF(testBow, idf).cache()
+    val testTfidf = vocabulary.Tfidf.applyIDF(testBow, idf).persist(StorageLevel.MEMORY_AND_DISK_SER)
     
     // Compute centroids using PRECOMPUTED TF-IDF (not building new vocabulary)
     val centroids = computeCentroidsFromTfidf(trainTfidf, trainForModel, relevantKeys, vocab)
@@ -325,14 +363,21 @@ val trainFold = withFold.filter { case (_, fold) => fold != foldIdx }.map(_._1).
       val testData = ds.test.map(lp => (lp.documentId, RDDLogisticRegression.toLabeledPoint(lp)))
       
       // Convert to weighted DataFrames (handles class weights internally)
-      val trainDF = WeightedBinaryLR.toWeightedDF(trainData)
-      val valDF = WeightedBinaryLR.toWeightedDF(valData)
-      val testDF = WeightedBinaryLR.toWeightedDF(testData)
+      val trainDF = WeightedBinaryLR.toWeightedDF(trainData, beta)
+      val valDF = WeightedBinaryLR.toWeightedDF(valData, beta)
+      val testDF = WeightedBinaryLR.toWeightedDF(testData, beta)
       
       // Train and evaluate with class weights
       val result = WeightedBinaryLR.trainAndEvaluate(trainDF, valDF, testDF)
       
       key -> result.model
+    }
+    
+    // Cache models with MEMORY_AND_DISK_SER to avoid recomputation during prediction
+    // and to stay within memory limits
+    models.values.foreach { model =>
+      // Note: LogisticRegressionModel is not an RDD, so we can't cache it directly.
+      // The model is already materialized after fit(). We'll rely on Spark's internal caching.
     }
     
     // Cleanup
