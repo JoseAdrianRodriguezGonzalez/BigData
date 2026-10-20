@@ -26,17 +26,11 @@ object Tfidf {
   }
 
   def applyIDF(documents: RDD[BowDocument], idf: Map[Int, Double]): RDD[TfidfDocument] = {
-    val tf = documents.flatMap { document =>
-      document.counts.map { case (wordId, frequency) =>
-        (wordId, (document.id, frequency.toDouble))
+    documents.map { document =>
+      val weights = document.counts.map { case (wordId, frequency) =>
+        wordId -> (frequency.toDouble * idf.getOrElse(wordId, 0.0))
       }
-    }
-    val tfidf = tf.map { case (wordId, (documentId, termFrequency)) =>
-      val idfValue = idf.getOrElse(wordId, 0.0)
-      (documentId, (wordId, termFrequency * idfValue))
-    }
-    tfidf.groupByKey().map { case (documentId, weights) =>
-      TfidfDocument(id = documentId, weights = weights.toMap)
+      TfidfDocument(id = document.id, weights = weights)
     }
   }
 

@@ -188,7 +188,7 @@ object Terminal{
                 val predPolarity = fusionModelPolarity.predict(features)
                 val predType = fusionModelType.predict(features)
                 (id, predPolarity + 1, mapatype(predType))
-        }.cache()
+        }.sortBy(_._1).cache()
 
         val df_new = finalPredictions.toDF("id", "predPolarity", "predType")
 
