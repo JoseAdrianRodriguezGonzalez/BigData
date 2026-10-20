@@ -16,14 +16,17 @@ case class PipelineConfig(
     cvSeeds: Seq[Long] = Seq(42, 123, 456, 789, 999),
     generateLearningCurves: Boolean = false,
     learningCurveIterations: Seq[Int] = Seq(10, 20, 30, 50, 75, 100),
-    learningCurveBinaryModels: Int = 3,  // Number of binary models to sample for learning curves
+    learningCurveBinaryModels: Int = 3,
     learningCurveModels: Set[String] = Set("fusion", "binary"),
     maxIterBinary: Int = 100,
     maxIterFusion: Int = 100,
     regParamBinary: Double = 0.01,
     betaClassWeights: Double = 0.99,
-    useClassWeightsFusion: Boolean = true
-)
+    useClassWeightsFusion: Boolean = true,
+    oofFolds: Int = 3,
+    oofEnabled: Boolean = true,
+    fusionHiddenLayers: Array[Int] = Array(17, 35)
+  )
 
 /**
  * Results from a single pipeline run.
@@ -96,6 +99,8 @@ object PipelineConfig {
     def forQuickTest: PipelineConfig = PipelineConfig(
         sampleFraction = 0.1,
         cvFolds = 1,
-        generateLearningCurves = false
+        generateLearningCurves = false,
+        oofFolds = 2,
+        oofEnabled = false
     )
 }

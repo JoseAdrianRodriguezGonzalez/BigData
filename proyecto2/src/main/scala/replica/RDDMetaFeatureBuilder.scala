@@ -37,6 +37,9 @@ object RDDMetaFeatureBuilder {
    * @param trainDocs Training documents (for OOF predictions)
    * @param kFolds Number of folds for OOF predictions (default 5)
    * @param seed Random seed for fold assignment
+   * @param beta Beta for Effective Number class weights
+   * @param vocab Vocabulary (required for OOF to avoid recomputation)
+   * @param idf IDF map (required for OOF to avoid recomputation)
    * @return RDD of (documentId, 8-dim feature vector, label)
    */
   def build(
@@ -48,7 +51,9 @@ object RDDMetaFeatureBuilder {
       trainDocs: RDD[DataDocuments.Document] = null,
       kFolds: Int = 5,
       seed: Long = 42,
-      beta: Double = 0.99
+      beta: Double = 0.99,
+      vocab: VocabularyData = null,
+      idf: Map[Int, Double] = null
   )(implicit spark: SparkSession): RDD[RDMMetaFeatures] = {
     
     // Get relevant keys for this task (polarity: 5 keys, type: 3 keys)
@@ -61,18 +66,13 @@ object RDDMetaFeatureBuilder {
     val useOOF = binaryResults.values.exists(_.model != null)
     
     if (useOOF && trainDocs != null) {
+      require(vocab != null && idf != null, "vocab and idf must be provided for OOF meta-features")
       println(s"MetaFeatureBuilder: Using OOF predictions with ${relevantKeys.size} binary models (${kFolds}-fold CV)")
-      buildOOFMetaFeatures(
-        binaryResults = binaryResults,
-        task = task,
-        sc = sc,
-        documents = documents,
-        trainDocs = trainDocs,
-        relevantKeys = relevantKeys.toSeq,
-        kFolds = kFolds,
-        seed = seed,
-        beta = beta
+      // Build shared OOF predictions once, then filter for this task
+      val oofPredictions = buildOOFPredictions(
+        binaryResults, sc, trainDocs, kFolds, seed, beta, vocab, idf
       )
+      buildTaskMetaFeaturesFromOOFPredictions(oofPredictions, task, sc, documents)
     } else {
       println(s"MetaFeatureBuilder: Using full model predictions with ${relevantKeys.size} binary models")
       buildFullPredictionsMetaFeatures(
@@ -107,15 +107,22 @@ object RDDMetaFeatureBuilder {
     }
     val labelLookupBC = sc.broadcast(labelLookup)
     
+    // Get document IDs that should have meta-features (only those in the provided documents RDD)
+    val targetDocIds = documents.map(_.id).collect().toSet
+    val targetDocIdsBC = sc.broadcast(targetDocIds)
+    
     // Get all unique document IDs from ALL binary model predictions (fix: use all classifiers)
     val allDocIds = relevantKeys.map { key =>
       binaryResults(key).trainPredictions
         .union(binaryResults(key).valPredictions)
         .union(binaryResults(key).testPredictions)
         .map(_._1)
-    }.reduce(_ union _).distinct().cache()
+    }.reduce(_ union _).distinct()
+      // Filter to only include document IDs that are in the provided documents RDD
+      .filter(targetDocIdsBC.value.contains)
+      .cache()
     
-    println(s"Total unique docIds (from all ${relevantKeys.size} classifiers): ${allDocIds.count()}")
+    println(s"Total unique docIds (filtered to target documents): ${allDocIds.count()}")
     println(s"Sample docIds: ${allDocIds.take(5).mkString(", ")}")
     
     // Build probability maps for each binary model
@@ -142,7 +149,7 @@ object RDDMetaFeatureBuilder {
         
         RDMMetaFeatures(
           documentId = docId,
-          features = org.apache.spark.mllib.linalg.Vectors.dense(features),
+          features = features,
           label = trueLabel
         )
       }
@@ -174,22 +181,23 @@ object RDDMetaFeatureBuilder {
   }
   
   /**
-   * Build OOF meta-features using K-fold cross-validation on training data.
-   * This prevents data leakage in stacking by using out-of-fold predictions.
+   * Build OOF meta-features for ALL 8 binary models at once (task-agnostic).
+   * Returns RDD[(docId, Array[8 probabilities])] for all training documents.
+   * This is called ONCE and shared between polarity and type tasks.
    */
-  private def buildOOFMetaFeatures(
+  def buildOOFPredictions(
       binaryResults: Map[ClassKey, RDBinaryModelResult],
-      task: TargetTask,
       sc: SparkContext,
-      documents: RDD[DataDocuments.Document],
       trainDocs: RDD[DataDocuments.Document],
-      relevantKeys: Seq[ClassKey],
-      kFolds: Int,
-      seed: Long,
-      beta: Double = 0.99
-  )(implicit spark: SparkSession): RDD[RDMMetaFeatures] = {
+      kFolds: Int = 5,
+      seed: Long = 42,
+      beta: Double = 0.99,
+      vocab: VocabularyData,
+      idf: Map[Int, Double]
+  )(implicit spark: SparkSession): RDD[(Long, Array[Double])] = {
     
-    println(s"Building OOF meta-features with ${kFolds}-fold CV on ${trainDocs.count()} training documents")
+    val allKeys = binaryResults.keys.toSeq.sortBy(_.toString)
+    println(s"Building OOF predictions for ${allKeys.size} binary models with ${kFolds}-fold CV on ${trainDocs.count()} training documents")
     
     // Create K folds from training documents using hash-based partitioning
     val withFold = trainDocs.map { doc =>
@@ -201,7 +209,7 @@ object RDDMetaFeatureBuilder {
     println(s"Created folds for ${trainDocsCount} training documents")
     
 // For each fold, train on K-1 folds, predict on held-out fold
-    val oofPredictions = (0 until kFolds).flatMap { foldIdx =>
+    val foldPredictionsRDDs = (0 until kFolds).map { foldIdx =>
       println(s"  Training fold ${foldIdx + 1}/$kFolds for OOF predictions...")
       
       // Train docs = all except current fold
@@ -213,20 +221,17 @@ object RDDMetaFeatureBuilder {
       if (trainFold.isEmpty() || valFold.isEmpty()) {
         trainFold.unpersist()
         valFold.unpersist()
-        Seq.empty[(Long, Array[Double])]
+        sc.emptyRDD[(Long, Array[Double])]
       } else {
-        // Precompute vocabulary and IDF from trainFold (used for both training and validation)
-        val (vocab, idf) = computeVocabAndIDF(trainFold)
-        println(s"    Fold $foldIdx: vocab size = ${vocab.tokenToId.size}, idf size = ${idf.size}")
-        
-        // Train binary models on trainFold using precomputed vocab/IDF
+        // Train binary models on trainFold using precomputed vocab/IDF (trainOnly - no threshold tuning)
         val foldBinaryModels = trainBinaryModelsOnSubset(
           trainSubset = trainFold,
-          relevantKeys = relevantKeys,
+          relevantKeys = allKeys,
           vocab = vocab,
           idf = idf,
           foldIdx = foldIdx,
-          beta = beta
+          beta = beta,
+          trainOnly = true  // FAST MODE: no threshold tuning, no val/test evaluation
         )(sc, spark)
         
         // Broadcast models for prediction
@@ -237,35 +242,43 @@ object RDDMetaFeatureBuilder {
           .persist(StorageLevel.MEMORY_AND_DISK_SER)
         println(s"    Fold $foldIdx: valWithTfidf count = ${valWithTfidf.count()}")
         
-        // Check feature sizes
-        val sampleFeatures = valWithTfidf.take(1)
-        if (sampleFeatures.nonEmpty) {
-          println(s"    Fold $foldIdx: validation feature vector size = ${sampleFeatures.head._2.size}")
-        }
-        
         // Return (docId, probabilities) for this fold
         val foldPredictions = valWithTfidf.map { case (docId, features) =>
-          val probs = relevantKeys.map { key =>
+          val probs = allKeys.map { key =>
             val model = broadcastModels.value(key)
             val mlFeatures = VectorConverter.mllibToMl(features)
             model.predict(mlFeatures)
           }.toArray
           (docId, probs)
-        }.collect().toSeq
+        }
         
-        // Unpersist validation data after collecting predictions for this fold
+        // Unpersist validation data after fold is done
         valWithTfidf.unpersist()
-        // Unpersist train/val folds after fold is done
         trainFold.unpersist()
         valFold.unpersist()
+        
         foldPredictions
       }
     }
     
     withFold.unpersist()
     
-    // Convert to RDD
-    val oofPredictionsRDD = sc.parallelize(oofPredictions)
+    // Union all fold predictions into single RDD
+    val oofPredictionsRDD = sc.union(foldPredictionsRDDs)
+    
+    oofPredictionsRDD
+  }
+  
+  /**
+   * Build task-specific meta-features from shared OOF predictions.
+   * Takes the shared RDD[(docId, Array[8 probabilities])] and adds task-specific labels.
+   */
+  def buildTaskMetaFeaturesFromOOFPredictions(
+      oofPredictions: RDD[(Long, Array[Double])],
+      task: TargetTask,
+      sc: SparkContext,
+      documents: RDD[DataDocuments.Document]
+  ): RDD[RDMMetaFeatures] = {
     
     // Build label lookup from original documents (TRUE labels)
     val labelLookup = task match {
@@ -277,24 +290,19 @@ object RDDMetaFeatureBuilder {
     val labelLookupBC = sc.broadcast(labelLookup)
     
     // Build meta-features from OOF predictions
-    val metaFeatures = oofPredictionsRDD.mapPartitions { iter =>
+    oofPredictions.mapPartitions { iter =>
       val labels = labelLookupBC.value
       iter.map { case (docId, probs) =>
-        val features = probs
-        val trueLabel = labels.getOrElse(docId, "0")
-        
         RDMMetaFeatures(
           documentId = docId,
-          features = org.apache.spark.mllib.linalg.Vectors.dense(features),
-          label = trueLabel
+          features = probs,
+          label = labels.getOrElse(docId, "0")
         )
       }
     }
-    
-    metaFeatures
   }
   
-/**
+  /**
    * Train binary models on a subset of data.
    * This replicates the training logic from RDDPipeline.trainAllBinaryModels
    * but trains on the provided trainSubset instead of the full dataset.
@@ -306,7 +314,8 @@ object RDDMetaFeatureBuilder {
       vocab: VocabularyData,
       idf: Map[Int, Double],
       foldIdx: Int,
-      beta: Double = 0.99
+      beta: Double = 0.99,
+      trainOnly: Boolean = false
   )(implicit sc: SparkContext, spark: SparkSession): Map[ClassKey, LogisticRegressionModel] = {
     
     import spark.implicits._
@@ -315,8 +324,16 @@ object RDDMetaFeatureBuilder {
     println(s"    Vocab size for training: ${vocab.tokenToId.size}")
     
     // Use the FULL trainSubset for training (this is the K-1 folds for OOF)
-    // Create minimal val/test splits (1 doc each) from trainSubset
-    val trainForModel = trainSubset.persist(StorageLevel.MEMORY_AND_DISK_SER)
+    // trainSubset is already persisted by caller (buildOOFMetaFeatures)
+    val trainForModel = trainSubset
+    
+    if (trainOnly) {
+      // FAST MODE: Only train on trainFold, no val/test datasets needed
+      // Train binary models directly on train data
+      return trainBinaryModelsTrainOnly(trainForModel, relevantKeys, vocab, idf, beta)
+    }
+    
+    // FULL MODE: Create dummy val/test for compatibility with WeightedBinaryLR.trainAndEvaluate
     val valForModel = trainSubset.take(1).toSeq
     val testForModel = trainSubset.take(2).drop(1).toSeq
     val valForModelRDD = sc.parallelize(valForModel).persist(StorageLevel.MEMORY_AND_DISK_SER)
@@ -373,21 +390,61 @@ object RDDMetaFeatureBuilder {
       key -> result.model
     }
     
-    // Cache models with MEMORY_AND_DISK_SER to avoid recomputation during prediction
-    // and to stay within memory limits
-    models.values.foreach { model =>
-      // Note: LogisticRegressionModel is not an RDD, so we can't cache it directly.
-      // The model is already materialized after fit(). We'll rely on Spark's internal caching.
-    }
-    
     // Cleanup
     trainTokenized.unpersist()
     trainTfidf.unpersist()
     valTfidf.unpersist()
     testTfidf.unpersist()
-    trainForModel.unpersist()
     valForModelRDD.unpersist()
     testForModelRDD.unpersist()
+    
+    models
+  }
+  
+  /**
+   * Train binary models in trainOnly mode (FAST - no val/test, no threshold tuning).
+   * Used for OOF where we only need the trained models, not evaluation.
+   */
+  private def trainBinaryModelsTrainOnly(
+      trainSubset: RDD[DataDocuments.Document],
+      relevantKeys: Seq[ClassKey],
+      vocab: VocabularyData,
+      idf: Map[Int, Double],
+      beta: Double
+  )(implicit sc: SparkContext, spark: SparkSession): Map[ClassKey, LogisticRegressionModel] = {
+    
+    import spark.implicits._
+    
+    // Preprocess using PRECOMPUTED vocab and IDF
+    val pipeline = new preprocessing.TextPipeline(
+      new preprocessing.BasicTextNormalizer(), new preprocessing.BasicTokenizer(),
+      new preprocessing.SpanishStopwordFilter(), new preprocessing.BasicTokenizerFilter()
+    )
+    
+    val trainTokenized = trainSubset.map(pipeline.process).persist(StorageLevel.MEMORY_AND_DISK_SER)
+    val trainBow = vocabulary.BagOfWords.build(trainTokenized, vocab)
+    val trainTfidf = vocabulary.Tfidf.applyIDF(trainBow, idf).persist(StorageLevel.MEMORY_AND_DISK_SER)
+    
+    // Compute centroids using PRECOMPUTED TF-IDF
+    val centroids = computeCentroidsFromTfidf(trainTfidf, trainSubset, relevantKeys, vocab)
+    
+    // Build binary datasets - train only (no val/test)
+    val binaryDatasets = OptimizedHardNegativeMining.buildBinaryDatasetsTrainOnly(
+      trainSubset, trainTfidf, centroids,
+      vocabSize = vocab.tokenToId.size
+    )
+    
+    // Train binary models using trainOnly (no threshold tuning)
+    val models = binaryDatasets.map { case (key, (trainPos, trainNeg)) =>
+      val trainData = trainPos.union(trainNeg).map(lp => (lp.documentId, RDDLogisticRegression.toLabeledPoint(lp)))
+      val trainDF = WeightedBinaryLR.toWeightedDF(trainData, beta)
+      val model = WeightedBinaryLR.trainOnly(trainDF)
+      key -> model
+    }
+    
+    // Cleanup
+    trainTokenized.unpersist()
+    trainTfidf.unpersist()
     
     models
   }
@@ -396,7 +453,7 @@ object RDDMetaFeatureBuilder {
    * Compute centroids from precomputed TF-IDF using the provided vocabulary.
    * This avoids building a new vocabulary and ensures consistency.
    */
-  private def computeCentroidsFromTfidf(
+  def computeCentroidsFromTfidf(
       trainTfidf: RDD[TfidfDocument],
       trainDocs: RDD[DataDocuments.Document],
       relevantKeys: Seq[ClassKey],

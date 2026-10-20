@@ -590,4 +590,137 @@ object OptimizedHardNegativeMining {
     
     results
   }
+  
+  /**
+   * Build binary datasets for TRAIN ONLY (no val/test).
+   * Used for OOF fast mode where we only need training data.
+   * Returns Map[ClassKey, (trainPosLP, trainNegLP)] for each class.
+   */
+  def buildBinaryDatasetsTrainOnly(
+      trainDocs: RDD[Document],
+      trainTfidf: RDD[TfidfDocument],
+      centroids: Map[ClassKey, org.apache.spark.ml.linalg.Vector],
+      vocabSize: Int
+  )(implicit sc: SparkContext): Map[ClassKey, (RDD[RDDLabeledPoint], RDD[RDDLabeledPoint])] = {
+    
+    val numPartitions = trainDocs.getNumPartitions * 2
+    
+    // Filter centroids to only polarity + type (8 classes)
+    val relevantKeys = centroids.keys.filter { key =>
+      key.namespace == "polarity" || key.namespace == "type"
+    }.toArray.sortBy(_.toString)
+    
+    val keyToIdx = relevantKeys.zipWithIndex.toMap
+    
+    // Convert centroids to MLlib vectors and pre-compute norms
+    val centroidData = relevantKeys.map { key =>
+      val mlVec = centroids(key)
+      val mllibVec = VectorConverter.mlToMllib(mlVec)
+      val norm = math.sqrt(mllibVec.toArray.map(x => x * x).sum)
+      (keyToIdx(key), (mllibVec, norm))
+    }.toMap
+    
+    // Broadcast centroid data
+    val centroidBC = sc.broadcast(centroidData)
+    val keyToIdxBC = sc.broadcast(keyToIdx)
+    
+    // Train docs with split label
+    val trainWithSplit = trainDocs.map(d => (d.id, (d, "train")))
+      .partitionBy(new HashPartitioner(numPartitions))
+      .cache()
+    
+    // TF-IDF by ID
+    val trainTfidfById = trainTfidf.keyBy(_.id).partitionBy(new HashPartitioner(numPartitions)).cache()
+    
+    // TF-IDF with norms
+    val tfidfWithNorm = trainTfidfById.mapValues { tfidf =>
+      val weights = tfidf.weights
+      val mllibVec = weightsToMllib(weights)
+      val norm = math.sqrt(mllibVec.toArray.map(x => x * x).sum)
+      (mllibVec, norm)
+    }.cache()
+    
+    // Pre-compute doc -> classIdx mapping
+    val docToClassIdxs = trainWithSplit.map { case (docId, (doc, split)) =>
+      val idxs = relevantKeys.zipWithIndex
+        .filter { case (key, _) => ClassKey.matches(doc, key) }
+        .map(_._2)
+      (docId, (idxs, split))
+    }.cache()
+    
+    // Count positives per class
+    val posCounts = docToClassIdxs
+      .flatMap { case (_, (idxs, _)) =>
+        idxs.map(idx => (idx, 1L))
+      }
+      .reduceByKey(_ + _)
+      .collectAsMap()
+    
+    // Join negatives with TF-IDF
+    val negWithTfidf = trainWithSplit
+      .flatMap { case (docId, (doc, split)) =>
+        val posIdxs = relevantKeys.zipWithIndex
+          .filter { case (key, _) => ClassKey.matches(doc, key) }
+          .map(_._2)
+          .toSet
+        (0 until relevantKeys.length).filterNot(posIdxs.contains).map { idx =>
+          (docId, (idx, split, doc))
+        }
+      }
+      .join(tfidfWithNorm)
+      .map { case (docId, ((idx, split, doc), (tfidfVec, norm))) =>
+        (docId, (idx, split, doc, tfidfVec, norm))
+      }
+      .cache()
+    
+    // SINGLE PASS: Compute cosine similarity to ALL 8 centroids
+    val centroidBC2 = sc.broadcast(centroidData)
+    
+    val docKeyToSim = negWithTfidf.mapPartitions { iter =>
+      val centroidsMap = centroidBC2.value
+      iter.map { case (docId, (idx, split, doc, tfidfVec, norm)) =>
+        val (centroidVec, cNorm) = centroidsMap(idx)
+        val sim = if (norm == 0.0 || cNorm == 0.0) 0.0 else {
+          val dot = dotProduct(tfidfVec, centroidVec)
+          dot / (norm * cNorm)
+        }
+        (docId, (idx, split, sim))
+      }
+    }.cache()
+    
+    negWithTfidf.unpersist()
+    
+    val candidateMultiplier = 20
+    
+    val results = relevantKeys.zipWithIndex.map { case (key, idx) =>
+      val trainPosDocs = trainWithSplit
+        .filter { case (_, (doc, split)) => split == "train" && ClassKey.matches(doc, key) }
+        .map { case (_, (doc, _)) => doc }
+      
+      val nPosTrain = posCounts.getOrElse(idx, 0L)
+      
+      val trainNeg = if (key == ClassKey.PolarityKey(5)) {
+        selectAllOtherPolarities(trainWithSplit, "train")
+      } else {
+        selectHardNegatives(docKeyToSim, trainWithSplit, idx, "train", nPosTrain, candidateMultiplier)
+      }
+      
+      // Convert to RDDLabeledPoint
+      val tfidfByIdForLabels = trainTfidf.map(tfidf => (tfidf.id, tfidf.weights))
+      val trainPosLP = label_documents(trainPosDocs, 1.0, tfidfByIdForLabels, vocabSize)
+      val trainNegLP = label_documents(trainNeg, 0.0, tfidfByIdForLabels, vocabSize)
+      
+      key -> (trainPosLP, trainNegLP)
+    }.toMap
+    
+    // Cleanup
+    trainWithSplit.unpersist()
+    tfidfWithNorm.unpersist()
+    trainTfidfById.unpersist()
+    docToClassIdxs.unpersist()
+    docKeyToSim.unpersist()
+    negWithTfidf.unpersist()
+    
+    results
+  }
 }

@@ -42,9 +42,17 @@ case class RDBinaryDataset3Way(
 // RDD-native meta-features: documentId + probability vector + label
 case class RDMMetaFeatures(
     documentId: Long,
-    features: org.apache.spark.mllib.linalg.Vector,  // 8-dim probability vector
+    features: Array[Double],  // 8-dim probability vector (serializable)
     label: String  // 0-4 for polarity, 0-2 for type
-)
+) {
+  def toMLLibVector: org.apache.spark.mllib.linalg.Vector = {
+    org.apache.spark.mllib.linalg.Vectors.dense(features)
+  }
+  
+  def toMLVector: org.apache.spark.ml.linalg.Vector = {
+    org.apache.spark.ml.linalg.Vectors.dense(features)
+  }
+}
 
 case class RDBinaryModelResult(
     classKey: ClassKey,

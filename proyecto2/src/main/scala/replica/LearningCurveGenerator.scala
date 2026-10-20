@@ -19,9 +19,10 @@ object LearningCurveGenerator {
   def generateFusionLearningCurves(
       trainDF: DataFrame,
       valDF: DataFrame,
+      testDF: DataFrame,
       config: PipelineConfig,
       numClasses: Int
-  )(implicit spark: SparkSession): Seq[CurvePoint] = { // Cambiar el objeto de seq por algo mutable
+  )(implicit spark: SparkSession): Seq[CurvePoint] = { 
     
     if (trainDF.isEmpty || valDF.isEmpty) {
       println(s"Warning: Empty DataFrame for learning curves, returning empty")
@@ -34,11 +35,11 @@ object LearningCurveGenerator {
       val startTime = System.currentTimeMillis()
       
       val result = FusionMLP.trainFromDataFrames(
-        trainDF, valDF, valDF,
+        trainDF, valDF, testDF,
         numClasses = numClasses,
         maxIter = iter,
         useClassWeights = true,
-        beta = 0.9999
+        beta = config.betaClassWeights
       )
       
       val trainPreds = result.model.transform(trainDF)
@@ -69,7 +70,8 @@ object LearningCurveGenerator {
     
     val logLoss = df.select("label", "probability").as[(Double, org.apache.spark.ml.linalg.Vector)]
       .map { case (label, prob) =>
-        val trueProb = prob(label.toInt)
+        val labelIdx = label.toInt
+        val trueProb = if (labelIdx >= 0 && labelIdx < prob.size) prob(labelIdx) else 0.0
         if (trueProb > 0) -math.log(trueProb) else 20.0
       }
       .reduce(_ + _) / df.count().toDouble
@@ -95,6 +97,7 @@ object LearningCurveGenerator {
       generateFusionLearningCurves(
         polarityTrainDF,
         polarityValDF,
+        polarityTestDF,
         config,
         numClasses = 5
       )
@@ -104,6 +107,7 @@ object LearningCurveGenerator {
       generateFusionLearningCurves(
         typeTrainDF,
         typeValDF,
+        typeTestDF,
         config,
         numClasses = 3
       )
@@ -144,7 +148,7 @@ object LearningCurveGenerator {
       if (trainDF.isEmpty || valDF.isEmpty) {
         key -> Seq.empty
       } else {
-        val iterations = Seq.fill(3)(Random.nextInt(91) + 10).sorted
+        val iterations = config.learningCurveIterations
         
         val curves = iterations.map { iter =>
           val startTime = System.currentTimeMillis()
@@ -202,9 +206,14 @@ object LearningCurveGenerator {
   private def computeLogLossBinary(df: DataFrame): Double = {
     import df.sparkSession.implicits._
     
+    // Get unique labels to determine positive class index
+    val labels = df.select("label").distinct().as[Double].collect().sorted
+    // For binary classification with labels 0.0, 1.0: prob(1) = P(class=1.0)
+    val positiveClassIndex = 1
+    
     val logLoss = df.select("label", "probability").as[(Double, org.apache.spark.ml.linalg.Vector)]
       .map { case (label, prob) =>
-        val trueProb = prob(1)
+        val trueProb = prob(positiveClassIndex)
         val clipped = math.max(math.min(trueProb, 1 - 1e-15), 1e-15)
         if (label == 1.0) -math.log(clipped) else -math.log(1 - clipped)
       }
