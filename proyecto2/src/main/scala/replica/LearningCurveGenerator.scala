@@ -21,7 +21,7 @@ object LearningCurveGenerator {
       valDF: DataFrame,
       config: PipelineConfig,
       numClasses: Int
-  )(implicit spark: SparkSession): Seq[CurvePoint] = {
+  )(implicit spark: SparkSession): Seq[CurvePoint] = { // Cambiar el objeto de seq por algo mutable
     
     if (trainDF.isEmpty || valDF.isEmpty) {
       println(s"Warning: Empty DataFrame for learning curves, returning empty")
