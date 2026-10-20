@@ -264,4 +264,6 @@ systemctl status sshd
 
 
 Después verifica el puerto de escucha:
+```bash
 sudo ss -lntp | grep ':22'
+```
