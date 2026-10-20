@@ -69,6 +69,11 @@ object Terminal{
     }
 
     def main(args: Array[String]): Unit = {
+        val mapatype = Map(
+            0.0 -> "Restaurant",
+            1.0 -> "Attractive",
+            2.0 -> "Hotel"
+        )
         val config = paseArgs(args)
         val spark = createSparkSession()
         val sc = spark.sparkContext
@@ -182,7 +187,7 @@ object Terminal{
             case (id, features) =>
                 val predPolarity = fusionModelPolarity.predict(features)
                 val predType = fusionModelType.predict(features)
-                (id, predPolarity, predType)
+                (id, predPolarity, mapatype(predType))
         }.cache()
 
         val df_new = finalPredictions.toDF("id", "predPolarity", "predType")
