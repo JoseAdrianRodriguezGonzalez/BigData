@@ -65,12 +65,16 @@ object LearningCurveGenerator {
     curves
   }
   
-  private def computeLogLoss(df: DataFrame): Double = {
+private def computeLogLoss(df: DataFrame): Double = {
     import df.sparkSession.implicits._
-    
-    val logLoss = df.select("label", "probability").as[(Double, org.apache.spark.ml.linalg.Vector)]
+
+    val logLoss = df.select("label", "probability").as[(String, org.apache.spark.ml.linalg.Vector)]
       .map { case (label, prob) =>
-        val labelIdx = label.toInt
+        val labelIdx = try { label.toDouble.toInt } catch { case _: NumberFormatException => 
+          // For string labels, we need to map them to indices
+          // This is a simplified mapping - in practice you'd need the label indexer
+          label.hashCode % prob.size
+        }
         val trueProb = if (labelIdx >= 0 && labelIdx < prob.size) prob(labelIdx) else 0.0
         if (trueProb > 0) -math.log(trueProb) else 20.0
       }

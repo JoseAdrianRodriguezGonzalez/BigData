@@ -66,11 +66,10 @@ object RDDMetaFeatureBuilder {
     val useOOF = binaryResults.values.exists(_.model != null)
     
     if (useOOF && trainDocs != null) {
-      require(vocab != null && idf != null, "vocab and idf must be provided for OOF meta-features")
       println(s"MetaFeatureBuilder: Using OOF predictions with ${relevantKeys.size} binary models (${kFolds}-fold CV)")
       // Build shared OOF predictions once, then filter for this task
       val oofPredictions = buildOOFPredictions(
-        binaryResults, sc, trainDocs, kFolds, seed, beta, vocab, idf
+        binaryResults, sc, trainDocs, kFolds, seed, beta
       )
       buildTaskMetaFeaturesFromOOFPredictions(oofPredictions, task, sc, documents)
     } else {
@@ -184,6 +183,8 @@ object RDDMetaFeatureBuilder {
    * Build OOF meta-features for ALL 8 binary models at once (task-agnostic).
    * Returns RDD[(docId, Array[8 probabilities])] for all training documents.
    * This is called ONCE and shared between polarity and type tasks.
+   * 
+   * NO LEAKAGE: Each fold computes its own vocab/IDF from K-1 training folds.
    */
   def buildOOFPredictions(
       binaryResults: Map[ClassKey, RDBinaryModelResult],
@@ -191,9 +192,7 @@ object RDDMetaFeatureBuilder {
       trainDocs: RDD[DataDocuments.Document],
       kFolds: Int = 5,
       seed: Long = 42,
-      beta: Double = 0.99,
-      vocab: VocabularyData,
-      idf: Map[Int, Double]
+      beta: Double = 0.99
   )(implicit spark: SparkSession): RDD[(Long, Array[Double])] = {
     
     val allKeys = binaryResults.keys.toSeq.sortBy(_.toString)
@@ -208,7 +207,7 @@ object RDDMetaFeatureBuilder {
     val trainDocsCount = trainDocs.count()
     println(s"Created folds for ${trainDocsCount} training documents")
     
-// For each fold, train on K-1 folds, predict on held-out fold
+    // For each fold, train on K-1 folds, predict on held-out fold
     val foldPredictionsRDDs = (0 until kFolds).map { foldIdx =>
       println(s"  Training fold ${foldIdx + 1}/$kFolds for OOF predictions...")
       
@@ -223,12 +222,28 @@ object RDDMetaFeatureBuilder {
         valFold.unpersist()
         sc.emptyRDD[(Long, Array[Double])]
       } else {
-        // Train binary models on trainFold using precomputed vocab/IDF (trainOnly - no threshold tuning)
+        // NO LEAKAGE: Compute vocab/IDF from K-1 training folds ONLY
+        println(s"    Fold $foldIdx: Computing vocab/IDF from ${trainFold.count()} training documents...")
+        val pipeline = new preprocessing.TextPipeline(
+          new preprocessing.BasicTextNormalizer(), new preprocessing.BasicTokenizer(),
+          new preprocessing.SpanishStopwordFilter(), new preprocessing.BasicTokenizerFilter()
+        )
+        
+        val trainTokenized = trainFold.map(pipeline.process).persist(StorageLevel.MEMORY_AND_DISK_SER)
+        val foldVocab = vocabulary.Vocabulary.build(trainTokenized, 2)
+        println(s"      Fold $foldIdx: vocab size = ${foldVocab.tokenToId.size}")
+        
+        val trainBow = vocabulary.BagOfWords.build(trainTokenized, foldVocab)
+        val (trainTfidf, foldIdf) = vocabulary.Tfidf.buildWithIDF(trainBow)
+        trainTfidf.persist(StorageLevel.MEMORY_AND_DISK_SER)
+        println(s"      Fold $foldIdx: IDF size = ${foldIdf.size}")
+        
+        // Train binary models on trainFold using FOLD-SPECIFIC vocab/IDF
         val foldBinaryModels = trainBinaryModelsOnSubset(
           trainSubset = trainFold,
           relevantKeys = allKeys,
-          vocab = vocab,
-          idf = idf,
+          vocab = foldVocab,
+          idf = foldIdf,
           foldIdx = foldIdx,
           beta = beta,
           trainOnly = true  // FAST MODE: no threshold tuning, no val/test evaluation
@@ -237,8 +252,8 @@ object RDDMetaFeatureBuilder {
         // Broadcast models for prediction
         val broadcastModels = sc.broadcast(foldBinaryModels)
         
-        // Prepare validation data using SAME vocab/IDF
-        val valWithTfidf = prepareValidationData(valFold, vocab, idf)(sc)
+        // Prepare validation data using FOLD-SPECIFIC vocab/IDF
+        val valWithTfidf = prepareValidationData(valFold, foldVocab, foldIdf)(sc)
           .persist(StorageLevel.MEMORY_AND_DISK_SER)
         println(s"    Fold $foldIdx: valWithTfidf count = ${valWithTfidf.count()}")
         
@@ -252,8 +267,10 @@ object RDDMetaFeatureBuilder {
           (docId, probs)
         }
         
-        // Unpersist validation data after fold is done
+        // Cleanup
         valWithTfidf.unpersist()
+        trainTfidf.unpersist()
+        trainTokenized.unpersist()
         trainFold.unpersist()
         valFold.unpersist()
         

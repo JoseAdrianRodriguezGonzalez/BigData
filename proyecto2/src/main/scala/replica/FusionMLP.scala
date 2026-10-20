@@ -4,6 +4,7 @@ import org.apache.spark.ml.classification.{MultilayerPerceptronClassifier, Multi
 import org.apache.spark.ml.evaluation.MulticlassClassificationEvaluator
 import org.apache.spark.ml.feature.{StringIndexer, IndexToString}
 import org.apache.spark.ml.linalg.{Vector => MLVector, Vectors => MLVectors}
+import org.apache.spark.ml.param.ParamMap
 import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.apache.spark.sql.functions._
 import org.apache.spark.sql.types.DoubleType
@@ -173,11 +174,14 @@ object FusionMLP {
     val layerSizes = Array(8) ++ hiddenLayers ++ Array(numClasses)
     println(s"  Layer sizes: ${layerSizes.mkString(" -> ")}")
 
-    // ===== LOGIT ADJUSTMENT: Compute class priors and initialize output layer bias =====
+    // ===== LOGIT ADJUSTMENT: Compute class priors for inference-time adjustment =====
+    // Menon et al. (2021): add log(prior) during TRAINING.
+    // For INFERENCE on a model trained WITHOUT adjustment, we add log(1/prior) = -log(prior)
+    // to boost minority classes (small prior -> large positive boost).
     val classPriors = computeClassPriors(indexedTrainDF, labelCol, numClasses)
-    val logitAdjustment = classPriors.map(math.log)
+    val logitAdjustment = classPriors.map(p => -math.log(p))  // -log(prior) = log(1/prior)
     println(s"  Class priors: ${classPriors.mkString(", ")}")
-    println(s"  Logit adjustment (log priors): ${logitAdjustment.mkString(", ")}")
+    println(s"  Logit adjustment (-log priors): ${logitAdjustment.mkString(", ")}")
 
     val mlp = new MultilayerPerceptronClassifier()
       .setLayers(layerSizes)
@@ -200,21 +204,21 @@ object FusionMLP {
     val trainingTimeMs = System.currentTimeMillis() - startTime
     println(s"Training completed in ${trainingTimeMs}ms")
 
-    // Apply logit adjustment to model's output layer bias
-    val adjustedModel = applyLogitAdjustment(model, logitAdjustment, layerSizes)
+    // Apply logit adjustment during calibration (Menon et al., 2021)
+    // We add log(prior) to logits during calibration instead of modifying model weights
 
     // ===== TEMPERATURE SCALING + PER-CLASS THRESHOLDS on validation =====
     println("  Fitting temperature scaling and per-class thresholds on validation set...")
-    val (temperature, classThresholds) = calibrateOnValidation(adjustedModel, indexedValDF, numClasses)
+    val (temperature, classThresholds) = calibrateOnValidation(model, indexedValDF, numClasses, logitAdjustment)
     println(s"  Optimal temperature: $temperature")
     println(s"  Per-class thresholds: ${classThresholds.mkString(", ")}")
 
     // Apply calibration to validation and test predictions
-    val calibratedValPreds = applyCalibration(adjustedModel.transform(indexedValDF), temperature, classThresholds, numClasses)
-    val calibratedTestPreds = applyCalibration(adjustedModel.transform(indexedTestDF), temperature, classThresholds, numClasses)
+    val calibratedValPreds = applyCalibration(model.transform(indexedValDF), temperature, classThresholds, numClasses, logitAdjustment)
+    val calibratedTestPreds = applyCalibration(model.transform(indexedTestDF), temperature, classThresholds, numClasses, logitAdjustment)
 
     // Evaluate with calibrated predictions
-    val trainMetrics = evaluate(adjustedModel, indexedTrainDF, numClasses)
+    val trainMetrics = evaluate(model, indexedTrainDF, numClasses)
     val valMetrics = evaluateFromCalibrated(calibratedValPreds, numClasses)
     val testMetrics = evaluateFromCalibrated(calibratedTestPreds, numClasses)
 
@@ -222,7 +226,7 @@ object FusionMLP {
     val finalPredictions = calibratedTestPreds
 
     FusionResult(
-      model = adjustedModel,
+      model = model,
       trainMetrics = trainMetrics,
       valMetrics = valMetrics,
       testMetrics = testMetrics,
@@ -286,24 +290,24 @@ object FusionMLP {
       }
     }
 
-    // Create new model with adjusted weights using reflection (constructor is private)
-    val constructor = classOf[MultilayerPerceptronClassificationModel].getDeclaredConstructor(
-      classOf[String], classOf[Array[Int]], classOf[org.apache.spark.ml.linalg.Vector]
-    )
-    constructor.setAccessible(true)
-    val newModel = constructor.newInstance(model.uid, model.layers, MLVectors.dense(adjustedWeights))
-    newModel.setParent(model.parent)
+    // Create new model with adjusted weights using copy + reflection on weights field
+    val newModel = model.copy(ParamMap.empty)
+    val weightsField = classOf[MultilayerPerceptronClassificationModel].getDeclaredField("weights")
+    weightsField.setAccessible(true)
+    weightsField.set(newModel, MLVectors.dense(adjustedWeights))
     newModel
   }
 
   /**
    * Calibrate on validation set: fit temperature and per-class thresholds.
+   * Applies logit adjustment (Menon et al., 2021) by adding log(prior) to logits.
    * Returns (temperature, classThresholds)
    */
   private def calibrateOnValidation(
       model: MultilayerPerceptronClassificationModel,
       valDF: DataFrame,
-      numClasses: Int
+      numClasses: Int,
+      logitAdjustment: Array[Double]
   ): (Double, Array[Double]) = {
 
     val preds = model.transform(valDF)
@@ -324,7 +328,9 @@ object FusionMLP {
         }
         // Normalize to 0-indexed: if max label == numClasses, it's 1-indexed
         val normalizedLabel = if (label >= numClasses) label - 1 else label
-        (raw, normalizedLabel)
+        // Apply logit adjustment: add log(prior) to each logit
+        val adjustedRaw = raw.zip(logitAdjustment).map { case (logit, adj) => logit + adj }
+        (adjustedRaw, normalizedLabel)
       }
       .collect()
 
@@ -429,13 +435,14 @@ object FusionMLP {
   }
 
   /**
-   * Apply temperature scaling and per-class thresholds to predictions.
+   * Apply temperature scaling, logit adjustment, and per-class thresholds to predictions.
    */
   private def applyCalibration(
       preds: DataFrame,
       temperature: Double,
       classThresholds: Array[Double],
-      numClasses: Int
+      numClasses: Int,
+      logitAdjustment: Array[Double]
   ): DataFrame = {
 
     import preds.sparkSession.implicits._
@@ -443,8 +450,10 @@ object FusionMLP {
     // UDF to apply calibration
     val calibrateUDF = udf { (rawPrediction: MLVector) =>
       val logits = rawPrediction.toArray
+      // Apply logit adjustment: add log(prior) to each logit
+      val adjustedLogits = logits.zip(logitAdjustment).map { case (logit, adj) => logit + adj }
       // Temperature scaling
-      val scaled = logits.map(_ / temperature)
+      val scaled = adjustedLogits.map(_ / temperature)
       val maxLogit = scaled.max
       val expSum = scaled.map(l => math.exp(l - maxLogit)).sum
       val probs = scaled.map(l => math.exp(l - maxLogit) / expSum)

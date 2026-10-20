@@ -3,12 +3,12 @@
   "seed": 42,
   "sampleFraction": 1.0,
   "oofFolds": 3,
-  "trainCount": 145628,
-  "valCount": 41620,
-  "testCount": 20803,
-  "vocabSize": 53566,
-  "idfSize": 53566,
-  "timestamp": 1792480469579,
-  "polarityClassCounts": {"5":95457,"1":3803,"2":3792,"3":10792,"4":31784},
-  "typeClassCounts": {"Hotel":35985,"Attractive":48811,"Restaurant":60832}
+  "trainCount": 145401,
+  "valCount": 41692,
+  "testCount": 20958,
+  "vocabSize": 53514,
+  "idfSize": 53514,
+  "timestamp": 1792496006964,
+  "polarityClassCounts": {"5":95511,"1":3784,"2":3848,"3":10831,"4":31427},
+  "typeClassCounts": {"Hotel":35925,"Attractive":48776,"Restaurant":60700}
 }

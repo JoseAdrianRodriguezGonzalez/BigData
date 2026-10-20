@@ -25,7 +25,8 @@ case class PipelineConfig(
     useClassWeightsFusion: Boolean = true,
     oofFolds: Int = 3,
     oofEnabled: Boolean = true,
-    fusionHiddenLayers: Array[Int] = Array(17, 35)
+    fusionHiddenLayers: Array[Int] = Array(17),
+    calibrationSplitRatio: Double = 0.1
   )
 
 /**

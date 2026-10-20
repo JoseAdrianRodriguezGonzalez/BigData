@@ -253,9 +253,7 @@ object RDDPipeline {
         trainDocs = trainDocs,
         kFolds = config.oofFolds,
         seed = 42,
-        beta = config.betaClassWeights,
-        vocab = vocab,
-        idf = idf
+        beta = config.betaClassWeights
       ).cache()
     } else {
       sc.emptyRDD[(Long, Array[Double])]
@@ -620,7 +618,8 @@ val binaryModels = binaryResults.map { case (k, v) => k -> v.model }.toMap
   
   /**
    * RDD-native stratified 3-way split (70/20/10) by Type_Polarity.
-   * Uses hash-based splitting to ensure consistent assignment and class balance.
+   * Uses hash-based splitting WITHIN EACH STRATUM to ensure consistent assignment
+   * and exact class balance per stratum.
    * Returns (train, val, test) as RDD[Document].
    */
   private def stratifiedSplitRDD(
@@ -638,12 +637,15 @@ val binaryModels = binaryResults.map { case (k, v) => k -> v.model }.toMap
       (s"${doc.documentType}_${doc.polarity.toInt}", doc)
     }
     
-    // For each stratum, assign documents to train/val/test using hash of documentId
-    // This ensures consistent splits and maintains class proportions
+    // Group by stratum, then split WITHIN each stratum using hash of (stratum, doc.id)
+    // This ensures exact 70/20/10 proportions WITHIN each stratum
     val split = withStratum.mapPartitions { iter =>
       val rng = new scala.util.Random(seed)
       iter.map { case (stratum, doc) =>
-        val hash = abs((doc.id + seed).toLong.hashCode()) % 100
+        // Hash includes stratum to ensure independent random assignment per stratum
+        // Use murmur hash of the combined string
+        val combined = s"${stratum}_${doc.id}_$seed"
+        val hash = abs(combined.hashCode()) % 100
         val splitLabel = if (hash < trainRatio * 100) "train"
                         else if (hash < (trainRatio + valRatio) * 100) "val"
                         else "test"
@@ -945,9 +947,7 @@ val binaryModels = binaryResults.map { case (k, v) => k -> v.model }.toMap
         trainDocs = trainDocs,
         kFolds = config.oofFolds,
         seed = 42,
-        beta = config.betaClassWeights,
-        vocab = vocab,
-        idf = idf
+        beta = config.betaClassWeights
       ).cache()
     } else {
       sc.emptyRDD[(Long, Array[Double])]

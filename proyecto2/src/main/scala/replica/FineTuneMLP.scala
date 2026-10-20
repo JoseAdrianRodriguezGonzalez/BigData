@@ -43,7 +43,7 @@ object FineTuneMLP {
       typeMetrics: FusionMetrics
   )
 
-  case class FineTuneConfig(
+case class FineTuneConfig(
       nTrials: Int = 20,
       seed: Long = 42,
       // Search spaces
@@ -52,9 +52,9 @@ object FineTuneMLP {
       blockSizeOptions: Array[Int] = Array(32, 64, 128, 256),
       tolRange: (Double, Double) = (1e-6, 1e-3),       // log-uniform
       solverOptions: Array[String] = Array("l-bfgs", "gd"),
-      // Fixed architecture per paper
-      hiddenLayers: Array[Int] = Array(17, 35)
-  )
+      // Fixed architecture per paper: [8, 17, numClasses]
+      hiddenLayers: Array[Int] = Array(17)
+    )
 
   /**
    * Run random search fine-tuning using pre-MLP artifacts.
@@ -70,13 +70,25 @@ object FineTuneMLP {
     val artifacts = PreMLPArtifacts.load(config)(sc, spark)
     println(s"Loaded artifacts: ${artifacts.oofMetaPolarity.count()} OOF polarity, ${artifacts.oofMetaType.count()} OOF type")
 
+    // Split OOF meta-features into train/calibration using calibrationSplitRatio
+    val calRatio = config.calibrationSplitRatio
+    println(s"Splitting OOF meta-features: train=${(1.0 - calRatio) * 100}%, cal=${calRatio * 100}%")
+
+    // Split polarity OOF meta-features
+    val (polarityTrainMeta, polarityCalMeta) = splitMetaFeatures(artifacts.oofMetaPolarity, 1.0 - calRatio, config.splitSeed)
+    val (typeTrainMeta, typeCalMeta) = splitMetaFeatures(artifacts.oofMetaType, 1.0 - calRatio, config.splitSeed)
+
+    println(s"Polarity: train=${polarityTrainMeta.count()}, cal=${polarityCalMeta.count()}, val=${artifacts.valMetaPolarity.count()}, test=${artifacts.testMetaPolarity.count()}")
+    println(s"Type: train=${typeTrainMeta.count()}, cal=${typeCalMeta.count()}, val=${artifacts.valMetaType.count()}, test=${artifacts.testMetaType.count()}")
+
     // Convert artifacts to DataFrames for MLP training
-    val (polarityTrainDF, polarityValDF, polarityTestDF) = prepareMLPDataFrames(
-      artifacts.oofMetaPolarity, artifacts.valMetaPolarity, artifacts.testMetaPolarity,
+    // Use calibration set as "val" for FusionMLP (for threshold/temperature fitting)
+    val (polarityTrainDF, polarityCalDF, polarityTestDF) = prepareMLPDataFrames(
+      polarityTrainMeta, polarityCalMeta, artifacts.testMetaPolarity,
       artifacts.splitAssignment, artifacts.testDocIds, 5
     )
-    val (typeTrainDF, typeValDF, typeTestDF) = prepareMLPDataFrames(
-      artifacts.oofMetaType, artifacts.valMetaType, artifacts.testMetaType,
+    val (typeTrainDF, typeCalDF, typeTestDF) = prepareMLPDataFrames(
+      typeTrainMeta, typeCalMeta, artifacts.testMetaType,
       artifacts.splitAssignment, artifacts.testDocIds, 3,
       typeLabels = artifacts.typeLabels
     )
@@ -92,9 +104,9 @@ object FineTuneMLP {
       val trialConfig = sampleTrialConfig(fineTuneConfig, rng)
       println(s"  Config: maxIter=${trialConfig.maxIter}, stepSize=${trialConfig.stepSize}, blockSize=${trialConfig.blockSize}, tol=${trialConfig.tol}, solver=${trialConfig.solver}")
 
-      // Train polarity MLP
+      // Train polarity MLP - use calibration set as "val" for threshold/temperature fitting
       val polarityResult = FusionMLP.trainFromDataFrames(
-        polarityTrainDF, polarityValDF, polarityTestDF,
+        polarityTrainDF, polarityCalDF, polarityTestDF,
         numClasses = 5,
         maxIter = trialConfig.maxIter,
         seed = fineTuneConfig.seed + trial,
@@ -106,7 +118,7 @@ object FineTuneMLP {
 
       // Train type MLP
       val typeResult = FusionMLP.trainFromDataFrames(
-        typeTrainDF, typeValDF, typeTestDF,
+        typeTrainDF, typeCalDF, typeTestDF,
         numClasses = 3,
         maxIter = trialConfig.maxIter,
         seed = fineTuneConfig.seed + trial + 1000,
@@ -268,6 +280,28 @@ object FineTuneMLP {
   "precisionMacro": ${m.precisionMacro},
   "recallMacro": ${m.recallMacro}
 }"""
+  }
+
+  /**
+   * Split meta-features into train and calibration sets using hash-based splitting.
+   * Uses the same deterministic hash as the main pipeline for consistency.
+   */
+  private def splitMetaFeatures(
+      metaFeatures: RDD[RDMMetaFeatures],
+      trainRatio: Double,
+      seed: Long
+  ): (RDD[RDMMetaFeatures], RDD[RDMMetaFeatures]) = {
+
+    val withHash = metaFeatures.map { mf =>
+      // Use the same hash function as the main pipeline for deterministic splitting
+      val hash = math.abs((mf.documentId + seed).toLong.hashCode()) % 100
+      (hash < trainRatio * 100, mf)
+    }
+
+    val train = withHash.filter(_._1).map(_._2)
+    val cal = withHash.filter(!_._1).map(_._2)
+
+    (train, cal)
   }
 
   def main(args: Array[String]): Unit = {
