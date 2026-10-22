@@ -21,7 +21,8 @@ object TestPipeline {
     val sc = spark.sparkContext
     
     try {
-      RDDPipeline.runPipeline(sampleFraction = 0.01)(spark, sc)
+      val config = PipelineConfig.forQuickTest
+      RDDPipeline.runPipeline(config)(spark, sc)
     } finally {
       spark.stop()
     }

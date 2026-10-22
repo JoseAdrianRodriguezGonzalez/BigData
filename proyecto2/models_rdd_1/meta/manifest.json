@@ -1,0 +1,14 @@
+{
+  "version": "1.0",
+  "seed": 42,
+  "sampleFraction": 1.0,
+  "oofFolds": 3,
+  "trainCount": 145628,
+  "valCount": 41620,
+  "testCount": 20803,
+  "vocabSize": 53566,
+  "idfSize": 53566,
+  "timestamp": 1792480469579,
+  "polarityClassCounts": {"5":95457,"1":3803,"2":3792,"3":10792,"4":31784},
+  "typeClassCounts": {"Hotel":35985,"Attractive":48811,"Restaurant":60832}
+}
