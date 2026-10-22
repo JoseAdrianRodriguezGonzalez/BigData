@@ -1,7 +1,0 @@
-Variable,Tipo de dato,Valores faltantes,% faltantes,Índices con valores faltantes,Valores únicos,Valores repetidos,% filas con encoding sospechoso
-Title,object,2,0.001,353 | 138105,142966,65084.0,0.69
-Review,object,0,0.0,,207841,210.0,2.48
-Polarity,float64,0,0.0,,5,,0.0
-Town,object,0,0.0,,40,,0.0
-Region,object,0,0.0,,19,,0.0
-Type,object,0,0.0,,3,,0.0
