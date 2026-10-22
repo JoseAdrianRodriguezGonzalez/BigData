@@ -21,7 +21,7 @@ object ReplicationPipeline {
       .appName("ReplicationPipeline")
       .master("local[*]")
       .getOrCreate()
-
+spark.sparkContext.setLogLevel("WARN")
     try {
       runFullPipeline()(spark)
     } finally {
