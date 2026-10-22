@@ -57,12 +57,12 @@ object RDDLogisticRegression {
    */
   def predictProbabilities(
       model: LogisticRegressionModel,
-      testData: RDD[org.apache.spark.mllib.regression.LabeledPoint]
+      testData: RDD[RDDLabeledPoint]
   ): RDD[(Long, Double)] = {
     testData.map { point =>
-      (point.label.toLong, model.predict(point.features))
+      (point.documentId.toLong, model.predict(point.features))
     }
-  }
+  }//RDDLabeledPoint
 
   /**
    * Predict with documentId preservation
@@ -102,9 +102,9 @@ object RDDLogisticRegression {
 
     // Multiclass metrics for F1, precision, recall, accuracy
     val multiMetrics = new org.apache.spark.mllib.evaluation.MulticlassMetrics(predictionsAndLabels)
-    val f1 = multiMetrics.fMeasure(1.0)  // F1 for positive class
-    val precision = multiMetrics.precision(1.0)
-    val recall = multiMetrics.recall(1.0)
+    val f1 = multiMetrics.fMeasure(1)  // F1 for positive class
+    val precision = multiMetrics.precision(1)
+    val recall = multiMetrics.recall(1)
     val accuracy = multiMetrics.accuracy
 
     RDBinaryMetrics(
@@ -124,9 +124,9 @@ object RDDLogisticRegression {
    * @return Trained model with predictions on all splits and metrics
    */
   def trainAndEvaluate(
-      trainData: RDD[org.apache.spark.mllib.regression.LabeledPoint],
-      valData: RDD[org.apache.spark.mllib.regression.LabeledPoint],
-      testData: RDD[org.apache.spark.mllib.regression.LabeledPoint],
+      trainData: RDD[RDDLabeledPoint],
+      valData: RDD[RDDLabeledPoint],
+      testData: RDD[RDDLabeledPoint],
       numIterations: Int = 100,
       regParam: Double = 0.01
   ): (LogisticRegressionModel, RDD[(Long, Double)], RDD[(Long, Double)], RDD[(Long, Double)], RDBinaryMetrics, Long) = {
@@ -134,7 +134,7 @@ object RDDLogisticRegression {
     val startTime = System.currentTimeMillis()
     
     // Train model
-    val model = train(trainData, numIterations, regParam)
+    val model = train(toLabeledPoints(trainData), numIterations, regParam)
     
     // Predict on all splits
     val valPredictions = predictProbabilities(model, valData)
@@ -142,7 +142,7 @@ object RDDLogisticRegression {
     val trainPredictions = predictProbabilities(model, trainData)
     
     // Evaluate on validation
-    val metrics = evaluate(model, valData)
+    val metrics = evaluate(model, toLabeledPoints(valData))
     
     val trainingTimeMs = System.currentTimeMillis() - startTime
     

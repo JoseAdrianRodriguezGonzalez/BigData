@@ -30,23 +30,22 @@ object RDDMetaFeatureBuilder {
   ): RDD[RDMMetaFeatures] = {
     
     // Get relevant keys for this task (polarity: 5 keys, type: 3 keys)
-    val relevantKeys = task match {
-      case PolarityTask =>
-        binaryResults.keys.filter(_.namespace == "polarity").toSeq.sortBy(_.toString)
-      case TypeTask =>
-        binaryResults.keys.filter(_.namespace == "type").toSeq.sortBy(_.toString)
-    }
+    val relevantKeys = binaryResults.keys.toSeq.sortBy(_.toString)
     
-    println(s"MetaFeatureBuilder: Using ${relevantKeys.size} binary models for $task")
+    
+    println(s"MetaFeatureBuilder: Using ${relevantKeys.size} binary models")
     
     // Get all unique document IDs from first model's predictions
-    val firstKey = relevantKeys.head
-    val allDocIds = binaryResults(firstKey).trainPredictions
-      .union(binaryResults(firstKey).valPredictions)
-      .union(binaryResults(firstKey).testPredictions)
-      .map(_._1)
-      .distinct()
-      .cache()
+val allDocIds = relevantKeys
+  .map { key =>
+    binaryResults(key).trainPredictions
+      .union(binaryResults(key).valPredictions)
+      .union(binaryResults(key).testPredictions)
+      .map { case (id, valor) => id }
+  }
+  .reduce(_.union(_))
+  .distinct()
+  .cache()
     
     println(s"Total documents: ${allDocIds.count()}")
     
@@ -76,13 +75,13 @@ object RDDMetaFeatureBuilder {
             polarityKeys.indexWhere { key =>
               val probMap = probMaps(key)
               probMap.getOrElse(docId, 0.0) > 0.5
-            }.toDouble
+            }.toString
           case TypeTask =>
             val typeKeys = relevantKeys.filter(_.namespace == "type")
             typeKeys.indexWhere { key =>
               val probMap = probMaps(key)
               probMap.getOrElse(docId, 0.0) > 0.5
-            }.toDouble
+            }.toString
         }
         
         RDMMetaFeatures(
