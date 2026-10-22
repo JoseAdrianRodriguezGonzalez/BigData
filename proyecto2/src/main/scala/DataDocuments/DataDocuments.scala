@@ -52,3 +52,110 @@ case class DocumentCluster(
     documentId: Long,
     clusterId: Int
 )
+
+//Lexical & Statistical Features
+case class LexicalFeatures(
+    totalTokens: Long,
+    uniqueTokens: Long,
+    avgWordLength: Double,
+    maxWordLength: Int,
+    longWordCount: Long,
+    stopwordCount: Long,
+    stopwordRatio: Double,
+    ttr: Double
+)
+
+case class LexicalDocumentFeatures(
+    id: Long,
+    totalTokens: Long,
+    uniqueTokens: Long,
+    avgWordLength: Double,
+    maxWordLength: Int,
+    longWordCount: Long,
+    stopwordCount: Long,
+    stopwordRatio: Double,
+    ttr: Double,
+    polarity: Double,
+    documentType: String
+)
+
+//Lightweight Syntactic Features
+case class SyntacticFeatures(
+    pronounRatio: Double,
+    verbRatio: Double,
+    adjectiveRatio: Double,
+    adverbRatio: Double,
+    nounRatio: Double
+)
+
+case class SyntacticDocumentFeatures(
+    id: Long,
+    pronounRatio: Double,
+    verbRatio: Double,
+    adjectiveRatio: Double,
+    adverbRatio: Double,
+    nounRatio: Double,
+    polarity: Double,
+    documentType: String
+)
+
+//Review Structure Features
+case class StructuralFeatures(
+    charLength: Long,
+    uppercaseRatio: Double,
+    punctuationRatio: Double,
+    exclamationRatio: Double,
+    questionRatio: Double,
+    emphasisScore: Double
+)
+
+case class StructuralDocumentFeatures(
+    id: Long,
+    charLength: Long,
+    uppercaseRatio: Double,
+    punctuationRatio: Double,
+    exclamationRatio: Double,
+    questionRatio: Double,
+    emphasisScore: Double,
+    polarity: Double,
+    documentType: String
+)
+
+case class NamedEntity(
+    documentId: Long,
+    entityText: String,
+    entityType: String
+)
+
+case class NGramExperimentSummary(
+    configurationName: String,
+    orders: String,
+    reviewsProcessed: Long,
+    totalOccurrences: Long,
+    distinctTerms: Long,
+    elapsedTimeMs: Long,
+    elapsedTimeSec: Double
+)
+
+// Representación tipada de n-gramas por orden extraídos de un documento
+case class DocumentNGrams(
+    id: Long,
+    polarity: Double,
+    documentType: String,
+    unigrams: Seq[String],
+    bigrams: Seq[String],
+    trigrams: Seq[String]
+)
+
+// Representación tipada de características de n-gramas por documento para exportación y análisis
+case class NGramDocumentFeatures(
+    id: Long,
+    polarity: Double,
+    documentType: String,
+    unigramCount: Int,
+    bigramCount: Int,
+    trigramCount: Int,
+    unigramsPreview: String,
+    bigramsPreview: String,
+    trigramsPreview: String
+)
