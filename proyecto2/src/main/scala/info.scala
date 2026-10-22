@@ -1,5 +1,6 @@
 import org.apache.spark.sql.SparkSession
 import org.apache.spark.sql.functions._
+import org.apache.spark.sql.types.StringType
 import org.knowm.xchart._
 import org.knowm.xchart.style.Styler._
 import java.io.{File, PrintWriter}
@@ -24,7 +25,7 @@ object Info extends Serializable {
     val spark = SparkSession.builder()
       .appName("InformacionGeneralRestMex")
       .master("local[*]")
-      .config("spark.driver.memory", "4g") // Aseguramos buena memoria
+      .config("spark.driver.memory", "4g") // Asignar memoria
       .getOrCreate()
 
     spark.conf.set("spark.sql.shuffle.partitions", "8")
@@ -41,7 +42,18 @@ object Info extends Serializable {
 
     val columnas = dfRaw.columns
 
-    val df = dfRaw.withColumn("row_index", monotonically_increasing_id()).cache()
+    val dfNormalizado = dfRaw.schema.fields.foldLeft(dfRaw) { (accDf, campo) =>
+      if (campo.dataType == StringType) {
+        accDf.withColumn(
+          campo.name,
+          when(trim(col(campo.name)) === "", lit(null)).otherwise(col(campo.name))
+        )
+      } else {
+        accDf
+      }
+    }
+
+    val df = dfNormalizado.withColumn("row_index", monotonically_increasing_id()).cache()
     val n = df.count()
 
     println("No. registros: " + n)
@@ -54,7 +66,6 @@ object Info extends Serializable {
     val totalNulos = nulosPorColumna.values.sum
     val hayNulos = totalNulos > 0
     println("\n¿Hay valores nulos?: " + hayNulos)
-
     if (hayNulos) {
       println("Cantidad: " + totalNulos)
       println("\nValores faltantes (cantidad y %):")
@@ -67,9 +78,11 @@ object Info extends Serializable {
       val filasConNulos = df.filter(columnas.map(c => col(c).isNull).reduce(_ || _))
       filasConNulos.collect().foreach { fila =>
         println("\nFila (row_index): " + fila.getAs[Long]("row_index"))
-        columnas.foreach { c => println(f"$c%-10s ${fila.getAs[Any](c)}") }}
+        columnas.foreach { c => println(f"$c%-10s ${fila.getAs[Any](c)}") }
+      }
     } else {
-      println("No hay valores nulos\n")}
+      println("No hay valores nulos\n")
+    }
 
     val nUnicosPorColumna = columnas.map(c => c -> df.select(c).filter(col(c).isNotNull).distinct().count()).toMap
     println("\nValores únicos:")
@@ -90,7 +103,7 @@ object Info extends Serializable {
       conteos.unpersist()
     }
 
-    println("\nDuplicados:") //Duplicados hash x md5
+    println("\nDuplicados:") // Duplicados hash x md5 - Concatenación de todas las columnas y hash md5
     val dfHash = df.withColumn("row_hash", md5(concat_ws("||", columnas.map(c => coalesce(col(c).cast("string"), lit(""))): _*)))
     
     val grupos = dfHash.groupBy("row_hash")
@@ -156,7 +169,7 @@ object Info extends Serializable {
       longitudes.unpersist()
     }
 
-    //Graficas y csv
+    // Graficas y csv
     val carpetaSalida = "info_data"
     new File(carpetaSalida).mkdirs()
 
@@ -181,7 +194,7 @@ object Info extends Serializable {
     val writerResumen = new PrintWriter(new File(s"$carpetaSalida/tabla_resumen_general.csv"))
     try { writerResumen.println(encabezadoResumen.mkString(",")); filasResumen.foreach(writerResumen.println) } finally writerResumen.close()
 
-    val encabezadoDup = Seq("Filas duplicadas") ++ columnas //df con los indices de hash
+    val encabezadoDup = Seq("Filas duplicadas") ++ columnas // df con los indices de hash
     val gruposIndicesStr = grupos.map(_.getAs[Seq[Long]]("indices").mkString(" | "))
     val filasDup = grupos.zip(gruposIndicesStr).map { case (filaGrp, strIndices) =>
       val primerIdx = filaGrp.getAs[Seq[Long]]("indices").head
@@ -196,7 +209,7 @@ object Info extends Serializable {
       chart.getStyler.setLegendVisible(false)
       chart.getStyler.setXAxisLabelRotation(45)
       chart.getStyler.setYAxisLogarithmic(logY)
-      if (logY) { chart.getStyler.setYAxisMin(1.0) } //Investigar
+      if (logY) { chart.getStyler.setYAxisMin(1.0) } // Investigar
       
       chart.addSeries(titulo, etiquetas.asJava, valores.asJava)
       BitmapEncoder.saveBitmap(chart, s"$carpetaSalida/$archivo", BitmapEncoder.BitmapFormat.PNG)
@@ -218,6 +231,7 @@ object Info extends Serializable {
       chart.addSeries(c, etiquetas.asJava, conteos.map(l => l: Number).toSeq.asJava)
       BitmapEncoder.saveBitmap(chart, s"$carpetaSalida/grafica_longitud_${c.toLowerCase}", BitmapEncoder.BitmapFormat.PNG)
     }
+
     columnas.foreach { c =>
       val proporcionUnicos = nUnicosPorColumna(c).toDouble / n
       if (proporcionUnicos <= umbralCardinalidad) {
