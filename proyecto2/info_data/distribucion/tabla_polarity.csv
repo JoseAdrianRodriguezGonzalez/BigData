@@ -1,0 +1,12 @@
+Polarity,Count,Percentage
+1.0,5441,2.62
+2.0,5496,2.64
+3.0,15519,7.46
+4.0,45034,21.65
+5.0,136561,65.64
+
+Statistic,Value
+Mean,4.45
+Median,5.00
+Mode,5.0
+ModeFrequency,136561
