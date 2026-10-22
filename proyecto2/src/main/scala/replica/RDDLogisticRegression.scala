@@ -101,10 +101,16 @@ object RDDLogisticRegression {
     val auc = binaryMetrics.areaUnderROC()
 
     // Multiclass metrics for F1, precision, recall, accuracy
+    // Handle case where positive class (1.0) might not be present in test data
     val multiMetrics = new org.apache.spark.mllib.evaluation.MulticlassMetrics(predictionsAndLabels)
-    val f1 = multiMetrics.fMeasure(1)  // F1 for positive class
-    val precision = multiMetrics.precision(1)
-    val recall = multiMetrics.recall(1)
+    val labels = multiMetrics.labels
+    val hasPositiveClass = labels.contains(1.0)
+    
+    val (f1, precision, recall) = if (hasPositiveClass) {
+      (multiMetrics.fMeasure(1.0), multiMetrics.precision(1.0), multiMetrics.recall(1.0))
+    } else {
+      (0.0, 0.0, 0.0)
+    }
     val accuracy = multiMetrics.accuracy
 
     RDBinaryMetrics(
@@ -118,9 +124,9 @@ object RDDLogisticRegression {
 
   /**
    * Train and evaluate a single binary model
-   * @param trainData Training data
-   * @param valData Validation data
-   * @param testData Test data
+   * @param trainData Training data as RDD[(documentId, LabeledPoint)]
+   * @param valData Validation data as RDD[(documentId, LabeledPoint)]
+   * @param testData Test data as RDD[(documentId, LabeledPoint)]
    * @return Trained model with predictions on all splits and metrics
    */
   def trainAndEvaluate(

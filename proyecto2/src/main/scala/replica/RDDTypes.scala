@@ -1,7 +1,9 @@
 package replica
 
+import org.apache.spark.ml.classification.LogisticRegressionModel
 import org.apache.spark.mllib.linalg.{Vector => MLLibVector, SparseVector => MLLibSparseVector}
 import org.apache.spark.rdd.RDD
+import org.apache.spark.sql.DataFrame
 
 /**
  * Core RDD-native data structures for the pipeline.
@@ -44,15 +46,17 @@ case class RDMMetaFeatures(
     label: String  // 0-4 for polarity, 0-2 for type
 )
 
-// Trained binary model with its predictions on all splits
 case class RDBinaryModelResult(
     classKey: ClassKey,
-    model: org.apache.spark.mllib.classification.LogisticRegressionModel,
-    trainPredictions: RDD[(Long, Double)],  // (documentId, probability of positive class)
+    model: LogisticRegressionModel,
+    trainPredictions: RDD[(Long, Double)],
     valPredictions: RDD[(Long, Double)],
     testPredictions: RDD[(Long, Double)],
     metrics: RDBinaryMetrics,
-    trainingTimeMs: Long
+    trainingTimeMs: Long,
+    trainDF: DataFrame = null,
+    valDF: DataFrame = null,
+    testDF: DataFrame = null
 )
 
 case class RDBinaryMetrics(
