@@ -57,12 +57,12 @@ object RDDLogisticRegression {
    */
   def predictProbabilities(
       model: LogisticRegressionModel,
-      testData: RDD[org.apache.spark.mllib.regression.LabeledPoint]
+      testData: RDD[RDDLabeledPoint]
   ): RDD[(Long, Double)] = {
     testData.map { point =>
-      (point.label.toLong, model.predict(point.features))
+      (point.documentId.toLong, model.predict(point.features))
     }
-  }
+  }//RDDLabeledPoint
 
   /**
    * Predict with documentId preservation
@@ -130,28 +130,25 @@ object RDDLogisticRegression {
    * @return Trained model with predictions on all splits and metrics
    */
   def trainAndEvaluate(
-      trainData: RDD[(Long, org.apache.spark.mllib.regression.LabeledPoint)],
-      valData: RDD[(Long, org.apache.spark.mllib.regression.LabeledPoint)],
-      testData: RDD[(Long, org.apache.spark.mllib.regression.LabeledPoint)],
+      trainData: RDD[RDDLabeledPoint],
+      valData: RDD[RDDLabeledPoint],
+      testData: RDD[RDDLabeledPoint],
       numIterations: Int = 100,
       regParam: Double = 0.01
   ): (LogisticRegressionModel, RDD[(Long, Double)], RDD[(Long, Double)], RDD[(Long, Double)], RDBinaryMetrics, Long) = {
     
     val startTime = System.currentTimeMillis()
     
-    // Train model (extract LabeledPoint for training)
-    val model = train(trainData.map(_._2), numIterations, regParam)
+    // Train model
+    val model = train(toLabeledPoints(trainData), numIterations, regParam)
     
-    // Predict on all splits preserving documentId
-    val valPredictions = predictProbabilitiesWithId(model, valData)
-    val testPredictions = predictProbabilitiesWithId(model, testData)
-    val trainPredictions = predictProbabilitiesWithId(model, trainData)
-    println(s"valPredictions count: ${valPredictions.count()}")
-    println(s"testPredictions count: ${testPredictions.count()}")
-    println(s"trainPredictions count: ${trainPredictions.count()}")
+    // Predict on all splits
+    val valPredictions = predictProbabilities(model, valData)
+    val testPredictions = predictProbabilities(model, testData)
+    val trainPredictions = predictProbabilities(model, trainData)
     
-    // Evaluate on validation (extract LabeledPoint for evaluation)
-    val metrics = evaluate(model, valData.map(_._2))
+    // Evaluate on validation
+    val metrics = evaluate(model, toLabeledPoints(valData))
     
     val trainingTimeMs = System.currentTimeMillis() - startTime
     
