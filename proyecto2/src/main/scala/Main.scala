@@ -10,9 +10,11 @@ import preprocessing.{
 }
 import vocabulary.{Vocabulary, BagOfWords, Tfidf}
 import topics.BertfreeEmbedding
+
 import analysis.{PopularDestinations, SentimentAnalyzer, NERCoOccurrence, NERPipeline}
 import DataDocuments.NamedEntity
 import org.apache.spark.sql.functions.{col, regexp_replace}
+
 
 object Main {
   def main(args: Array[String]): Unit = {
@@ -157,6 +159,63 @@ object Main {
 
     
     /*
+
+     * con LDA
+     */
+    val ldaModel =
+      LDAModel.build(
+        bowDocuments,
+        vocabularySize = vocabulary.tokenToId.size,
+        numTopics = 10,
+        maxIterations = 20
+      )
+    val topics =
+      LDAModel.extractTopics(ldaModel, vocabulary, wordsPerTopic = 10)
+    topics.foreach { topic =>
+      println(s"\nTopic ${topic.id}")
+      topic.words.foreach { case (word, weight) =>
+        println(f" $word%-20s $weight%.4f")
+      }
+
+    } /**/
+    /*
+     *Con BERTfree
+     * */
+
+
+     println("mi parte")
+    val domainStopWords = Set(
+  "hotel", "servicio", "comida", "habitación", "habitaciones", 
+  "restaurante", "personal", "mala", "experiencia", "personas", "clientes",
+  "agua", "noche", "minutos",
+  "playa", "recepción", "recepcion", "atención", "atencion", 
+  "precio", "gente", "calidad",
+  "llegamos", "llegar", "pedimos", "cenar", 
+  "decidimos", "podía", "podia",
+)
+
+
+// Invocación limpia
+TopicosPipeline.fitLdaByPolarity(
+  documents = documents,
+  targetPolarity = 1,
+  customStopWords = Some(domainStopWords),
+  numTopics = 10,
+  maxIterations = 100,
+  minDocFreq = 2
+)
+
+TopicosPipeline.fitBertfreeByPolarity(
+  documents = documents,
+  targetPolarity = 1,
+  dimensions = 100,
+  numClusters = 10,
+  minDocFreq = 2,
+  wordsPerTopic = 10
+)
+
+    println("Adrian agregado hoy")
+
     println("\n==== Cálculo de TF-IDF Sublineal (TF = 1 + log(TF)) ====")
 
     // 1. Preparar el RDD (id, tokens)
@@ -216,6 +275,8 @@ object Main {
     /*
     // Con BertfreeEmbedding
     val clusters = BertfreeEmbedding.build(
+
+
       tfidf,
       vocabulary.tokenToId.size,
       dimensions = 100,
