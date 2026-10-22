@@ -18,29 +18,52 @@ object Replica_tfidf {
   def obtenerCentroidesTodasClases(
       documents: RDD[Document]
   ): Map[ClassKey, MLVector] = {
-    computeCentroids(documents, ClassKey.allKeys)
+    val (polarities, types, towns) = ClassKey.extractKeys(documents)
+    val keys = ClassKey.allKeys(polarities, types, towns)
+    computeCentroids(documents, keys)
   }
 
   def obtenerCentroidesPolarityType(
       documents: RDD[Document]
   ): Map[ClassKey, MLVector] = {
-    computeCentroids(documents, ClassKey.polarityAndTypeKeys)
+    System.err.println("  [Replica_tfidf] Extracting keys...")
+    val (polarities, types, _) = ClassKey.extractKeys(documents)
+    System.err.println(s"  [Replica_tfidf] Keys extracted: ${polarities.size} polarities, ${types.size} types")
+    val keys = ClassKey.polarityAndTypeKeys(polarities, types)
+    System.err.println(s"  [Replica_tfidf] Computing centroids for ${keys.size} keys...")
+    computeCentroids(documents, keys)
   }
 
-  private def computeCentroids(
+  def obtenerCentroidesPolarityType(
       documents: RDD[Document],
-      keyExtractor: RDD[Document] => Seq[ClassKey]
+      polarities: Seq[Int],
+      types: Seq[String]
+  ): Map[ClassKey, MLVector] = {
+    System.err.println(s"  [Replica_tfidf] Using pre-extracted keys: ${polarities.size} polarities, ${types.size} types")
+    val keys = ClassKey.polarityAndTypeKeys(polarities, types)
+    System.err.println(s"  [Replica_tfidf] Computing centroids for ${keys.size} keys...")
+    computeCentroids(documents, keys)
+  }
+
+  def computeCentroids(
+      documents: RDD[Document],
+      keys: Seq[ClassKey]
   ): Map[ClassKey, MLVector] = {
 
+    System.err.println(s"  [computeCentroids] Building pipeline...")
     val normalizer = new BasicTextNormalizer()
     val tokenizer = new BasicTokenizer()
     val stopwords = new SpanishStopwordFilter()
     val filterTokens = new BasicTokenizerFilter()
     val pipeline = new TextPipeline(normalizer, tokenizer, stopwords, filterTokens)
 
+    System.err.println(s"  [computeCentroids] Tokenizing documents...")
     val tokenizedDocs = documents.map(pipeline.process)
+    System.err.println(s"  [computeCentroids] Building vocabulary...")
     val vocabulary = Vocabulary.build(tokenizedDocs, 2)
+    System.err.println(s"  [computeCentroids] Vocabulary size: ${vocabulary.tokenToId.size}")
     val bagOfWordsDocs = BagOfWords.build(tokenizedDocs, vocabulary)
+    System.err.println(s"  [computeCentroids] Building TF-IDF...")
     val tfidfDocs = Tfidf.build(bagOfWordsDocs)
 
     val vocabSize = vocabulary.tokenToId.size
@@ -49,30 +72,35 @@ object Replica_tfidf {
     val tfidfById = tfidfDocs.keyBy(_.id).partitionBy(new HashPartitioner(numPartitions))
     val docsById = documents.keyBy(_.id).partitionBy(new HashPartitioner(numPartitions))
 
-    val joined = docsById.join(tfidfById).values
+    System.err.println(s"  [computeCentroids] Joining documents with TF-IDF...")
+    val joined = docsById.join(tfidfById).values.cache()
+    System.err.println(s"  [computeCentroids] Joined and cached, count=${joined.count()}")
 
-    val keys = keyExtractor(documents)
     val classKeyToIdx = keys.zipWithIndex.toMap
-    val idxToKey = classKeyToIdx.map(_.swap)
-    val numClasses = keys.length
-
     val broadcastKeyMap = documents.sparkContext.broadcast(classKeyToIdx)
+    val broadcastKeys = documents.sparkContext.broadcast(keys.toArray)
+
+    val docClassIdxs = joined.map { case (doc, _) =>
+      val matched: Seq[Int] = broadcastKeys.value.flatMap { k =>
+        if (ClassKey.matches(doc, k)) Some(broadcastKeyMap.value(k)) else None
+      }
+      (doc.id, matched)
+    }.collectAsMap()
 
     val classWordWeights = joined.flatMap { case (doc, tfidf) =>
-      val docClassIdxs = keys.filter(k => ClassKey.matches(doc, k)).map(broadcastKeyMap.value)
-      docClassIdxs.flatMap { classIdx =>
+      val classIdxs: Seq[Int] = docClassIdxs.getOrElse(doc.id, Seq.empty)
+      classIdxs.flatMap { classIdx =>
         tfidf.weights.map { case (wordId, weight) => ((classIdx, wordId), weight) }
       }
     }
 
     val sumWeights = classWordWeights.reduceByKey(_ + _).collectAsMap()
-    val classCounts = joined
-      .flatMap { case (doc, _) =>
-        keys.filter(k => ClassKey.matches(doc, k)).map(broadcastKeyMap.value)
-      }
-      .map(k => (k, 1L))
-      .reduceByKey(_ + _)
-      .collectAsMap()
+
+    val classCounts = joined.flatMap { case (doc, _) =>
+      docClassIdxs.getOrElse(doc.id, Seq.empty)
+    }.map(k => (k, 1L)).reduceByKey(_ + _).collectAsMap()
+
+    joined.unpersist()
 
     keys.map { key =>
       val classIdx = classKeyToIdx(key)
