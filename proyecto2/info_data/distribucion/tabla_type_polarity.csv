@@ -1,0 +1,16 @@
+Type,Polarity,Count,Percentage
+Attractive,1.0,868,1.24
+Attractive,2.0,1079,1.54
+Attractive,3.0,4895,7.0
+Attractive,4.0,16719,23.91
+Attractive,5.0,46360,66.3
+Hotel,1.0,2086,4.06
+Hotel,2.0,2058,4.0
+Hotel,3.0,4622,8.99
+Hotel,4.0,11371,22.12
+Hotel,5.0,31273,60.83
+Restaurant,1.0,2487,2.87
+Restaurant,2.0,2359,2.72
+Restaurant,3.0,6002,6.92
+Restaurant,4.0,16944,19.54
+Restaurant,5.0,58928,67.95

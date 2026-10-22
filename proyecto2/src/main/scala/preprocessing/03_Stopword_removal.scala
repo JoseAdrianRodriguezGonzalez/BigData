@@ -1,8 +1,8 @@
 package preprocessing
-trait StopwordFilter extends Serializable {
-  def remove(tokens: Seq[String]): Seq[String]
-}
+
+trait StopwordFilter extends Serializable {def remove(tokens: Seq[String]): Seq[String]}
 import scala.io.Source
+
 class SpanishStopwordFilter(resourcePath: String = "/stopwords/spanish.txt")
     extends StopwordFilter {
   private val stopwords: Set[String] = {
@@ -15,6 +15,10 @@ class SpanishStopwordFilter(resourcePath: String = "/stopwords/spanish.txt")
       source.close()
     }
   }
+
+// Añadimos este método público para poder consultarlo
+  def contains(token: String): Boolean = stopwords.contains(token.toLowerCase)
+
   override def remove(tokens: Seq[String]): Seq[String] = {
     tokens.filterNot(stopwords.contains)
   }
