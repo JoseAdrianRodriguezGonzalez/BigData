@@ -199,12 +199,27 @@ object MainApp {
       println(s"Balance Strategy: ${balanceConfig.strategy}")
       println(s"Classifier: ${modelConfig.classifierType}")
 
-      // Step 1: Text preprocessing + label indexing on ALL data
-      println("\n--- Step 1: Text preprocessing + label indexing ---")
-      val indexedData = Preprocessing.indexLabelsOnly(rawData)
+      // Step 1: RDD-based ingestion & text cleaning (native RDD map / filter)
+      println("\n--- Step 1: RDD-based ingestion + text cleaning ---")
+      val reviewRDD = Preprocessing.toReviewRecordRDD(rawData)
+        .filter(Preprocessing.isValidReview)
+      println(s"After RDD cleaning: ${reviewRDD.count()} records")
 
-      // Step 2: Balance the data (now has 'label' column)
-      println("\n--- Step 2: Balancing ---")
+      // Boundary: RDD -> DataFrame before entering Spark ML feature transformers
+      // (restore capitalized CSV column names expected by the ML stages)
+      val cleanData = reviewRDD.toDF()
+        .withColumnRenamed("title", "Title")
+        .withColumnRenamed("review", "Review")
+        .withColumnRenamed("reviewType", "Type")
+        .withColumnRenamed("polarity", "Polarity")
+      println(s"Clean DataFrame: ${cleanData.count()} records")
+
+      // Label indexing (DataFrame ML) on ALL data
+      println("\n--- Step 2: Label indexing (DataFrame ML) ---")
+      val indexedData = Preprocessing.indexLabelsOnly(cleanData)
+
+      // Step 3: RDD-based stratified split + balancing; balanced RDD -> DataFrame
+      println("\n--- Step 3: RDD-based stratified split + balancing ---")
       val (trainBalanced, valData, testData) = BalancePipeline.runWithAnalysis(
         indexedData,
         balanceConfig,
@@ -243,6 +258,23 @@ object MainApp {
 
       val valMetrics = Evaluator.evaluateDetailed(valPredictions)
       val testMetrics = Evaluator.evaluateDetailed(testPredictions)
+
+      // RDD-based custom metrics cross-check: extract (prediction, target) pairs
+      val valPredLabelsRDD = Evaluator.predictionAndLabelsRDD(valPredictions)
+      val testPredLabelsRDD = Evaluator.predictionAndLabelsRDD(testPredictions)
+
+      val valRDDMetrics = Evaluator.computeRDDBasedMetrics(valPredLabelsRDD)
+      val testRDDMetrics = Evaluator.computeRDDBasedMetrics(testPredLabelsRDD)
+
+      println("\n=== RDD-based Metrics Cross-Check (Validation) ===")
+      println(f"Accuracy:      ${valRDDMetrics.getOrElse("accuracy", 0.0)}%.4f")
+      println(f"F1 (macro):    ${valRDDMetrics.getOrElse("f1_macro", 0.0)}%.4f")
+      println(f"F1 (weighted): ${valRDDMetrics.getOrElse("f1_weighted", 0.0)}%.4f")
+
+      println("\n=== RDD-based Metrics Cross-Check (Test) ===")
+      println(f"Accuracy:      ${testRDDMetrics.getOrElse("accuracy", 0.0)}%.4f")
+      println(f"F1 (macro):    ${testRDDMetrics.getOrElse("f1_macro", 0.0)}%.4f")
+      println(f"F1 (weighted): ${testRDDMetrics.getOrElse("f1_weighted", 0.0)}%.4f")
 
       println("\n=== Validation Metrics ===")
       Evaluator.printMetrics(valMetrics)
@@ -305,8 +337,15 @@ object MainApp {
         val balanceConfig = buildBalanceConfig(runConfig)
         val modelConfig = buildModelConfig(runConfig)
 
-        // Step 1: Text preprocessing + label indexing
-        val indexedData = Preprocessing.indexLabelsOnly(rawData)
+        // Step 1: RDD-based ingestion + cleaning + label indexing
+        val cleanData = Preprocessing.toReviewRecordRDD(rawData)
+          .filter(Preprocessing.isValidReview)
+          .toDF()
+          .withColumnRenamed("title", "Title")
+          .withColumnRenamed("review", "Review")
+          .withColumnRenamed("reviewType", "Type")
+          .withColumnRenamed("polarity", "Polarity")
+        val indexedData = Preprocessing.indexLabelsOnly(cleanData)
 
         // Step 2: Balance
         val (trainData, _, testData) = BalancePipeline.run(indexedData, balanceConfig)

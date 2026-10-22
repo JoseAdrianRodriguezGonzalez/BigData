@@ -6,6 +6,7 @@ import org.apache.spark.ml.feature.StringIndexerModel
 import org.apache.spark.ml.param.ParamMap
 import org.apache.spark.ml.tuning.{CrossValidator, CrossValidatorModel, ParamGridBuilder}
 import org.apache.spark.ml.evaluation.MulticlassClassificationEvaluator
+import org.apache.spark.rdd.RDD
 import org.apache.spark.sql.DataFrame
 
 object Models {
@@ -245,6 +246,20 @@ object Models {
 
   def predict(model: PipelineModel, testData: DataFrame): DataFrame = {
     model.transform(testData)
+  }
+
+  /**
+   * Boundary wrapper: extracts (prediction, target) pairs from model output back
+   * into an RDD[(Double, Double)] for custom RDD-based metrics evaluation.
+   */
+  def predictionLabelsRDD(
+      model: PipelineModel,
+      testData: DataFrame,
+      config: ModelConfig
+  ): RDD[(Double, Double)] = {
+    model.transform(testData)
+      .select(config.predictionCol, config.labelCol)
+      .rdd.map { row => (row.getDouble(0), row.getDouble(1)) }
   }
 
   def getModelSummary(model: PipelineModel, config: ModelConfig): Option[Any] = {
