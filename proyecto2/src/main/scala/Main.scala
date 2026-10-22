@@ -10,6 +10,8 @@ import preprocessing.{
 }
 import vocabulary.{Vocabulary, BagOfWords, Tfidf}
 import topics.BertfreeEmbedding
+import replica.{Replica_tfidf, ClassKey}
+import org.apache.spark.broadcast.Broadcast
 
 import analysis.{PopularDestinations, SentimentAnalyzer, NERCoOccurrence, NERPipeline}
 import DataDocuments.NamedEntity
@@ -19,6 +21,7 @@ import org.apache.spark.sql.functions.{col, regexp_replace}
 object Main {
   def main(args: Array[String]): Unit = {
     // Configuración inicial de spark con memoria optimizada para Deep Learning
+
     val spark = SparkSession
       .builder()
       .appName("TopicModelling")
@@ -26,16 +29,21 @@ object Main {
       .config("spark.driver.memory", "8G")
       .getOrCreate()
 
+    val reviews = spark.read
     spark.sparkContext.setLogLevel("WARN")
-
     // Lee el CSV aplicando la codificación correcta para evitar problemas con acentos (como Cancún)
     val datasetPath = features.FeatureEngineeringRunner.resolveDatasetPath()
-
     val reviewsRaw = spark.read
       .option("header", "true")
       .option("inferSchema", "true")
       .option("multiLine", "true")
       .option("escape", "\"")
+      .csv("data/Rest-Mex_2025_train.csv")
+    reviews.printSchema()
+
+    val sc = spark.sparkContext
+
+    val documents = reviews.rdd.zipWithIndex().map { case (row, index) =>
       .option("encoding", "UTF-8")
       .csv(datasetPath)
 
@@ -71,6 +79,7 @@ object Main {
     PopularDestinations.ejecutar(reviewsWithIdDf)
     */
     val documents = rddRawWithId.map { row =>
+
       Document(
         id = row.getLong(0), // Columna 0: id
         title = if (!row.isNullAt(1)) row.getString(1) else "", // Columna 1: Title
@@ -93,6 +102,7 @@ object Main {
       println(s"Doc $id -> LSS: ${feats.lexicalSentimentScore} | Negaciones: ${feats.negationCount} | Intensificadores: ${feats.intensifierCount}")
     }
 
+
     println("Guardando las características...")
     val localFeatures = sentimentFeaturesRDD.collect() 
     new java.io.File("info_data/sentiment").mkdirs()
@@ -109,14 +119,21 @@ object Main {
 
     //Preprocesamiento de Documentos
     println("\n==== Preprocesamiento de Documentos (Normalización, Tokenización, Stopwords) ====")
+
     val normalizer = new BasicTextNormalizer()
     val tokenizer = new BasicTokenizer()
     val stopwords = new SpanishStopwordFilter()
     val filterTokens = new BasicTokenizerFilter()
-    
-    val pipeline = new TextPipeline(normalizer, tokenizer, stopwords, filterTokens)
-    val tokenizedDocuments = documents.map(pipeline.process).cache()
 
+    val pipeline = new TextPipeline(normalizer, tokenizer, stopwords, filterTokens)
+    val tokenizedDocuments = documents.map(pipeline.process)
+
+    val vocabulary = Vocabulary.build(tokenizedDocuments, 2)
+    println(s"Vocabulary size ${vocabulary.tokenToId.size}")
+    vocabulary.tokenToId.toSeq.sortBy(_._2).take(20).foreach {
+      case (token, id) => println(s"$id ->$token")
+
+    
     // Características de sentimiento y negación (Dataset Limpio) vía RDD
     /*
     println("\n==== Extrayendo Características de Sentimiento y Negación (Dataset Limpio) ====")
@@ -155,6 +172,18 @@ object Main {
     
     val bowDocuments = BagOfWords.build(tokenizedDocuments, vocabulary)
     val tfidf = Tfidf.build(bowDocuments)
+    tfidf.take(5).foreach(println)
+
+    println("\n=== Computing 48-class centroids ===")
+    val centroids = Replica_tfidf.obtenerCentroidesTodasClases(documents)
+    println(s"Computed ${centroids.size} centroids")
+    centroids.foreach { case (key, vec) =>
+      println(f"  $key%-30s dim=${vec.size} nnz=${vec.numNonzeros} norm=${math.sqrt(vec.toArray.map(v => v*v).sum)}%.4f")
+    }
+
+    val centroidsBC = sc.broadcast(centroids)
+
+    println("\n=== Bertfree Embedding ===")
     */
 
     
@@ -294,6 +323,10 @@ TopicosPipeline.fitBertfreeByPolarity(
         println(f" $word%-20s $score%.4f")
       }
     }
+
+    spark.stop()
+  }
+}
     */
     
     reviewsWithIdDf.unpersist()
