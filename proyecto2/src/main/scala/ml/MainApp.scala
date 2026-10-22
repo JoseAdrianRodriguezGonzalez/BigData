@@ -13,8 +13,8 @@ object MainApp {
     featureExtractor: String = "tfidf",
     nGramN: Int = 2,
     word2VecDim: Int = 100,
-    classifier: String = "logistic",
-    balanceStrategy: String = "classweights",
+    classifier: String = "naivebayes",    // "logistic", "mlp", "linearsvc", "naivebayes", "randomforest,
+    balanceStrategy: String = "classweights", // "none", "classweights", "undersampling", "stratified"
     useCrossValidation: Boolean = false,
     cvFolds: Int = 5,
     trainRatio: Double = 0.7,
@@ -67,6 +67,22 @@ object MainApp {
       .getOrCreate()
   }
 
+  def enriquecerConCsv(dfBase: DataFrame, rutaCsv: String, spark: SparkSession): DataFrame = {
+    if (new java.io.File(rutaCsv).exists()) {
+      println(s"-> Uniendo características desde: $rutaCsv")
+      val dfCsv = spark.read.option("header", "true").option("inferSchema", "true").csv(rutaCsv)
+      
+      // Columnas comunes que no queremos duplicar
+      val redundantes = Seq("Title", "Review", "Polarity", "Town", "Region", "Type")
+      val dfCsvLimpio = dfCsv.drop(redundantes: _*)
+      
+      dfBase.join(dfCsvLimpio, "id")
+    } else {
+      println(s"## Advertencia: No se encontró el archivo $rutaCsv")
+      dfBase
+    }
+  }
+
   def loadData(spark: SparkSession, path: String, sampleFraction: Double = 1.0): DataFrame = {
     val schema = StructType(Seq(
       StructField("Title", StringType, nullable = true),
@@ -93,7 +109,15 @@ object MainApp {
       df = df.sample(withReplacement = false, fraction = sampleFraction, seed = 42L)
     }
 
-    df.withColumn("Id", monotonically_increasing_id())
+    // 1. Asignar la columna 'id' que coincide con el ID de tus extracciones precalculadas
+    df = df.withColumn("id", monotonically_increasing_id())
+
+    // Agregar características adicionales desde el CSV externo
+    // Se puede agrgar 1 o mas csv, pero es uno a la vez
+    df = enriquecerConCsv(df, "info_data/sentiment/sentiment_features_cleaned.csv", spark)
+    df = enriquecerConCsv(df, "info_data/feature_engineering/lexical_features_full.csv", spark)
+
+    df
   }
 
   def buildFeatureConfig(config: AppConfig): Preprocessing.FeatureConfig = {

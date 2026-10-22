@@ -1,4 +1,4 @@
-package Analysis
+package analysis
 
 import org.apache.spark.sql.DataFrame
 import org.apache.spark.sql.functions._
