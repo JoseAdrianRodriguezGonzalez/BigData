@@ -343,3 +343,71 @@ La arquitectura establece una dirección de diseño, pero las siguientes decisio
 
 Estas decisiones deberán registrarse en los issues correspondientes, evitando confundir una propuesta arquitectónica con una conclusión experimental.
 
+## Diagramas que explican la arquitectura
+
+### Pipeline offline: preparación de datos y generación de embeddings
+
+```mermaid
+flowchart TD
+    A["Dataset original<br/>Título, reseña, estado,<br/>pueblo mágico, tipo y polaridad"]
+    B["Ingesta y validación<br/>Esquema, campos faltantes,<br/>duplicados e inconsistencias"]
+    C["Preprocesamiento textual<br/>Limpieza, normalización<br/>y conservación de negaciones"]
+    D["Extracción de características<br/>NER, reglas, tópicos,<br/>clasificación y extracción semántica"]
+    E["Normalización y consolidación<br/>Unificar atributos y resolver<br/>variantes y contradicciones"]
+    F["Construcción de perfiles<br/>Un perfil por pueblo<br/>con atributos y metadatos"]
+    G["Preparación de documentos<br/>Fragmentos de evidencia<br/>con procedencia y confianza"]
+    H["Generación de embeddings<br/>Perfiles, atributos y/o evidencias"]
+    I[("MongoDB Atlas<br/>Perfiles, atributos, evidencias,<br/>metadatos y vectores")]
+    J["Preparación del recomendador<br/>Reglas de puntuación o<br/>entrenamiento si hay etiquetas"]
+    K["Validación de datos y recuperación<br/>Calidad, cobertura y consultas de prueba"]
+
+    A --> B --> C --> D --> E
+    E --> F
+    E --> G
+    F --> H
+    G --> H
+    F --> I
+    G --> I
+    H --> I
+    I --> J
+    J --> K
+```
+
+## Pipeline online: consulta, recuperación y ranking
+
+```mermaid
+flowchart TD
+    A["Usuario"]
+    B["Frontend CLI"]
+    C["Backend API<br/>Validación y gestión de la petición"]
+    D["LangChain<br/>Orquestación del flujo"]
+    E["LLM local<br/>Interpretación de consulta"]
+    F["Preferencias estructuradas<br/>JSON validado"]
+    G["Recuperación de atributos<br/>y evidencias relevantes"]
+    H[("MongoDB Atlas<br/>Vector Search y consultas")]
+    I["Motor de recomendación<br/>Evaluar los 40 pueblos"]
+    J["Ranking de compatibilidad<br/>y contradicción respaldada"]
+    K["Selección de resultados<br/>Top 5 y Bottom 5"]
+    L["Recuperación de evidencias<br/>para justificar los resultados"]
+    M["LLM local<br/>Generación de explicaciones"]
+    N["Backend API<br/>Formatear respuesta"]
+    O["CLI<br/>Mostrar resultados"]
+
+    A --> B --> C --> D
+    D --> E --> F
+    F --> G
+    G <--> H
+    F --> I
+    I <--> H
+    I --> J --> K
+    K --> L
+    L <--> H
+    L --> M
+    M --> N --> O
+```
+
+**Resultado:** el usuario recibe cinco pueblos compatibles y cinco con características contrarias a sus preferencias, cuando exista evidencia suficiente para sostener esa conclusión. Cada resultado debe incluir una explicación vinculada con las evidencias recuperadas.
+
+El siguiente diagrama, engloba el pipeline completo 
+![Diagrama](./assets/arquitectura.png)
+
