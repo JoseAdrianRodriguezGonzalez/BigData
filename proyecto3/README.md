@@ -108,6 +108,8 @@ Otro factor a considerar con respecto a esta tabla, son las longitudes
 |50%   |      260.000000|
 |75%   |      443.000000|
 |max   |     8247.000000|
+
+
 Y es que en promedio los comentario poseen una longitud de 260 caracteres, pero pueden contener hasta 8247. por lo tanto, pueden haber comentarios extremadamente extensos o también comentarios no tan largos, sin embargo, podría un solo comentario estar describiendo varias cosas.
 
 Este conjunto de datos contiene los siguientes 
@@ -121,4 +123,223 @@ Adicionalmente, no se puede utilizar unicamente distancia coseno, ni HSNW para p
 ## Posible propuesta
 Dado a las tablas observadas, y los problemas de representación debido al sesgo, en principio se pnaría en utilziar las reseñas como punto de unidad, asíq ue en vez de eso, s epodría cambiar le púnto de unidad como la representación de los pueblos o el pueblo, como la unidad de l espacio vectorial, de esta manera, pódria equilibrar el problema del sesgos
 
-- DB-02 Ahorita son tres backends (NumPy exacto, FAISS y Chroma) y los medí con el corpus completo usando vectores de prueba (TF-IDF + SVD), no embeddings reales. La búsqueda exacta responde en 6 ms; FAISS con HNSW en maomeno 0.3 ms con casi 99% de recall, tengo que checarlo igual por cualquier cosa. HNSW sirve para los más parecidos, no para los más lejanos, y el top 5 de menos relacionados necesita recorrer todo el corpus. Además, al probar filtros por pueblo vi que HNSW devolvía 0 a 2 resultados en los pueblos pequeños; lo corregí con un respaldo exacto sobre el subconjunto filtrado y ahora los 40 pueblos devuelven los k pedidos. Los números finales dependen del modelo de embeddings real
+# Arquitectura del sistema de recomendación turística
+
+## 1. Objetivo
+
+Desarrollar un sistema de recomendación turística que, a partir de una consulta en lenguaje natural, identifique los cinco pueblos más compatibles con las preferencias del usuario y los cinco que presenten las características más contrarias a dichas preferencias.
+
+El sistema utilizará las reseñas y sus títulos como fuentes de información para construir perfiles semánticos de los destinos. Un modelo de lenguaje local interpretará las consultas y generará explicaciones fundamentadas en evidencias recuperadas del conjunto de datos.
+
+La arquitectura se diseñará para ejecutarse localmente, priorizando la modularidad, la reproducibilidad y la posibilidad de sustituir componentes sin modificar todo el sistema.
+
+## 2. Principios de diseño
+
+La arquitectura seguirá los siguientes principios:
+
+1. **Recomendación por destino:** los pueblos son las entidades que se ordenan y presentan al usuario.
+2. **Extracción a partir de reseñas:** las reseñas y sus títulos constituyen la fuente de conocimiento para caracterizar cada pueblo.
+3. **Separación de responsabilidades:** la extracción de características, la recuperación de información, el ranking y la generación de explicaciones serán componentes diferenciados.
+4. **Preparación offline:** las operaciones costosas de limpieza, extracción, consolidación y generación de embeddings se realizarán antes de las consultas, cuando sea posible.
+5. **Evidencia trazable:** las características extraídas conservarán referencias a las reseñas o fragmentos que las respaldan.
+6. **Ranking explícito:** las recomendaciones se ordenarán mediante un componente de ranking, sin delegar la selección completa de resultados al LLM.
+7. **Contradicción semántica:** los destinos menos relevantes no se considerarán automáticamente los más contrarios a las preferencias.
+8. **Evaluación reproducible:** las decisiones de diseño se evaluarán mediante consultas representativas y criterios de relevancia definidos previamente.
+
+## 3. Unidad de recomendación y representación de los datos
+
+La unidad de recomendación será el pueblo.
+
+Las reseñas individuales no se utilizarán como resultados finales, sino como fuentes para extraer información sobre los destinos.
+
+Se distinguirán las siguientes unidades:
+
+| Unidad | Descripción |
+|---|---|
+| Registro original | Reseña, título, pueblo, tipo de establecimiento y demás metadatos disponibles. |
+| Evidencia | Reseña o fragmento que respalda una característica. |
+| Característica | Atributo semántico extraído y normalizado a partir de una o varias evidencias. |
+| Perfil del pueblo | Conjunto de características y evidencias asociadas a un destino. |
+| Resultado recomendado | Pueblo ordenado según su compatibilidad o contradicción con la consulta. |
+
+Los perfiles podrán contener características relacionadas con el clima, el paisaje, las actividades, la arquitectura, la gastronomía, el alojamiento y otros aspectos presentes en los datos.
+
+Estos aspectos constituyen categorías iniciales de diseño y no implican que todas ellas estén representadas con suficiente evidencia en el corpus.
+
+## 4. Pipeline offline: construcción de los perfiles
+
+El pipeline offline transformará el dataset original en una representación estructurada y recuperable de los pueblos.
+
+### Etapas
+
+1. **Carga y validación:** verificar el esquema, los tipos de datos, los registros incompletos, los duplicados y la distribución de las reseñas.
+2. **Limpieza y normalización:** corregir problemas de codificación y preparar el texto sin eliminar información semánticamente relevante, como negaciones o expresiones de contraste.
+3. **Preparación de documentos:** construir los textos que se utilizarán para extraer características y generar embeddings.
+4. **Extracción de características:** identificar atributos, aspectos y afirmaciones relevantes mediante métodos de extracción de información.
+5. **Normalización y consolidación:** unificar expresiones equivalentes y agrupar las características por pueblo y aspecto.
+6. **Trazabilidad:** conservar las referencias a las reseñas o fragmentos que respaldan cada característica.
+7. **Representación vectorial:** generar embeddings para las características o fragmentos que deban recuperarse semánticamente.
+8. **Persistencia e indexación:** almacenar los perfiles, las evidencias, los metadatos y las representaciones vectoriales.
+
+El resultado será un conjunto de perfiles que permita consultar las características de cada pueblo sin procesar todas sus reseñas nuevamente en cada petición.
+
+### Consideraciones sobre la extracción
+
+El modelado de tópicos puede utilizarse para descubrir temas recurrentes, pero no necesariamente identifica atributos específicos ni relaciones de contradicción.
+
+Por ejemplo, identificar el tópico «clima» no permite determinar por sí solo si un destino es frío o cálido.
+
+Por tanto, la arquitectura contempla la extracción y normalización de características más específicas cuando la información del corpus lo permita.
+
+La implementación inicial podrá utilizar un método de extracción acotado y extensible. La comparación entre extractores más sofisticados queda sujeta al tiempo disponible y a la evaluación experimental.
+
+## 5. Persistencia y recuperación semántica
+
+Se utilizará una capa de persistencia que permita almacenar las características extraídas, sus metadatos, las evidencias y los embeddings asociados.
+
+Se considera una base de datos documental con soporte de búsqueda vectorial, como MongoDB Vector Search, siempre que el despliegue seleccionado satisfaga los requisitos de ejecución local.
+
+La elección definitiva deberá considerar:
+
+- Compatibilidad con la ejecución local.
+- Facilidad de instalación y reproducción.
+- Recuperación semántica con filtros por pueblo y aspecto.
+- Coste de almacenamiento e indexación.
+- Latencia y calidad de recuperación.
+- Facilidad de integración con el resto del sistema.
+
+La recuperación vectorial permitirá localizar características y evidencias semánticamente relacionadas con una consulta.
+
+La búsqueda aproximada mediante HNSW podrá utilizarse para recuperar vecinos cercanos, pero no se interpretará como un mecanismo que garantice la identificación de los elementos más contrarios a una consulta.
+
+Para el ranking final se evaluarán los perfiles de los pueblos candidatos, utilizando recuperación exacta o puntuaciones calculadas directamente cuando resulte viable.
+
+## 6. Pipeline online: interpretación y recomendación
+
+El pipeline online procesará cada consulta del usuario.
+
+### Etapas
+
+1. **Entrada:** recibir la consulta en lenguaje natural.
+2. **Interpretación:** utilizar el LLM local para convertir la consulta en preferencias estructuradas.
+3. **Recuperación:** localizar características y evidencias relacionadas con las preferencias.
+4. **Evaluación:** calcular la compatibilidad y la contradicción de los pueblos candidatos.
+5. **Ranking:** seleccionar los cinco pueblos más adecuados y los cinco que presenten mayor contradicción respaldada.
+6. **Recuperación de evidencias:** obtener fragmentos que permitan justificar los resultados.
+7. **Explicación:** generar una respuesta mediante el LLM, fundamentada en las evidencias disponibles.
+
+La interpretación estructurada podrá representar características deseadas, características explícitamente rechazadas, restricciones y preferencias ambiguas.
+
+La representación exacta de estas preferencias se definirá mediante un contrato de datos compartido entre los componentes.
+
+## 7. Compatibilidad y contradicción semántica
+
+La arquitectura distinguirá dos objetivos de ranking.
+
+### 7.1. Compatibilidad
+
+La compatibilidad mide en qué grado las características documentadas de un pueblo satisfacen las preferencias del usuario.
+
+Se representa conceptualmente como:
+
+\[
+R(p,q)
+\]
+
+donde \(p\) es un pueblo y \(q\) es la consulta.
+
+Los cinco pueblos con mayor compatibilidad constituirán el Top 5.
+
+### 7.2. Contradicción
+
+La contradicción mide en qué grado las características documentadas de un pueblo se oponen a las preferencias expresadas.
+
+Se representa conceptualmente como:
+
+\[
+C(p,q)
+\]
+
+Los cinco pueblos con mayor contradicción respaldada constituirán el Bottom 5.
+
+El Bottom 5 no se definirá automáticamente como los pueblos con menor similitud de coseno.
+
+La distancia entre embeddings puede servir como señal de recuperación semántica, pero no constituye por sí sola una medida validada de oposición conceptual.
+
+### 7.3. Tratamiento de la incertidumbre
+
+La ausencia de evidencia no se interpretará automáticamente como contradicción.
+
+El sistema deberá distinguir entre:
+
+- Característica compatible respaldada por evidencia.
+- Característica contraria respaldada por evidencia.
+- Información insuficiente.
+- Evidencias contradictorias o de confianza limitada.
+
+La forma de combinar estas señales en el ranking se mantendrá como una decisión de implementación que deberá documentarse.
+
+## 8. Papel del modelo de lenguaje
+
+El LLM local tendrá dos responsabilidades principales:
+
+1. Interpretar las consultas y producir preferencias estructuradas.
+2. Generar explicaciones de las recomendaciones a partir de las evidencias recuperadas.
+
+El LLM no será responsable de seleccionar arbitrariamente los resultados finales ni de inventar características de los destinos.
+
+La selección se realizará mediante el componente de ranking. Las explicaciones deberán apoyarse en información recuperada del conjunto de datos.
+
+Se podrá utilizar un framework como LangChain si simplifica la integración, pero no se considera un requisito arquitectónico. La implementación propia en Python sigue siendo una alternativa válida.
+
+## 9. Evaluación
+
+La evaluación deberá considerar tanto la recuperación de información como la calidad del ranking final.
+
+Se propone construir un conjunto de consultas representativas con juicios de relevancia independientes de las puntuaciones generadas por el sistema.
+
+Entre las métricas candidatas se encuentran:
+
+- Precision@5.
+- Recall@5.
+- Hit Rate@5.
+- MRR.
+- NDCG@5.
+
+Para el Bottom 5 se deberá definir un criterio específico que permita comprobar si los destinos seleccionados presentan realmente características contrarias a las preferencias.
+
+La evaluación de la contradicción deberá distinguir los casos desconocidos de las contradicciones respaldadas por evidencia.
+
+Cuando el tiempo disponible no permita realizar una comparación experimental completa, se documentarán las limitaciones y se evitará presentar las decisiones iniciales como resultados experimentalmente demostrados.
+
+## 10. Alcance del MVP
+
+El MVP priorizará una arquitectura funcional, modular y reproducible.
+
+Se priorizarán:
+
+1. La validación y preparación de los datos.
+2. La construcción de perfiles de pueblos.
+3. La generación y recuperación de embeddings.
+4. La interpretación estructurada de consultas mediante un LLM local.
+5. Un ranking inicial de compatibilidad y contradicción.
+6. La selección del Top 5 y Bottom 5.
+7. La generación de explicaciones fundamentadas.
+8. Una evaluación básica con consultas representativas.
+
+La extracción exhaustiva de atributos, el aprendizaje de un espacio métrico especializado y las comparaciones extensivas entre modelos podrán quedar como trabajo futuro si exceden el tiempo disponible.
+
+## 11. Decisiones pendientes de validación
+
+La arquitectura establece una dirección de diseño, pero las siguientes decisiones requieren implementación o comprobación adicional:
+
+- Modelo concreto de embeddings.
+- Método de extracción y normalización de características.
+- Granularidad de los perfiles por pueblo y aspecto.
+- Despliegue y configuración definitiva de la persistencia vectorial.
+- Fórmula y ponderaciones del ranking.
+- Tratamiento de las características desconocidas y contradictorias.
+- Métricas y protocolo final de evaluación.
+
+Estas decisiones deberán registrarse en los issues correspondientes, evitando confundir una propuesta arquitectónica con una conclusión experimental.
+
