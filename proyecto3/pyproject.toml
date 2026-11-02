@@ -1,12 +1,10 @@
 [project]
 name = "proyecto3"
 version = "0.1.0"
-description = "Add your description here"
+description = "Sistema de recomendación de destinos turísticos"
 readme = "README.md"
-authors = [
-    { name = "JoseAdrianRodriguezGonzalez", email = "kerpador@gmail.com" }
-]
 requires-python = ">=3.10"
+
 dependencies = [
     "matplotlib>=3.10.9",
     "numpy>=2.2.6",
@@ -16,8 +14,13 @@ dependencies = [
 ]
 
 [project.scripts]
-proyecto3 = "proyecto3:main"
+proyecto3-api = "backend.main:main"
+proyecto3-cli = "cli.main:main"
 
 [build-system]
 requires = ["uv_build>=0.12.12,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["backend", "cli", "pipeline"]
+module-root = "."

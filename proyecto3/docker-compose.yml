@@ -1,0 +1,48 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    container_name: recommender-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      LLM_INTERPRETATION_URL: ${LLM_INTERPRETATION_URL}
+      LLM_EXPLANATION_URL: ${LLM_EXPLANATION_URL}
+    depends_on:
+      - mongo
+    networks:
+      - recommender
+
+  mongo:
+    image: mongo:8
+    container_name: recommender-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - recommender
+
+  cli:
+    build:
+      context: .
+      dockerfile: docker/cli/Dockerfile
+    container_name: recommender-cli
+    environment:
+      API_URL: http://api:8000
+    depends_on:
+      - api
+    networks:
+      - recommender
+    profiles:
+      - cli
+
+volumes:
+  mongo_data:
+
+networks:
+  recommender:
+    driver: bridge

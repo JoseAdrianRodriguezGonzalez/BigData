@@ -1,3 +1,63 @@
+# Consideraciones del proyecto al subir un commit 
+
+>[!CAUTION]
+>Actualmente el main se encuentra bloqueado, por lo que necesitan primero, subir una rama y luego de ahi se fusiona. Cuando vayan a subir una rama y que digan que este lista para unirse al main. En los issues en la sección  **Development** se encuentra el nombre de la rama que desan vincularla con el issue. De esa forma al unirse esa rama al main se cierra por completo ese issue.
+>También, a manera de saber y de estar notificado en tiempo real sobre lo que suban, pueden o enviarme un comentario diciendome o etiquetandome @JoseAdrianRodriguezGonzalez, o en la sección de cuando piden el pull request, hay una sección que dice reviewers. le dan click en el engrane y seleccionen mi usario. Con esos, ustedes solicitan que revise su rama. Al ustedes hacer el pull request ya nos podemos espantar si hay conflictos, pero eso ya los revisaré.
+
+## Forma de organización del proyecto
+Como observarán, hay varias carpetas. La carpeta de
+
+```text 
+ .
+├──  assets
+│   └──  arquitectura.png
+├──  backend
+│   ├──  __init__.py
+│   ├──  api
+│   ├──  application
+│   ├──  infrastructure
+│   ├──  interpretation
+│   ├──  rag
+│   └──  recommendation
+├──  cli
+│   ├──  __init__.py
+│   └──  src
+├──  data
+│   ├──  processed
+│   └──  raw
+├──  docker
+├──  experiments
+│   └──  first_audit.py
+├──  main.py
+├──  models
+│   ├──  embeddings
+│   ├──  explanation
+│   └──  interpretation
+├──  pipeline
+│   ├──  __init__.py
+│   ├──  destination_profiles
+│   ├──  embeddings
+│   ├──  evaluation
+│   ├──  feature_extraction
+│   ├──  indexing
+│   ├──  ingestion
+│   ├──  preprocessing
+│   └── 󰂺 README.md
+├──  pyproject.toml
+├── 󰂺 README.md
+├──  tests
+│   ├──  integration
+│   └──  unit
+└──  uv.lock
+```
+En la carpeta de assets contiene imagenes para los readmes en donde ustedes pueden poner links a esa imagen para estarlas viendo al leer el README 
+Ena la carpeta Backend, es donde se encontrará la sección para la implementación de la orquestación de llamdas de API, sisteam de recomendación, de interprestación y RAG, ustedes pueden colocar más carpetas pero a grandes a rasgos se encuentran esas carpetas.
+En la carpeta `cli` se encontrará el desarrollo de la interfaz de terminal.
+En la carpeta de `data`, se encontrara el conjunto de datos en la carpeta `raw`, y a su vez, la carpeta processed, contendran los objetos que se hayan procesado. SI un archivo pesa mas de 50 MB, les recomiendo que lo pongan en un `.gitignore` y NO lo intenten subir aquí a GitHub porque no les va a dejar.
+En la carpeta de `experiments` se encuentran experimentos rapidos que ustedes pueden ir realizando en el desarrollo 
+En la carpeta de `models` van archivos del tipo `.gguf` para los llm, o los pesos de algunos modelos o embeddings.
+En la carpeta de `pipeline`, va toda el pipeline offline que es el que no va a estar en docker, pero que es necesario para que varios componentes posteriores tengan sentido o puedan existir 
+En la carpeta `test` se encuentran las pruebas unitarias que se vayan a realizar o las pruebas y evaluacion pequeñas que puedan realziar a cierta sección del pipeline o a algun conjunto de datos 
 # Notas observadas
 - Existen 215 reseñas duplicadas (178 idénticas en todas las columnas), 6 títulos vacíos y una reseña repetida con etiquetas contradictorias entre pueblos distintos
 
