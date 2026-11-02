@@ -1,0 +1,1 @@
+Probando conectividad por medio de gentoo debian
