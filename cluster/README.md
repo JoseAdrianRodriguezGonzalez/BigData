@@ -267,3 +267,44 @@ Después verifica el puerto de escucha:
 ```bash
 sudo ss -lntp | grep ':22'
 ```
+
+Obtenemos las direcciones ip, ya sea con el bash script de `netdiag.sh`.
+Para mandar algo, o hacer una conexion, uno hace lo siguiente
+```bash 
+ssh USUARIO@IP
+```
+Es decir, el USUARIO, es el nombre del usuario que tiene la computadora a la que se va a acceder y la direccion IP, es la IP que tiene ese ordenador.
+Antes, cuando es la primera conexión, te dará una advertencia, y lo primero que debes de hacer es validar que el fingerprint que te da la advertencia, sea el mismo que tenga la computadora que recibira la peticion. Para esto, debes de ejecutar el siguiente comando
+```bash
+sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Y con eso, se genera la clave en el otro rodenador y de nuevo,deberas de hacer la conexion `ssh` anterior y entras, finalmente ejecutas
+```bash
+hostname
+whoami
+```
+COn esto, ya aseguras que tienes una conexion ssh con la otra comptuadroa.
+Ahora, para mandar un archivo
+```bash
+echo "Prueba de conectividad Arch-Debian" > prueba_cluster.txt
+```
+
+Luego, se calcula su hash
+```bash
+sha256sum prueba_cluster.txt
+```
+
+Y finalmente se transfiere
+```bash
+scp prueba_cluster.txt USUARIO@IP:~/
+```
+
+Lo vamos a mandar al directorio raiz, pero puede ser al que gustes y finalmente, verificamos su integridad
+
+```bash
+sha256sum ~/prueba_cluster.txt
+cat ~/prueba_cluster.txt
+```
+Con estos simples pasos, puedes verficar todas las capas de OSI. Y esto se deb de realizar en cada ordenador para validar que si este funcionando todo correctamente. Los comandos casi que se repiten, solamente tener la consideración del manejador de daemons de gentoo o de distros que no usen systemd, sin embargo, lo demás, se mantiene intacto.
+
