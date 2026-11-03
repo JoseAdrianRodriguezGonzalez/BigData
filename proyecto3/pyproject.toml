@@ -11,11 +11,14 @@ dependencies = [
     "pandas>=2.3.3",
     "scikit-learn>=1.7.2",
     "seaborn>=0.13.2",
+    "ftfy==6.3.1",
+    "pyarrow",
 ]
 
 [project.scripts]
 proyecto3-api = "backend.main:main"
 proyecto3-cli = "cli.main:main"
+proyecto3-pipeline = "pipeline.run_all:main"
 
 [build-system]
 requires = ["uv_build>=0.12.12,<0.13.0"]
@@ -24,3 +27,18 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-name = ["backend", "cli", "pipeline"]
 module-root = "."
+
+[dependency-groups]
+db = [
+    "faiss-cpu",
+    "chromadb",
+    "psutil",
+    "joblib",
+    "pymongo",
+]
+translate = [
+    "torch",
+    "transformers",
+    "sentencepiece",
+    "sacremoses",
+]
