@@ -1,5 +1,13 @@
 # Fdb version 4
-["pdflatex"] 1793213843.1995 "main.tex" "build/main.pdf" "main" 1793213843.44767 0
+["bibtex build/main"] 1793905367.40559 "build/main.aux" "build/main.bbl" "build/main" 1793905367.88672 0
+  "./references.bib" 1793904811.64447 487 fdb03e97f88511f96e5ef56d07de6454 ""
+  "./splncs04.bst" 1793902969.2049 32146 ee21ae2a29028dc8ad842a97200982c7 ""
+  "build/main.aux" 1793905367.7642 1213 0ca3df627afc7f85a0fc5ff6b445849b "pdflatex"
+  (generated)
+  "build/main.bbl"
+  "build/main.blg"
+  (rewritten before read)
+["pdflatex"] 1793905367.44465 "main.tex" "build/main.pdf" "main" 1793905367.88689 0
   "/usr/share/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc" 1775415801 2971 def0b6c1f0b107b3b936def894055589 ""
   "/usr/share/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1775415801 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/share/texmf-dist/fonts/tfm/jknappen/ec/ecbx0900.tfm" 1775415801 3584 1a7de6c99457381c64abc1a7c545505f ""
@@ -11,6 +19,7 @@
   "/usr/share/texmf-dist/fonts/tfm/jknappen/ec/ecrm1000.tfm" 1775415801 3584 adb004a0c8e7c46ee66cad73671f37b4 ""
   "/usr/share/texmf-dist/fonts/tfm/jknappen/ec/ecrm1200.tfm" 1775415801 3584 f80ddd985bd00e29e9a6047ebd9d4781 ""
   "/usr/share/texmf-dist/fonts/tfm/jknappen/ec/ecrm1440.tfm" 1775415801 3584 3169d30142b88a27d4ab0e3468e963a2 ""
+  "/usr/share/texmf-dist/fonts/tfm/jknappen/ec/ecti1000.tfm" 1775415801 3072 3bce340d4c075dffe6d4ec732b4c32fe ""
   "/usr/share/texmf-dist/fonts/tfm/jknappen/ec/ectt0900.tfm" 1775415801 1536 ae7aab2f8a4bc9edfce2899f53ba88c3 ""
   "/usr/share/texmf-dist/fonts/tfm/jknappen/ec/tcrm0900.tfm" 1775415801 1536 c4f439db76ef96a9c53bc437f35ffe20 ""
   "/usr/share/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmbsy5.tfm" 1775415801 1120 1e8878807317373affa7f7bba4cf2f6a ""
@@ -41,6 +50,7 @@
   "/usr/share/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb" 1775415801 135942 859a90cad7494a1e79c94baf546d7de5 ""
   "/usr/share/texmf-dist/fonts/type1/public/cm-super/sfrm0900.pfb" 1775415801 149037 995a6f1e12c1d647b99b1cf55db78699 ""
   "/usr/share/texmf-dist/fonts/type1/public/cm-super/sfrm1000.pfb" 1775415801 138258 6525c253f16cededa14c7fd0da7f67b2 ""
+  "/usr/share/texmf-dist/fonts/type1/public/cm-super/sfti1000.pfb" 1775415801 186554 e8f0fa8ca05e038f257a06405232745f ""
   "/usr/share/texmf-dist/fonts/type1/public/cm-super/sftt0900.pfb" 1775415801 170827 2e4b634de7b58578eae1dc93e51dfe48 ""
   "/usr/share/texmf-dist/tex/context/base/mkii/supp-pdf.mkii" 1775415801 71627 94eb9990bed73c364d7f53f960cc8c5b ""
   "/usr/share/texmf-dist/tex/latex/base/article.cls" 1775415801 20144 b966087dda3b194755eb460d32e2ef75 ""
@@ -60,9 +70,10 @@
   "/usr/share/texmf-dist/web2c/texmf.cnf" 1775415801 43569 fd570f2fa160877d211e859f687312ba ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1785361751 481277 aef567b0689b450564e51b83bcf744d7 ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1793210519 3765597 912b49dc8df8cde4d2215ac7a1b97add ""
-  "build/main.aux" 1793213843.38453 1081 cd7fb54c30052e73bd389177cdd73a35 "pdflatex"
-  "llncs.cls" 1793229632 42294 2e448be633a7384490d8a95a08572607 ""
-  "main.tex" 1793213826.59743 3342 bc64eff316b9b7e087f1616e54a3b0e7 ""
+  "build/main.aux" 1793905367.7642 1213 0ca3df627afc7f85a0fc5ff6b445849b "pdflatex"
+  "build/main.bbl" 1793905367.4382 550 624e73fb792f5f71b6797b8e53798717 "bibtex build/main"
+  "llncs.cls" 1793902969.1999 42294 2e448be633a7384490d8a95a08572607 ""
+  "main.tex" 1793905360.70635 3917 ac9cb63f8c0e5b5b4d8fbde8b2fd888c ""
   (generated)
   "build/main.aux"
   "build/main.log"

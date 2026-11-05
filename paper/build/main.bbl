@@ -1,0 +1,12 @@
+\begin{thebibliography}{1}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{mashey1999bigdata}
+Mashey, J.R.: Big data... and the next wave of {InfraStress}: Problems,
+  solutions, opportunities. In: Proceedings of the 1999 USENIX Annual Technical
+  Conference (USENIX ATC 99). USENIX Association, Monterey, CA, USA (1999),
+  \url{https://www.usenix.org/conference/1999-usenix-annual-technical-conference/big-data-and-next-wave-infrastress-problems}
+
+\end{thebibliography}
