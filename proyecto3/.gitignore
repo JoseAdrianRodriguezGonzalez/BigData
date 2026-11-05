@@ -1,2 +1,4 @@
 data/
 borrar/
+experiments/llm01_outputs/
+__pycache__/
