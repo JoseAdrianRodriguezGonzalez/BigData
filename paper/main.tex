@@ -51,9 +51,19 @@ The abstract should briefly summarize the contents of the paper in
 \end{abstract}
 
 \section{Introduction}
-  For years, there were a huge controversial around the Big Data defintion, the ambiguity about the amount of data can be handled as \textit{Big data}, but, to review how these definitions born, it is necessary to reivew the first definitions, and lookup to the actual formality of Big Data. Furthermore, by these definitions, this study will proof some of these definitions with problems that could be considered BigData, as also, using proper techniques to handle it.
-\section{Literature Review}
-The famous presentatin given by John R. Mashey in 1999 \cite{mashey1999bigdata}
+  For years, there were a huge controversial around the Big Data defintion, the ambiguity about the amount of data can be handled as \textit{Big data},as also, how much time have to take a computational problem to be defined it as well, several authors recall it as \textit{when the amount of data can not be storaged in a normal computer} or \textit{when the amount of time that can take a problem to process a problem} or the \textbf{3-V}'s definition \cite{mahmoudian2023}. But, to review how these definitions born, it is necessary to check the first definitions, and look-up to the actual formality of Big Data. Furthermore, by these definitions, this study will proof some of them, solving challenges that could be considered as Big Data Problems.
+\section{Historical Approach}
+The famous presentation given by John R. Mashley in 1999 \cite{mashey1999bigdata} predefined the term with its title, and treating as the \textit{new wave} of data infrastructure, he said the the storage grew 1.6 per yer times and the disk density grew up exponentially, and this phenom were one the of the consquences that internet brang to the world. Mashley saw the problems that will overcome along the years, the CPUs,disks, memory had to increase its amount of storage and speed to handle these incoming problems. At those times, 4 Gb of RAM were the top amount of storage, in the other hand, CPUs were changing fast as well, making the jump from 32 bits to 64 bits. By that year a storage of 20 GB was the top consideration of big data, and he predicted the amount of storage would increase 4 times in 3 years.
+
+2 years later the author Dough Laney \cite{laney20013d}, convinced that the problem was not a little thing, and the e-commerce surge,rise the amount of data storaged at day. So, as a first attempt to generaliza the problem and approaching it as a multi factorial problem, defined the \textit{3-V} definition:
+\begin{enumerate}
+  \item \textbf{Data Volume}: It referes to the amount of data storaged 
+  \item \textbf{Data Velocity}: It refers the process speed of a considerable amount of data, referring how e-commerces increased the point of interaction with the user.
+  \item \textbf{Data Variety}: This dimension were not treat as well in the first definition \cite{mashey1999bigdata}, and it extends significally the Big Data definition as the diverse sources the data might come. The existence of non-structured data and inconsistent data semantics was another huge problem
+\end{enumerate}
+Dough Laney found possible solutions that companies of the time were using to address the problem. With the Variety data came a new DataBase paradigm called No-SQL \cite{Bajaj2020}. But the controversy came due to the lackness of a quantitative measure of volume and spee But the controversy came due to the lackness of a quantitative measure of volume and speed, however this was the first definition and usage of \textit{V}'s to define Big Data.
+In 2012, the technical report \cite{beyer2012importance},tried to expand the defintion adding the Veracity as another dimension.
+The authors Victor Mayer \cite{mayerschonberger2013bigdata}, exposed how the data at the time of 2013, as the central pivot of technological companies, how every aspect in the world could be translated in data even though the clicks that a user can give to a website and this books sustented the idea of Datafication. 
 \section{Methodology}
 \subsection{Datasets}
 \subsection{Methods}

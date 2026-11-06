@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.28)  5 NOV 2026 13:02
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.28)  6 NOV 2026 00:02
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -232,30 +232,78 @@ LaTeX Font Info:    External font `cmex10' loaded for size
 (Font)              <9> on input line 44.
 LaTeX Font Info:    External font `cmex10' loaded for size
 (Font)              <6> on input line 44.
- (build/main.bbl
-Underfull \hbox (badness 10000) in paragraph at lines 7--11
+ [1
+
+{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf-dist/fonts
+/enc/dvips/cm-super/cm-super-t1.enc}{/usr/share/texmf-dist/fonts/enc/dvips/cm-s
+uper/cm-super-ts1.enc}] (build/main.bbl
+Underfull \hbox (badness 5637) in paragraph at lines 11--14
+[]\T1/cmr/m/n/9 Beyer, M.A., Laney, D.: The im-por-tance of `Big Data': A def-i
+-ni-tion.
+ []
+
+
+Underfull \hbox (badness 5460) in paragraph at lines 11--14
+\T1/cmr/m/n/9 Re-search Re-port G00235055, Gart-ner, Stam-ford, CT, USA (Jun 20
+12),
+ []
+
+
+Underfull \hbox (badness 2913) in paragraph at lines 16--20
+[]\T1/cmr/m/n/9 Laney, D.: 3D data man-age-ment: Con-trol-ling data vol-ume, ve
+-loc-ity, and
+ []
+
+
+Underfull \hbox (badness 2435) in paragraph at lines 16--20
+\T1/cmr/m/n/9 va-ri-ety. Ap-pli-ca-tion De-liv-ery Strate-gies Re-search Note 9
+49, META Group
+ []
+
+
+Underfull \hbox (badness 1205) in paragraph at lines 16--20
+\T1/cmr/m/n/9 (Feb 2001), https://blogs.gartner.com/doug-laney/files/2012/01/ad
+949-3D-Data-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 22--26
+[]\T1/cmr/m/n/9 Mahmoudian, M., Zan-jani, s.M., Shahin-zadeh, H., Ka-balci, Y.,
+ Ka-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 22--26
+\T1/cmr/m/n/9 balc^^Y, E., Ebrahimi, F.: An overview of big data con-cepts, met
+h-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 22--26
+\T1/cmr/m/n/9 ods, and an-a-lyt-ics: Chal-lenges, is-sues, and op-por-tu-ni-tie
+s (06 2023).
+ []
+
+[2]
+Underfull \hbox (badness 10000) in paragraph at lines 28--32
 \T1/cmr/m/n/9 https://www.usenix.org/conference/1999-usenix-annual-technical-co
 nference/big-
  []
 
-[1
-
-{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf-dist/fonts
-/enc/dvips/cm-super/cm-super-t1.enc}{/usr/share/texmf-dist/fonts/enc/dvips/cm-s
-uper/cm-super-ts1.enc}]) [2] (build/main.aux)
+) [3] (build/main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 2060 strings out of 467525
- 29667 string characters out of 5425860
- 442957 words of memory out of 5000000
- 30970 multiletter control sequences out of 15000+600000
+ 2067 strings out of 467525
+ 29819 string characters out of 5425860
+ 443972 words of memory out of 5000000
+ 30977 multiletter control sequences out of 15000+600000
  641486 words of font info for 70 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 57i,8n,65p,499b,265s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 57i,8n,65p,848b,322s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/t
 exmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texmf-dist/fonts
 /type1/public/amsfonts/cm/cmmib10.pfb></usr/share/texmf-dist/fonts/type1/public
@@ -268,10 +316,10 @@ x1440.pfb></usr/share/texmf-dist/fonts/type1/public/cm-super/sfrm0900.pfb></usr
 /share/texmf-dist/fonts/type1/public/cm-super/sfrm1000.pfb></usr/share/texmf-di
 st/fonts/type1/public/cm-super/sfti1000.pfb></usr/share/texmf-dist/fonts/type1/
 public/cm-super/sftt0900.pfb>
-Output written on build/main.pdf (2 pages, 201952 bytes).
+Output written on build/main.pdf (3 pages, 227861 bytes).
 PDF statistics:
- 86 PDF objects out of 1000 (max. 8388607)
- 52 compressed objects within 1 object stream
+ 89 PDF objects out of 1000 (max. 8388607)
+ 54 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  1 words of extra memory for PDF output out of 10000 (max. 10000000)
 
