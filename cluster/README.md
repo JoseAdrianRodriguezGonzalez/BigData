@@ -16,7 +16,7 @@ Esta guía se dividirá en las 7 capas OSI, el objeto final es que un modelo se 
 Para la capa 1 fisica , consiste en la etapa física de la conexión, es decir, tener un cable ethernet, una ponchadora, conectores RJ45, probadores de cables y finalmente tener un cable ethernet.
 
 ### Como ponchar un cable?
-![Tutorial](./how-to-crimp-rj45-connector.jpg)
+![Tutorial](./network/how-to-crimp-rj45-connector.jpg)
 
 La imagen que se muestra es el mejor tutorial, solamente que se necesita otra imaggen pare describir el paso 4 
 
@@ -29,7 +29,7 @@ La imagen que se muestra es el mejor tutorial, solamente que se necesita otra im
 
 
 > [!WARNING]
-> Después, para el paso 3, la recomendación es que antes tomes de referencia la imagen ![conexion](./rj45.png), esto indica como debes de colocar los cables en los conectores del RJ45, asegurate que los dientes de metal esten mirando hacia arriba. Dependiendo de lo que vayas a conectar debes de seguir uno u otro patrón, aunque en hardware moderno, ya no hay problema con eso, y por lo general maneja el estándar T-568B
+> Después, para el paso 3, la recomendación es que antes tomes de referencia la imagen ![conexion](./network/rj45.png), esto indica como debes de colocar los cables en los conectores del RJ45, asegurate que los dientes de metal esten mirando hacia arriba. Dependiendo de lo que vayas a conectar debes de seguir uno u otro patrón, aunque en hardware moderno, ya no hay problema con eso, y por lo general maneja el estándar T-568B
 
 4. Ya que te aseguraste de ordenar y emparejarlos, recorta los cables al punto que queden nivelados todos, ya que si un cables es más grande que otro, puede hacer que no empaten bien con los dientes.
 
