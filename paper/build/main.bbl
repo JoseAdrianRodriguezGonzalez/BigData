@@ -3,10 +3,36 @@
 \providecommand{\urlprefix}{URL }
 \providecommand{\doi}[1]{https://doi.org/#1}
 
+\bibitem{Bajaj2020}
+Bajaj, A., Bick, W.: The rise of nosql systems:. Journal of Database Management
+   \textbf{31},  67--82 (07 2020). \doi{10.4018/JDM.2020070104}
+
+\bibitem{beyer2012importance}
+Beyer, M.A., Laney, D.: The importance of `{B}ig {D}ata': {A} definition.
+  Research Report G00235055, Gartner, Stamford, CT, USA (Jun 2012),
+  \url{https://www.gartner.com/en/documents/2057415}
+
+\bibitem{laney20013d}
+Laney, D.: 3{D} data management: Controlling data volume, velocity, and
+  variety. Application Delivery Strategies Research Note~949, META Group (Feb
+  2001),
+  \url{https://blogs.gartner.com/doug-laney/files/2012/01/ad949-3D-Data-Management-Controlling-Data-Volume-Velocity-and-Variety.pdf}
+
+\bibitem{mahmoudian2023}
+Mahmoudian, M., Zanjani, s.M., Shahinzadeh, H., Kabalci, Y., Kabalcı, E.,
+  Ebrahimi, F.: An overview of big data concepts, methods, and analytics:
+  Challenges, issues, and opportunities (06 2023).
+  \doi{10.1109/GPECOM58364.2023.10175760}
+
 \bibitem{mashey1999bigdata}
 Mashey, J.R.: Big data... and the next wave of {InfraStress}: Problems,
   solutions, opportunities. In: Proceedings of the 1999 USENIX Annual Technical
   Conference (USENIX ATC 99). USENIX Association, Monterey, CA, USA (1999),
   \url{https://www.usenix.org/conference/1999-usenix-annual-technical-conference/big-data-and-next-wave-infrastress-problems}
+
+\bibitem{mayerschonberger2013bigdata}
+Mayer-Sch{\"o}nberger, V., Cukier, K.: Big Data: A Revolution That Will
+  Transform How We Live, Work, and Think. Houghton Mifflin Harcourt, Boston,
+  MA, USA (2013)
 
 \end{thebibliography}
