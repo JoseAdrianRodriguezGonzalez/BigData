@@ -1,0 +1,266 @@
+============================================================
+1. EJECUTAR TODO EL PIPELINE
+============================================================
+
+Ejecutar todas las etapas por defecto:
+    python -m pipeline.run_all
+
+Especificar todas las etapas explícitamente:
+    python -m pipeline.run_all --data01 True --data02 True --data03 True --ml01 True
+
+
+============================================================
+2. OMITIR UNA ETAPA
+============================================================
+
+Omitir DATA-01:
+    python -m pipeline.run_all --data01 False
+
+Omitir DATA-02:
+    python -m pipeline.run_all --data02 False
+
+Omitir DATA-03:
+    python -m pipeline.run_all --data03 False
+
+Omitir ML-01:
+    python -m pipeline.run_all --ml01 False
+
+
+============================================================
+3. EJECUTAR SOLAMENTE UNA ETAPA
+============================================================
+
+Solamente DATA-01:
+    python -m pipeline.run_all --data01 True --data02 False --data03 False --ml01 False
+
+Solamente DATA-02:
+    python -m pipeline.run_all --data01 False --data02 True --data03 False --ml01 False
+
+Solamente DATA-03:
+    python -m pipeline.run_all --data01 False --data02 False --data03 True --ml01 False
+
+Solamente ML-01:
+    python -m pipeline.run_all --data01 False --data02 False --data03 False --ml01 True
+
+
+============================================================
+4. COMBINACIONES DE ETAPAS
+============================================================
+
+Omitir DATA-01 y DATA-02:
+    python -m pipeline.run_all --data01 False --data02 False
+
+Omitir DATA-01 y DATA-03:
+    python -m pipeline.run_all --data01 False --data03 False
+
+Omitir DATA-02 y DATA-03:
+    python -m pipeline.run_all --data02 False --data03 False
+
+Ejecutar todo excepto ML-01:
+    python -m pipeline.run_all --ml01 False
+
+Ejecutar solamente las etapas DATA:
+    python -m pipeline.run_all --data01 True --data02 True --data03 True --ml01 False
+
+Ejecutar DATA-03 y omitir las demás:
+    python -m pipeline.run_all --data01 False --data02 False --data03 True --ml01 False
+
+
+============================================================
+5. EJECUTAR CON --skip-existing
+============================================================
+
+Ejecutar todo comprobando los artefactos existentes:
+    python -m pipeline.run_all --skip-existing
+
+Ejecutar todo excepto ML-01:
+    python -m pipeline.run_all --skip-existing --ml01 False
+
+Omitir DATA-01:
+    python -m pipeline.run_all --skip-existing --data01 False
+
+Omitir DATA-02:
+    python -m pipeline.run_all --skip-existing --data02 False
+
+Omitir DATA-03:
+    python -m pipeline.run_all --skip-existing --data03 False
+
+Omitir DATA-01, DATA-02 y ML-01:
+    python -m pipeline.run_all --skip-existing --data01 False --data02 False --ml01 False
+
+
+============================================================
+6. EJECUTAR ML-01 POR SEPARADO
+============================================================
+
+Ejecutar únicamente ML-01:
+    python -m pipeline.run_all --data01 False --data02 False --data03 False --ml01 True
+
+
+ML-01 REALIZA LAS SIGUIENTES ACTIVIDADES:
+
+1. Preparación del corpus.
+2. Generación y comparación de embeddings.
+3. Generación de candidatos para evaluación manual.
+4. Evaluación de relevancia semántica.
+5. Selección del modelo ganador.
+
+
+============================================================
+7. GENERACIÓN Y REVISIÓN DE CANDIDATOS
+============================================================
+
+Si no existe relevance_candidates.csv:
+
+- Se prepara el corpus.
+- Se generan los embeddings.
+- Se ejecuta generate_relevance_candidates.py.
+- Se genera relevance_candidates.csv.
+- El programa se detiene para permitir la revisión manual.
+
+Después de generar el archivo:
+
+1. Abrir relevance_candidates.csv.
+2. Revisar los documentos candidatos.
+3. Completar la columna relevance.
+4. Guardar los cambios.
+5. Ejecutar nuevamente ML-01.
+
+Si el archivo existe, pero tiene etiquetas pendientes:
+
+- El programa indica cuántas etiquetas faltan.
+- No sobrescribe el archivo.
+- Se debe completar la revisión manual.
+
+Si todas las etiquetas están completas:
+
+- Continúa la evaluación de relevancia.
+- Ejecuta la selección final del modelo.
+
+
+============================================================
+8. NO EJECUTAR NINGUNA ETAPA
+============================================================
+
+    python -m pipeline.run_all --data01 False --data02 False --data03 False --ml01 False
+
+
+============================================================
+9. RESUMEN DE CONFIGURACIONES
+============================================================
+
+CONFIGURACIÓN PREDETERMINADA:
+    DATA-01 = True
+    DATA-02 = True
+    DATA-03 = True
+    ML-01   = True
+
+
+EJECUTAR TODO EXCEPTO ML-01:
+    DATA-01 = True
+    DATA-02 = True
+    DATA-03 = True
+    ML-01   = False
+
+
+SOLAMENTE DATA-01:
+    DATA-01 = True
+    DATA-02 = False
+    DATA-03 = False
+    ML-01   = False
+
+
+SOLAMENTE DATA-02:
+    DATA-01 = False
+    DATA-02 = True
+    DATA-03 = False
+    ML-01   = False
+
+
+SOLAMENTE DATA-03:
+    DATA-01 = False
+    DATA-02 = False
+    DATA-03 = True
+    ML-01   = False
+
+
+SOLAMENTE ML-01:
+    DATA-01 = False
+    DATA-02 = False
+    DATA-03 = False
+    ML-01   = True
+
+
+NO EJECUTAR NINGUNA ETAPA:
+    DATA-01 = False
+    DATA-02 = False
+    DATA-03 = False
+    ML-01   = False
+
+
+============================================================
+10. RECOMENDACIONES
+============================================================
+
+Ejecutar todo desde cero:
+    python -m pipeline.run_all
+
+
+Reutilizar los artefactos DATA existentes cuando sean válidos:
+    python -m pipeline.run_all --skip-existing
+
+
+Ejecutar DATA sin ML-01:
+    python -m pipeline.run_all --ml01 False
+
+
+Ejecutar solamente ML-01:
+    python -m pipeline.run_all --data01 False --data02 False --data03 False --ml01 True
+
+
+Generar los candidatos y detenerse para revisión manual:
+    python -m pipeline.run_all --data01 False --data02 False --data03 False --ml01 True
+
+
+============================================================
+11. CONSIDERACIONES IMPORTANTES
+============================================================
+
+1. Si no se especifican argumentos, todas las etapas se ejecutan
+   por defecto.
+
+2. Se puede utilizar True o False para activar o desactivar
+   cada etapa.
+
+3. --skip-existing permite reutilizar artefactos existentes:
+
+   DATA-01:
+   Comprueba si existe data01_flags.parquet.
+
+   DATA-02:
+   Comprueba si existe data02_clean.parquet.
+
+   DATA-03:
+   Valida los artefactos, el manifiesto, los hashes,
+   los conteos y los esquemas.
+
+4. ML-01 se ejecuta por defecto, incluso al utilizar
+   --skip-existing.
+
+5. ML-01 necesita los artefactos generados por DATA y sus
+   propios archivos de corpus y embeddings.
+
+6. La generación de relevance_candidates.csv solamente
+   ocurre si el archivo todavía no existe.
+
+7. El archivo relevance_candidates.csv no se sobrescribe
+   automáticamente para proteger las etiquetas manuales.
+
+8. Si se genera un CSV nuevo, ML-01 se detiene para permitir
+   la revisión manual.
+
+9. Después de completar las etiquetas de relevance,
+   se debe ejecutar ML-01 nuevamente.
+
+10. Omitir una etapa puede provocar errores en las siguientes
+    si necesitan archivos generados por la etapa omitida.
