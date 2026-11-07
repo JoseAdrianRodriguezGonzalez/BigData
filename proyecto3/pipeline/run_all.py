@@ -19,6 +19,106 @@ from pipeline.preprocessing.documents.config import (
 from pipeline.preprocessing.documents.validate import validate_docs
 
 
+def run_ml01_experiments():
+    """
+    Ejecuta el flujo experimental completo de ML-01:
+
+    1. Preparación del corpus.
+    2. Generación de embeddings de los modelos candidatos.
+    3. Comparación de modelos.
+    4. Evaluación de relevancia semántica.
+    5. Selección del modelo ganador.
+
+    IMPORTANTE:
+    No genera nuevamente los candidatos de relevancia,
+    porque contienen etiquetas revisadas manualmente.
+    """
+
+    from pipeline.embeddings import (
+        prepare_corpus,
+        model_comparison,
+        relevance_evaluation,
+        model_selection,
+    )
+
+    print("\n" + "=" * 75)
+    print("INICIO DEL FLUJO EXPERIMENTAL ML-01")
+    print("=" * 75)
+
+    # --------------------------------------------------------
+    # 0. Verificar que existan las etiquetas revisadas
+    # --------------------------------------------------------
+
+    candidates_path = Path(model_selection.CANDIDATES_PATH)
+
+    if not candidates_path.is_file():
+        raise FileNotFoundError(
+            "No se encontró el archivo de candidatos con "
+            "las etiquetas revisadas manualmente:\n"
+            f"{candidates_path}\n\n"
+            "No se generará automáticamente para evitar "
+            "sobrescribir las etiquetas."
+        )
+
+    print("\nEtiquetas manuales encontradas:")
+    print(f"  {candidates_path}")
+
+    # --------------------------------------------------------
+    # Función auxiliar para medir cada etapa
+    # --------------------------------------------------------
+
+    def execute_step(step_name, function):
+        print("\n" + "-" * 75)
+        print(step_name)
+        print("-" * 75)
+
+        start_time = time.time()
+
+        # Los errores se propagan. No se omite ninguna etapa
+        # si ocurre un fallo.
+        function()
+
+        elapsed = time.time() - start_time
+
+        print(f"\nEtapa completada en {elapsed:.2f} segundos.")
+
+    # --------------------------------------------------------
+    # 1. Preparación del corpus
+    # --------------------------------------------------------
+
+    execute_step(
+        "ML-01 / 1. PREPARACIÓN DEL CORPUS",
+        prepare_corpus.main,
+    )
+
+    # --------------------------------------------------------
+    # 2. Generación y comparación de modelos
+    # --------------------------------------------------------
+
+    execute_step(
+        "ML-01 / 2. GENERACIÓN Y COMPARACIÓN DE MODELOS",
+        model_comparison.main,
+    )
+
+    # --------------------------------------------------------
+    # 3. Evaluación de relevancia semántica
+    # --------------------------------------------------------
+
+    execute_step(
+        "ML-01 / 3. EVALUACIÓN Y VALIDACIÓN DE RELEVANCIA",
+        relevance_evaluation.main,
+    )
+
+    # --------------------------------------------------------
+    # 4. Selección final del modelo
+    # --------------------------------------------------------
+
+    execute_step(
+        "ML-01 / 4. SELECCIÓN DEL MODELO",
+        model_selection.main,
+    )
+
+
 def validate_data03_artifacts_for_skip(
     docs_path: Path | str = OUTPUT_DOCS_PATH,
     stats_path: Path | str = OUTPUT_TOWN_STATS_PATH,
@@ -162,7 +262,7 @@ def validate_data03_artifacts_for_skip(
     return True
 
 
-def run_pipeline(skip_existing: bool = False) -> None:
+def run_pipeline(skip_existing: bool = False, run_ml01: bool = False) -> None:
     t_global = time.time()
     print("DATA: iniciando orquestador DATA-01 a DATA-03")
 
@@ -207,35 +307,71 @@ def run_pipeline(skip_existing: bool = False) -> None:
         main_data03()
         print(f"DATA-03: completado en {time.time() - t0:.2f} s")
 
-    # Verificación final
+    # ============================================================
+    # Verificación final de DATA-01 a DATA-03
+    # ============================================================
+
     print("DATA: verificando contrato de datos final")
+
     df_final = pd.read_parquet(OUTPUT_DOCS_PATH)
     validate_docs(df_final, expected_count=207834)
+
     docs_h = hashlib.sha1(
         "".join(df_final["doc_id"].tolist()).encode("utf-8")
     ).hexdigest()
+
     texts_h = hashlib.sha1(
         "".join(df_final["embedding_text"].tolist()).encode("utf-8")
     ).hexdigest()
+
     print(f"RUN_ALL: docs_hash {docs_h}")
     print(f"RUN_ALL: texts_hash {texts_h}")
+
     print("DATA: contrato verificado con éxito: 207834 documentos válidos")
 
+    # ============================================================
+    # ML-01: FLUJO EXPERIMENTAL COMPLETO (OPCIONAL)
+    # ============================================================
+
+    if run_ml01:
+        run_ml01_experiments()
+    else:
+        print("\nML-01: omitido. Usa --run-ml01 para ejecutarlo.")
+
+    # ============================================================
+    # Finalización general
+    # ============================================================
+
     total_time = time.time() - t_global
-    print(f"DATA: pipeline finalizado con éxito en {total_time:.2f} s")
+
+    print("\n" + "=" * 75)
+    print(f"RUN_ALL: pipeline finalizado con éxito en {total_time:.2f} s")
+    print("=" * 75)
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Orquestador del pipeline completo de datos (DATA-01 a DATA-03)"
+        description="Orquestador completo del proyecto: DATA-01 a DATA-03 y ML-01"
     )
+
     parser.add_argument(
         "--skip-existing",
         action="store_true",
-        help="Omitir fases cuyos artefactos parquet ya existan",
+        help="Omitir fases DATA cuyos artefactos existentes superen las validaciones",
     )
+
+    parser.add_argument(
+        "--run-ml01",
+        action="store_true",
+        help="Ejecutar el flujo experimental completo de embeddings ML-01",
+    )
+
     args = parser.parse_args()
-    run_pipeline(skip_existing=args.skip_existing)
+
+    run_pipeline(
+        skip_existing=args.skip_existing,
+        run_ml01=args.run_ml01,
+    )
 
 
 if __name__ == "__main__":
