@@ -21,6 +21,7 @@ __pycache__/
 .venv/
 venv/
 env/
+.ven/
 
 # Logs y archivos temporales
 *.log
