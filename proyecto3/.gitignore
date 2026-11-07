@@ -1,1 +1,32 @@
+# Datos y datasets
 data/
+
+# Artefactos generados
+artifacts/
+
+# Reportes generados
+reports/
+
+# Resultados de experimentos
+experiments/**/results/
+
+# Caché de Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Logs y archivos temporales
+*.log
+*.tmp
+*.bak
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
