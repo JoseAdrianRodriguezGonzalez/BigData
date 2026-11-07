@@ -1,5 +1,0 @@
-[debug] Created transactional ClassFileManager with tempDir = /home/adrian/Documentos/uni/BigData/cluster/training/target/out/jvm/scala-3.8.4/training-build-build/classes.bak
-[debug] About to delete class files:
-[debug] We backup class files:
-[debug] Created transactional ClassFileManager with tempDir = /home/adrian/Documentos/uni/BigData/cluster/training/target/out/jvm/scala-3.8.4/training-build-build/classes.bak
-[debug] Removing the temporary directory used for backing up class files: /home/adrian/Documentos/uni/BigData/cluster/training/target/out/jvm/scala-3.8.4/training-build-build/classes.bak

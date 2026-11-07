@@ -1,9 +1,0 @@
-[0m[[0m[0mdebug[0m] [0m[0m> Exec(sbtStashOnFailure, None, None)[0m
-[0m[[0m[0mdebug[0m] [0m[0m> Exec(sbtMapExec eae3dff7-a682-43ac-a59b-acdebfc327dd __9f15ff6e-f95b-4dbe-95bd-06240829a8a1, None, None)[0m
-[0m[[0m[0mdebug[0m] [0m[0m> Exec(exit, Some(__9f15ff6e-f95b-4dbe-95bd-06240829a8a1), Some(CommandSource(network-4)))[0m
-[0m[[0m[0mdebug[0m] [0m[0m> Exec(__disconnectNetworkChannel network-4, None, Some(CommandSource(network-4)))[0m
-[0m[[0m[0mdebug[0m] [0m[0m> Exec(sbtCompleteExec eae3dff7-a682-43ac-a59b-acdebfc327dd, None, None)[0m
-[0m[[0m[0mdebug[0m] [0m[0m> Exec(resumeFromFailure, None, None)[0m
-[0m[[0m[0mdebug[0m] [0m[0m> Exec(sbtPopOnFailure, None, None)[0m
-[0m[[0m[0mdebug[0m] [0m[0m> Exec(sbtReportResult eae3dff7-a682-43ac-a59b-acdebfc327dd, Some(eae3dff7-a682-43ac-a59b-acdebfc327dd), Some(CommandSource(network-4)))[0m
-[0m[[0m[0mdebug[0m] [0m[0m> Exec(shell, None, None)[0m
