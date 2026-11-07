@@ -652,29 +652,57 @@ class AspectExtractor:
                         # Indicador insuficiente sin el contexto requerido
                         continue
 
-                # Ventana de contexto previa para negación (hasta ~40 caracteres antes)
-                window_start = max(0, start - 45)
+                # Ventana previa para detectar negaciones y ambigüedades
+                window_start = max(0, start - 100)
                 preceding_window = text[window_start:start]
 
-                # Si hay puntuación fuerte previa (. o ; o ! o ?), limitar la ventana a la última cláusula
-                strong_punct = max(
+                # 1. Limitar el análisis a la última cláusula.
+                # La coma también funciona como separador para evitar que una
+                # negación afecte a una idea posterior.
+                clause_boundaries = [
                     preceding_window.rfind("."),
+                    preceding_window.rfind(","),
                     preceding_window.rfind(";"),
                     preceding_window.rfind("!"),
                     preceding_window.rfind("?"),
+                    preceding_window.rfind(":"),
+                    preceding_window.rfind("\n"),
+                ]
+
+                last_boundary = max(clause_boundaries)
+
+                if last_boundary != -1:
+                    preceding_window = preceding_window[last_boundary + 1:]
+
+                # 2. Limitar también el alcance de conectores causales o consecutivos.
+                # Ejemplo: "No hay ruido, así que se puede descansar".
+                CAUSAL_REGEX = re.compile(
+                    r"\b(?:así\s+que|por\s+eso|por\s+lo\s+tanto|"
+                    r"por\s+consiguiente|entonces|de\s+modo\s+que|"
+                    r"de\s+manera\s+que)\b",
+                    re.IGNORECASE,
                 )
-                if strong_punct != -1:
-                    preceding_window = preceding_window[strong_punct + 1 :]
 
-                # Conectores contrastivos cortan el alcance de una negación previa
-                contrast_matches = list(CONTRASTIVE_REGEX.finditer(preceding_window))
-                if contrast_matches:
-                    preceding_window = preceding_window[contrast_matches[-1].end() :]
+                causal_matches = list(CAUSAL_REGEX.finditer(preceding_window))
 
-                # Determinar relación semántica: ambiguous -> negated -> affirmed
-                if AMBIGUOUS_REGEX.search(preceding_window):
+                if causal_matches:
+                    preceding_window = preceding_window[causal_matches[-1].end():]
+
+                # 3. Considerar únicamente las cinco palabras anteriores a la característica.
+                # Esto permite detectar expresiones como:
+                # "no es tranquilo", "nunca está limpio", "no hay mucha gente".
+                preceding_words = re.findall(
+                    r"\b[\wáéíóúüñ]+\b",
+                    preceding_window.lower()
+                )
+
+                local_context = " ".join(preceding_words[-5:])
+
+                # 4. Determinar la afirmación.
+                # La ambigüedad tiene prioridad sobre la negación.
+                if AMBIGUOUS_REGEX.search(local_context):
                     assertion = "ambiguous"
-                elif NEGATION_REGEX.search(preceding_window):
+                elif NEGATION_REGEX.search(local_context):
                     assertion = "negated"
                 else:
                     assertion = "affirmed"
