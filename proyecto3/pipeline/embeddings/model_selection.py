@@ -1,0 +1,501 @@
+"""Seleccion final del modelo de embeddings mediante matriz ponderada."""
+
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from pipeline.embeddings.config import CANDIDATE_MODELS, RESULTS_DIR
+
+
+# ============================================================
+# CONFIGURACION
+# ============================================================
+
+EVALUATION_DIR = RESULTS_DIR / "evaluation"
+MODELS_DIR = RESULTS_DIR / "models"
+
+CANDIDATES_PATH = EVALUATION_DIR / "relevance_candidates.csv"
+OUTPUT_PATH = EVALUATION_DIR / "model_selection_matrix.csv"
+
+TOP_K = 5
+SEARCH_REPETITIONS = 20
+
+WEIGHTS = {
+    "quality": 0.60,
+    "generation": 0.15,
+    "search": 0.10,
+    "memory": 0.10,
+    "dimension": 0.05,
+}
+
+# Resultados medidos durante model_comparison.py
+# Tiempo de generacion en segundos y RAM en MB.
+
+RESOURCE_DATA = {
+    "minilm_multilingual": {
+        "generation_seconds": 284.303,
+        "ram_mb": 1718.55,
+        "dimension": 384,
+    },
+    "multilingual_e5_small": {
+        "generation_seconds": 286.326,
+        "ram_mb": 2347.79,
+        "dimension": 384,
+    },
+    "multilingual_e5_base": {
+        "generation_seconds": 936.560,
+        "ram_mb": 2767.72,
+        "dimension": 768,
+    },
+    "bge_m3": {
+        "generation_seconds": 2618.164,
+        "ram_mb": 4589.94,
+        "dimension": 1024,
+    },
+}
+
+
+# ============================================================
+# NORMALIZACION DE PUNTUACIONES
+# ============================================================
+
+def cost_score(values):
+    """Convierte una variable de costo a una escala de 1 a 10.
+    Menor costo = mayor puntuacion.
+    """
+    values = np.asarray(values, dtype=float)
+
+    minimum = values.min()
+    maximum = values.max()
+
+    if np.isclose(minimum, maximum):
+        return np.full(len(values), 10.0)
+
+    return 1 + 9 * (maximum - values) / (maximum - minimum)
+
+
+# ============================================================
+# VALIDACION DE ETIQUETAS
+# ============================================================
+
+def validate_labels(candidates):
+    if "relevance" not in candidates.columns:
+        raise ValueError("No existe la columna relevance.")
+
+    candidates["relevance"] = pd.to_numeric(
+        candidates["relevance"],
+        errors="coerce",
+    )
+
+    invalid = candidates["relevance"].notna() & (
+        ~candidates["relevance"].isin([0, 1, 2])
+    )
+
+    if invalid.any():
+        raise ValueError(
+            "Hay etiquetas invalidas. Solo se permiten 0, 1 y 2."
+        )
+
+    pending = candidates["relevance"].isna()
+
+    if pending.any():
+        print("\nEVALUACION MANUAL INCOMPLETA")
+        print("-" * 60)
+        print(f"Candidatos totales: {len(candidates)}")
+        print(f"Candidatos etiquetados: {(~pending).sum()}")
+        print(f"Candidatos pendientes: {pending.sum()}")
+
+        print("\nPendientes por consulta:")
+        print(
+            candidates[pending]
+            .groupby("query_id")
+            .size()
+            .to_string()
+        )
+
+        raise SystemExit(
+            "\nCompleta las etiquetas antes de calcular "
+            "la seleccion definitiva."
+        )
+
+    print("Validacion de etiquetas: correcta.")
+
+
+# ============================================================
+# METRICAS DE RECUPERACION
+# ============================================================
+
+def calculate_query_metrics(group, rank_column):
+    """Calcula metricas para una consulta y un modelo."""
+
+    retrieved = group[group[rank_column].notna()].copy()
+
+    retrieved = retrieved.sort_values(
+        rank_column,
+        kind="mergesort",
+    )
+
+    top_results = retrieved.head(TOP_K)
+
+    relevance = top_results["relevance"].to_numpy(dtype=float)
+
+    # Precision@5: relevancia binaria (1 o 2 cuentan como relevantes).
+    precision = np.sum(relevance >= 1) / TOP_K
+
+    # Recall@5 sobre el conjunto de candidatos juzgados.
+    total_relevant = np.sum(group["relevance"].to_numpy() >= 1)
+
+    if total_relevant == 0:
+        raise ValueError(
+            f"La consulta {group['query_id'].iloc[0]} "
+            "no tiene documentos relevantes etiquetados."
+        )
+
+    recall = np.sum(relevance >= 1) / total_relevant
+
+    # Reciprocal Rank.
+    relevant_positions = np.where(relevance >= 1)[0]
+
+    if len(relevant_positions):
+        mrr = 1 / (relevant_positions[0] + 1)
+    else:
+        mrr = 0.0
+
+    # NDCG@5 con relevancia graduada 0, 1 y 2.
+    gains = (2 ** relevance) - 1
+    discounts = np.log2(np.arange(2, TOP_K + 2))
+
+    dcg = np.sum(gains / discounts)
+
+    ideal_relevance = np.sort(
+        group["relevance"].to_numpy(dtype=float)
+    )[::-1][:TOP_K]
+
+    ideal_gains = (2 ** ideal_relevance) - 1
+    idcg = np.sum(ideal_gains / discounts)
+
+    ndcg = dcg / idcg if idcg > 0 else 0.0
+
+    return {
+        "precision_at_5": precision,
+        "recall_at_5": recall,
+        "mrr": mrr,
+        "ndcg_at_5": ndcg,
+    }
+
+
+def calculate_retrieval_metrics(candidates, model_names):
+    results = []
+
+    for model_name in model_names:
+        rank_column = f"rank_{model_name}"
+
+        query_results = []
+
+        for query_id, group in candidates.groupby(
+            "query_id",
+            sort=False,
+        ):
+            metrics = calculate_query_metrics(
+                group,
+                rank_column,
+            )
+
+            metrics["query_id"] = query_id
+            query_results.append(metrics)
+
+        query_df = pd.DataFrame(query_results)
+
+        results.append({
+            "model_name": model_name,
+            "precision_at_5": query_df["precision_at_5"].mean(),
+            "recall_at_5": query_df["recall_at_5"].mean(),
+            "mrr": query_df["mrr"].mean(),
+            "ndcg_at_5": query_df["ndcg_at_5"].mean(),
+        })
+
+    return pd.DataFrame(results)
+
+
+# ============================================================
+# TIEMPO DE BUSQUEDA
+# ============================================================
+
+def benchmark_search(model_name):
+    model_dir = MODELS_DIR / model_name
+
+    documents = np.load(
+        model_dir / "document_embeddings.npy"
+    )
+
+    queries = np.load(
+        model_dir / "query_embeddings.npy"
+    )
+
+    if documents.shape[1] != queries.shape[1]:
+        raise ValueError(
+            f"Dimensiones incompatibles en {model_name}."
+        )
+
+    def search_all_queries():
+        for query_embedding in queries:
+            similarities = documents @ query_embedding
+
+            indices = np.argpartition(
+                similarities,
+                -TOP_K,
+            )[-TOP_K:]
+
+            indices = indices[
+                np.argsort(-similarities[indices])
+            ]
+
+    # Calentamiento.
+    search_all_queries()
+
+    times = []
+
+    for _ in range(SEARCH_REPETITIONS):
+        start = time.perf_counter()
+        search_all_queries()
+        elapsed = time.perf_counter() - start
+
+        times.append(elapsed)
+
+    average_seconds = np.mean(times)
+
+    return (
+        average_seconds / len(queries) * 1000
+    )
+
+
+# ============================================================
+# MATRIZ DE SELECCION
+# ============================================================
+
+def build_selection_matrix(candidates, model_names):
+
+    retrieval = calculate_retrieval_metrics(
+        candidates,
+        model_names,
+    )
+
+    retrieval["quality_raw"] = retrieval[
+        [
+            "precision_at_5",
+            "recall_at_5",
+            "mrr",
+            "ndcg_at_5",
+        ]
+    ].mean(axis=1)
+
+    retrieval["quality_score"] = (
+        retrieval["quality_raw"] * 10
+    )
+
+    search_times = []
+
+    for model_name in model_names:
+        print(f"Midiendo busqueda: {model_name}")
+
+        search_times.append({
+            "model_name": model_name,
+            "search_ms_per_query": benchmark_search(model_name),
+        })
+
+    search_df = pd.DataFrame(search_times)
+
+    matrix = retrieval.merge(
+        search_df,
+        on="model_name",
+    )
+
+    matrix["generation_seconds"] = matrix[
+        "model_name"
+    ].map(
+        lambda name: RESOURCE_DATA[name]["generation_seconds"]
+    )
+
+    matrix["ram_mb"] = matrix["model_name"].map(
+        lambda name: RESOURCE_DATA[name]["ram_mb"]
+    )
+
+    matrix["dimension"] = matrix["model_name"].map(
+        lambda name: RESOURCE_DATA[name]["dimension"]
+    )
+
+    # Puntuaciones de eficiencia: menor costo es mejor.
+    matrix["generation_score"] = cost_score(
+        matrix["generation_seconds"]
+    )
+
+    matrix["search_score"] = cost_score(
+        matrix["search_ms_per_query"]
+    )
+
+    matrix["memory_score"] = cost_score(
+        matrix["ram_mb"]
+    )
+
+    matrix["dimension_score"] = cost_score(
+        matrix["dimension"]
+    )
+
+    # Contribuciones ponderadas.
+    matrix["quality_weighted"] = (
+        matrix["quality_score"] * WEIGHTS["quality"]
+    )
+
+    matrix["generation_weighted"] = (
+        matrix["generation_score"] * WEIGHTS["generation"]
+    )
+
+    matrix["search_weighted"] = (
+        matrix["search_score"] * WEIGHTS["search"]
+    )
+
+    matrix["memory_weighted"] = (
+        matrix["memory_score"] * WEIGHTS["memory"]
+    )
+
+    matrix["dimension_weighted"] = (
+        matrix["dimension_score"] * WEIGHTS["dimension"]
+    )
+
+    weighted_columns = [
+        "quality_weighted",
+        "generation_weighted",
+        "search_weighted",
+        "memory_weighted",
+        "dimension_weighted",
+    ]
+
+    matrix["final_score"] = matrix[weighted_columns].sum(axis=1)
+
+    matrix = matrix.sort_values(
+        "final_score",
+        ascending=False,
+    ).reset_index(drop=True)
+
+    matrix.insert(
+        0,
+        "position",
+        np.arange(1, len(matrix) + 1),
+    )
+
+    return matrix
+
+
+# ============================================================
+# EJECUCION
+# ============================================================
+
+def main():
+
+    print("=" * 75)
+    print("SELECCION FINAL DEL MODELO DE EMBEDDINGS - ML-01")
+    print("=" * 75)
+
+    candidates = pd.read_csv(CANDIDATES_PATH)
+
+    model_names = [
+        model.name for model in CANDIDATE_MODELS
+    ]
+
+    validate_labels(candidates)
+
+    print("\nConsultas:", candidates["query_id"].nunique())
+    print("Candidatos:", len(candidates))
+    print("Modelos:", len(model_names))
+
+    matrix = build_selection_matrix(
+        candidates,
+        model_names,
+    )
+
+    # Columnas para el resultado final.
+    display_columns = [
+        "position",
+        "model_name",
+        "precision_at_5",
+        "recall_at_5",
+        "mrr",
+        "ndcg_at_5",
+        "quality_score",
+        "generation_score",
+        "search_score",
+        "memory_score",
+        "dimension_score",
+        "quality_weighted",
+        "generation_weighted",
+        "search_weighted",
+        "memory_weighted",
+        "dimension_weighted",
+        "final_score",
+    ]
+
+    print("\n" + "=" * 75)
+    print("MATRIZ DE DECISION PONDERADA")
+    print("=" * 75)
+
+    print(
+        matrix[display_columns].to_string(
+            index=False,
+            formatters={
+                column: "{:.4f}".format
+                for column in display_columns
+                if column not in ["position", "model_name"]
+            },
+        )
+    )
+
+    print("\n" + "=" * 75)
+    print("DATOS DE RENDIMIENTO Y RECURSOS")
+    print("=" * 75)
+
+    resource_columns = [
+        "model_name",
+        "generation_seconds",
+        "search_ms_per_query",
+        "ram_mb",
+        "dimension",
+    ]
+
+    print(
+        matrix[resource_columns].to_string(
+            index=False,
+            formatters={
+                "generation_seconds": "{:.3f}".format,
+                "search_ms_per_query": "{:.4f}".format,
+                "ram_mb": "{:.2f}".format,
+            },
+        )
+    )
+
+    winner = matrix.iloc[0]
+
+    print("\n" + "=" * 75)
+    print("MODELO SELECCIONADO")
+    print("=" * 75)
+
+    print(f"Modelo: {winner['model_name']}")
+    print(f"Puntuacion final: {winner['final_score']:.4f} / 10")
+
+    OUTPUT_PATH.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    matrix.to_csv(
+        OUTPUT_PATH,
+        index=False,
+        encoding="utf-8-sig",
+    )
+
+    print(f"\nMatriz guardada en:\n{OUTPUT_PATH}")
+
+
+if __name__ == "__main__":
+    main()
