@@ -1,0 +1,99 @@
+[debug] > Exec(sbtStashOnFailure, None, None)
+[debug] > Exec(sbtMapExec f7e6c8e6-1343-42dd-acec-e37605cb1306 __b7a4fa1d-6a96-475d-b450-53a1794451fb, None, None)
+[debug] > Exec(compile, Some(__b7a4fa1d-6a96-475d-b450-53a1794451fb), Some(CommandSource(network-2)))
+[debug] jsonRpcNotify: JsonRpcNotificationMessage(2.0, build/logMessage, {"type":4,"message":"Processing sbt/exec"})
+[debug] > Exec(loadp, Some(__b7a4fa1d-6a96-475d-b450-53a1794451fb), Some(CommandSource(network-2)))
+[debug] jsonRpcNotify: JsonRpcNotificationMessage(2.0, build/logMessage, {"type":4,"message":"Processing sbt/exec"})
+[info] welcome to sbt 2.0.9 (Debian Java 21.0.12.1)
+[debug] Load.defaultLoad until apply took 1.3404ms
+[debug]                 Load.loadUnit: plugins took 5.184903ms
+[debug]                 Load.loadUnit: defsScala took 0.001885ms
+[debug] [Loading] Scanning directory /home/adrian/Documentos/uni/BigData/cluster/training/project/project
+[debug]                   Load.loadUnit: mkEval took 0.288516ms
+[debug] [Loading] Found non-root projects 
+[debug] [Loading] Done in /home/adrian/Documentos/uni/BigData/cluster/training/project/project, returning: ()
+[debug] deducing auto plugins based on known facts Set(Atom(sbt.plugins.CorePlugin)) and clauses Clauses(Clause(Atom(sbt.plugins.JvmPlugin),Set(Atom(sbt.plugins.IvyPlugin)))
+[debug] Clause(Atom(sbt.ScriptedPlugin),Set(Atom(sbt.plugins.JvmPlugin)))
+[debug] Clause(Atom(sbt.plugins.SbtPlugin),Set(Atom(sbt.ScriptedPlugin)))
+[debug] Clause(Atom(sbt.plugins.SemanticdbPlugin),Set(Atom(sbt.plugins.JvmPlugin)))
+[debug] Clause(Atom(sbt.plugins.JUnitXmlReportPlugin),Set(Atom(sbt.plugins.JvmPlugin)))
+[debug] Clause(Atom(sbt.plugins.DependencyTreePlugin),Set(Atom(sbt.plugins.JvmPlugin)))
+[debug] Clause(Atom(sbt.plugins.CorePlugin),Set(Atom(sbt.plugins.IvyPlugin)))
+[debug] Clause(Atom(sbt.plugins.IvyPlugin),Set(Atom(sbt.plugins.JvmPlugin)))
+[debug] Clause(Atom(sbt.plugins.JvmPlugin),Set(Atom(sbt.plugins.SemanticdbPlugin)))
+[debug] Clause(Atom(sbt.plugins.JvmPlugin),Set(Atom(sbt.plugins.JUnitXmlReportPlugin)))
+[debug] Clause(Atom(sbt.plugins.CorePlugin),Set(Atom(sbt.plugins.Giter8TemplatePlugin)))
+[debug] Clause(Atom(sbt.plugins.JvmPlugin),Set(Atom(sbt.plugins.DependencyTreePlugin))))
+[debug]   :: deduced result: Matched(sbt.plugins.CorePlugin,sbt.plugins.Giter8TemplatePlugin,sbt.plugins.IvyPlugin,sbt.plugins.JvmPlugin,sbt.plugins.DependencyTreePlugin,sbt.plugins.JUnitXmlReportPlugin,sbt.plugins.SemanticdbPlugin)
+[debug] Plugins.deducer#function took 0.58667 ms
+[debug]                     Load.resolveProjectSettings(training-build-build) took 0.300947ms
+[debug]                   Load.loadTransitive: processProject(Project(id training-build-build, base: /home/adrian/Documentos/uni/BigData/cluster/training/project/project, plugins: List(<none>))) took 1.259943ms
+[debug] [Loading] Done in /home/adrian/Documentos/uni/BigData/cluster/training/project/project, returning: (training-build-build)
+[debug]                 Load.loadUnit: loadedProjectsRaw took 5.328287ms
+[debug]                 Load.loadUnit: cleanEvalClasses took 0.212389ms
+[debug]               Load.loadUnit(file:/home/adrian/Documentos/uni/BigData/cluster/training/project/project/, ...) took 11.019053ms
+[debug]             Load.apply: load took 11.641202ms
+[debug]             Load.apply: resolveProjects took 0.093588ms
+[debug]             Load.apply: buildConfigurations took 4.89073ms
+[debug]             Load.apply: finalTransforms took 2.02827ms
+[debug]             Load.apply: config.delegates took 0.148064ms
+[debug]             Load.apply: Def.make(settings)... took 27.512922ms
+[debug]             Load.apply: structureIndex took 12.83724ms
+[debug]             Load.apply: mkStreams took 0.005238ms
+[info] loading project definition from /home/adrian/Documentos/uni/BigData/cluster/training/project/project
+[debug] Running task... Cancel: Signal, check cycles: false, forcegc: true
+[debug] jsonRpcNotify: JsonRpcNotificationMessage(2.0, build/taskStart, {"taskId":{"id":"3","parents":[]},"eventTime":1794073890408,"message":"Compiling training-build-build","dataKind":"compile-task","data":{"target":{"uri":"file:/home/adrian/Documentos/uni/BigData/cluster/training/project/project/#training-build-build/Compile"}}})
+[debug] jsonRpcNotify: JsonRpcNotificationMessage(2.0, build/taskFinish, {"taskId":{"id":"3","parents":[]},"eventTime":1794073890410,"message":"Compiled training-build-build","status":1,"dataKind":"compile-report","data":{"target":{"uri":"file:/home/adrian/Documentos/uni/BigData/cluster/training/project/project/#training-build-build/Compile"},"errors":0,"warnings":0,"time":2,"noOp":true}})
+[debug]           Load.loadUnit: plugins took 134.245108ms
+[debug]           Load.loadUnit: defsScala took 0.003701ms
+[debug] [Loading] Scanning directory /home/adrian/Documentos/uni/BigData/cluster/training/project
+[debug]             Load.loadUnit: mkEval took 0.273011ms
+[debug] jsonRpcNotify: JsonRpcNotificationMessage(2.0, build/publishDiagnostics, {"textDocument":{"uri":"file:///home/adrian/Documentos/uni/BigData/cluster/training/project/metals.sbt"},"buildTarget":{"uri":"file:/home/adrian/Documentos/uni/BigData/cluster/training/project/project/#training-build-build/Compile"},"diagnostics":[],"reset":true})
+[debug] [Loading] Found non-root projects 
+[debug] [Loading] Done in /home/adrian/Documentos/uni/BigData/cluster/training/project, returning: ()
+[debug] deducing auto plugins based on known facts Set(Atom(sbt.plugins.CorePlugin)) and clauses Clauses(Clause(Atom(sbt.plugins.JvmPlugin),Set(Atom(sbt.plugins.IvyPlugin)))
+[debug] Clause(Atom(sbt.ScriptedPlugin),Set(Atom(sbt.plugins.JvmPlugin)))
+[debug] Clause(Atom(sbt.plugins.SbtPlugin),Set(Atom(sbt.ScriptedPlugin)))
+[debug] Clause(Atom(sbt.plugins.SemanticdbPlugin),Set(Atom(sbt.plugins.JvmPlugin)))
+[debug] Clause(Atom(sbt.plugins.JUnitXmlReportPlugin),Set(Atom(sbt.plugins.JvmPlugin)))
+[debug] Clause(Atom(sbt.plugins.DependencyTreePlugin),Set(Atom(sbt.plugins.JvmPlugin)))
+[debug] Clause(Atom(bloop.integrations.sbt.BloopPlugin),Set(Atom(sbt.plugins.JvmPlugin)))
+[debug] Clause(Atom(sbt.plugins.CorePlugin),Set(Atom(sbt.plugins.IvyPlugin)))
+[debug] Clause(Atom(sbt.plugins.IvyPlugin),Set(Atom(sbt.plugins.JvmPlugin)))
+[debug] Clause(Atom(sbt.plugins.JvmPlugin),Set(Atom(sbt.plugins.SemanticdbPlugin)))
+[debug] Clause(Atom(sbt.plugins.JvmPlugin),Set(Atom(sbt.plugins.JUnitXmlReportPlugin)))
+[debug] Clause(Atom(sbt.plugins.CorePlugin),Set(Atom(sbt.plugins.Giter8TemplatePlugin)))
+[debug] Clause(Atom(sbt.plugins.JvmPlugin),Set(Atom(sbt.plugins.DependencyTreePlugin)))
+[debug] Clause(Atom(sbt.plugins.JvmPlugin),Set(Atom(bloop.integrations.sbt.BloopPlugin))))
+[debug]   :: deduced result: Matched(sbt.plugins.CorePlugin,sbt.plugins.Giter8TemplatePlugin,sbt.plugins.IvyPlugin,sbt.plugins.JvmPlugin,bloop.integrations.sbt.BloopPlugin,sbt.plugins.DependencyTreePlugin,sbt.plugins.JUnitXmlReportPlugin,sbt.plugins.SemanticdbPlugin)
+[debug] Plugins.deducer#function took 0.491197 ms
+[debug]               Load.resolveProjectSettings(training-build) took 15.399591ms
+[debug]             Load.loadTransitive: processProject(Project(id training-build, base: /home/adrian/Documentos/uni/BigData/cluster/training/project, plugins: List(<none>))) took 16.392738ms
+[debug] [Loading] Done in /home/adrian/Documentos/uni/BigData/cluster/training/project, returning: (training-build)
+[debug]           Load.loadUnit: loadedProjectsRaw took 20.637573ms
+[debug]           Load.loadUnit: cleanEvalClasses took 0.233132ms
+[debug]         Load.loadUnit(file:/home/adrian/Documentos/uni/BigData/cluster/training/project/, ...) took 155.484017ms
+[debug]       Load.apply: load took 157.13193ms
+[debug]       Load.apply: resolveProjects took 0.093308ms
+[debug]       Load.apply: buildConfigurations took 5.158502ms
+[debug]       Load.apply: finalTransforms took 1.585475ms
+[debug]       Load.apply: config.delegates took 0.133817ms
+[debug]       Load.apply: Def.make(settings)... took 25.213596ms
+[debug]       Load.apply: structureIndex took 10.994818ms
+[debug]       Load.apply: mkStreams took 0.004819ms
+[info] loading project definition from /home/adrian/Documentos/uni/BigData/cluster/training/project
+[debug] Evaluating tasks: bloopInstall
+[debug] Running task... Cancel: Signal, check cycles: false, forcegc: true
+[debug] Running task... Cancel: Signal, check cycles: false, forcegc: true
+[debug] jsonRpcNotify: JsonRpcNotificationMessage(2.0, build/taskStart, {"taskId":{"id":"4","parents":[]},"eventTime":1794073890697,"message":"Compiling training-build","dataKind":"compile-task","data":{"target":{"uri":"file:/home/adrian/Documentos/uni/BigData/cluster/training/project/#training-build/Compile"}}})
+[debug] jsonRpcNotify: JsonRpcNotificationMessage(2.0, build/taskFinish, {"taskId":{"id":"4","parents":[]},"eventTime":1794073890700,"message":"Compiled training-build","status":1,"dataKind":"compile-report","data":{"target":{"uri":"file:/home/adrian/Documentos/uni/BigData/cluster/training/project/#training-build/Compile"},"errors":0,"warnings":0,"time":3,"noOp":true}})
+[debug]     Load.loadUnit: plugins took 419.342546ms
+[debug]     Load.loadUnit: defsScala took 0.003212ms
+[debug] [Loading] Scanning directory /home/adrian/Documentos/uni/BigData/cluster/training
+[debug]       Load.loadUnit: mkEval took 0.260649ms
+[debug] jsonRpcNotify: JsonRpcNotificationMessage(2.0, build/publishDiagnostics, {"textDocument":{"uri":"file:///home/adrian/Documentos/uni/BigData/cluster/training/build.sbt"},"buildTarget":{"uri":"file:/home/adrian/Documentos/uni/BigData/cluster/training/project/#training-build/Compile"},"diagnostics":[],"reset":true})
+[debug] jsonRpcNotify: JsonRpcNotificationMessage(2.0, build/publishDiagnostics, {"textDocument":{"uri":"file:///home/adrian/Documentos/uni/BigData/cluster/training/build.sbt"},"buildTarget":{"uri":"file:/home/adrian/Documentos/uni/BigData/cluster/training/project/#training-build/Compile"},"diagnostics":[],"reset":true})
+[debug] jsonRpcNotify: JsonRpcNotificationMessage(2.0, build/publishDiagnostics, {"textDocument":{"uri":"file:///home/adrian/Documentos/uni/BigData/cluster/training/build.sbt"},"buildTarget":{"uri":"file:/home/adrian/Documentos/uni/BigData/cluster/training/project/#training-build/Compile"},"diagnostics":[{"range":{"start":{"line":1,"character":0},"end":{"line":1,"character":8}},"severity":1,"source":"sbt","message":"Not found: hisBuild - did you mean ThisBuild?","relatedInformation":[]}],"reset":false})
+[debug] jsonRpcNotify: JsonRpcNotificationMessage(2.0, sbt/systemErr, [27,91,51,49,109,27,91,51,49,109,45,45,32,91,69,48,48,54,93,32,78,111,116,32,70,111,117,110,100,32,69,114,114,111,114,58,32,47,104,111,109,101,47,97,100,114,105,97,110,47,68,111,99,117,109,101,110,116,111,115,47,117,110,105,47,66,105,103,68,97,116,97,47,99,108,117,115,116,101,114,47,116,114,97,105,110,105,110,103,47,98,117,105,108,100,46,115,98,116,58,50,58,48,32,27,91,48,109,27,91,48,109,10,27,91,51,49,109,50,32,124,27,91,48,109,104,105,115,66,117,105,108,100,32,47,32,118,101,114,115,105,111,110,32,58,61,32,27,91,51,50,109,34,48,46,49,46,48,34,27,91,48,109,10,27,91,51,49,109,27,91,51,49,109,32,32,124,27,91,48,109,94,94,94,94,94,94,94,94,27,91,48,109,10,27,91,51,49,109,32,32,124,27,91,48,109,78,111,116,32,102,111,117,110,100,58,32,104,105,115,66,117,105,108,100,32,45,32,100,105,100,32,121,111,117,32,109,101,97,110,32,84,104,105,115,66,117,105,108,100,63,10,27,91,51,49,109,32,32,124,27,91,48,109,10,27,91,51,49,109,32,32,124,27,91,48,109,32,108,111,110,103,101,114,32,101,120,112,108,97,110,97,116,105,111,110,32,97,118,97,105,108,97,98,108,101,32,119,104,101,110,32,99,111,109,112,105,108,105,110,103,32,119,105,116,104,32,96,45,101,120,112,108,97,105,110,96,10])
+[debug] jsonRpcNotify: JsonRpcNotificationMessage(2.0, build/publishDiagnostics, {"textDocument":{"uri":"file:///home/adrian/Documentos/uni/BigData/cluster/training/build.sbt"},"buildTarget":{"uri":"file:/home/adrian/Documentos/uni/BigData/cluster/training/project/#training-build/Compile"},"diagnostics":[{"range":{"start":{"line":1,"character":0},"end":{"line":1,"character":8}},"severity":1,"source":"sbt","message":"Not found: hisBuild - did you mean ThisBuild?","relatedInformation":[]}],"reset":true})
+[debug] jsonRpcNotify: JsonRpcNotificationMessage(2.0, sbt/exec, {"status":"Queued","channelName":"network-2","execId":"59fed5a2-707d-46b8-85ac-586ce91f29cf","commandQueue":[],"message":"waiting for: loadp"})
