@@ -114,13 +114,6 @@ def build_index(
     save_sec = time.time() - t_save
     print(f"INDEX: guardado en {save_sec:.2f} s")
 
-    # Si existe el vectorizador del modelo de prueba, copiarlo para inferencia
-    vec_joblib = embeddings_dir / "vectorizer.joblib"
-    if vec_joblib.exists():
-        import shutil
-
-        shutil.copy2(vec_joblib, out_dir / "vectorizer.joblib")
-
     # Guardar metadatos del índice
     import json
 
@@ -131,7 +124,11 @@ def build_index(
         "embeddings_source": str(embeddings_dir),
         "build_time_sec": round(time.time() - t0, 2),
         "peak_ram_mb": round(proc.memory_info().rss / (1024**2), 2),
+        "model_name": meta["model_name"],
+        "metric": meta["metric"],
+        "normalized": meta["normalized"],
     }
+
     with open(out_dir / "index_meta.json", "w", encoding="utf-8") as f:
         json.dump(index_meta, f, indent=2)
 

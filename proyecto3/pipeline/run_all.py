@@ -51,193 +51,18 @@ def parse_bool(value):
 # ML-01: EXPERIMENTOS DE EMBEDDINGS
 # ============================================================
 
-
-# ============================================================
-# ML-01: EXPERIMENTOS DE EMBEDDINGS
-# ============================================================
-
-def run_ml01_experiments():
+def execute_ml01():
     """
-    Ejecuta el flujo experimental completo de ML-01:
+    Ejecuta ML-01 desde su módulo independiente.
 
-    1. Preparación del corpus.
-    2. Generación y comparación de embeddings.
-    3. Generación de candidatos para revisión manual.
-    4. Evaluación de relevancia semántica.
-    5. Selección del modelo ganador.
-
-    IMPORTANTE:
-    - Los candidatos solamente se generan si el CSV no existe.
-    - Si se genera un CSV nuevo, ML-01 se detiene para permitir
-      la revisión manual de las etiquetas.
-    - Nunca se sobrescribe automáticamente un CSV existente.
+    Devuelve:
+        True: ML-01 terminó correctamente.
+        False: ML-01 quedó pendiente de revisión manual.
     """
 
-    from pipeline.embeddings import (
-        prepare_corpus,
-        model_comparison,
-        generate_relevance_candidates,
-        relevance_evaluation,
-        model_selection,
-    )
+    from pipeline.ml01 import main
 
-    print("\n" + "=" * 75)
-    print("INICIO DEL FLUJO EXPERIMENTAL ML-01")
-    print("=" * 75)
-
-    # --------------------------------------------------------
-    # Función auxiliar para medir cada etapa
-    # --------------------------------------------------------
-
-    def execute_step(step_name, function):
-        print("\n" + "-" * 75)
-        print(step_name)
-        print("-" * 75)
-
-        start_time = time.time()
-
-        function()
-
-        elapsed = time.time() - start_time
-
-        print(f"\nEtapa completada en {elapsed:.2f} segundos.")
-
-    # --------------------------------------------------------
-    # 1. Preparación del corpus
-    # --------------------------------------------------------
-
-    execute_step(
-        "ML-01 / 1. PREPARACIÓN DEL CORPUS",
-        prepare_corpus.main,
-    )
-
-    # --------------------------------------------------------
-    # 2. Generación y comparación de modelos
-    # --------------------------------------------------------
-
-    execute_step(
-        "ML-01 / 2. GENERACIÓN Y COMPARACIÓN DE MODELOS",
-        model_comparison.main,
-    )
-
-    # --------------------------------------------------------
-    # 3. Generación y revisión manual de candidatos
-    # --------------------------------------------------------
-
-    candidates_path = Path(model_selection.CANDIDATES_PATH)
-
-    if not candidates_path.is_file():
-
-        print("\n" + "-" * 75)
-        print("ML-01 / 3. GENERACIÓN DE CANDIDATOS")
-        print("-" * 75)
-
-        generate_relevance_candidates.main()
-
-        if not candidates_path.is_file():
-            raise FileNotFoundError(
-                "La generación de candidatos terminó, "
-                "pero no se encontró el archivo esperado:\n"
-                f"{candidates_path}"
-            )
-
-        print("\n" + "=" * 75)
-        print("REVISIÓN MANUAL PENDIENTE")
-        print("=" * 75)
-
-        print(
-            "\nSe generó el archivo de candidatos correctamente:"
-        )
-        print(candidates_path)
-
-        print(
-            "\nDebes abrir el CSV y completar manualmente "
-            "la columna 'relevance'."
-        )
-
-        print(
-            "\nUna vez terminada la revisión, vuelve a ejecutar "
-            "ML-01 para continuar con los experimentos."
-        )
-
-        return False
-
-    print("\nArchivo de candidatos encontrado:")
-    print(candidates_path)
-
-    # --------------------------------------------------------
-    # 4. Comprobar que las etiquetas estén completas
-    # --------------------------------------------------------
-
-    candidates_df = pd.read_csv(
-        candidates_path,
-        encoding="utf-8-sig",
-    )
-
-    if "relevance" not in candidates_df.columns:
-        raise ValueError(
-            "El archivo de candidatos no contiene "
-            "la columna obligatoria 'relevance'."
-        )
-
-    missing_labels = (
-        candidates_df["relevance"].isna()
-        | candidates_df["relevance"].astype(str).str.strip().eq("")
-    )
-
-    if missing_labels.any():
-
-        pending = int(missing_labels.sum())
-
-        print("\n" + "=" * 75)
-        print("REVISIÓN MANUAL INCOMPLETA")
-        print("=" * 75)
-
-        print(
-            f"\nFaltan {pending} etiquetas de relevancia "
-            f"de un total de {len(candidates_df)} candidatos."
-        )
-
-        print(
-            "\nCompleta la columna 'relevance' en el CSV "
-            "y vuelve a ejecutar ML-01."
-        )
-
-        print(
-            "\nNo se sobrescribirá el archivo existente."
-        )
-
-        return False
-
-    print(
-        f"\nEtiquetas manuales completas: "
-        f"{len(candidates_df)} candidatos."
-    )
-
-    # --------------------------------------------------------
-    # 5. Evaluación de relevancia semántica
-    # --------------------------------------------------------
-
-    execute_step(
-        "ML-01 / 4. EVALUACIÓN Y VALIDACIÓN DE RELEVANCIA",
-        relevance_evaluation.main,
-    )
-
-    # --------------------------------------------------------
-    # 6. Selección final del modelo
-    # --------------------------------------------------------
-
-    execute_step(
-        "ML-01 / 5. SELECCIÓN DEL MODELO",
-        model_selection.main,
-    )
-
-    print("\n" + "=" * 75)
-    print("FLUJO EXPERIMENTAL ML-01 COMPLETADO")
-    print("=" * 75)
-
-    return True
-
+    return main()
 
 
 # ============================================================
@@ -650,8 +475,11 @@ def run_pipeline(
     # ML-01: FLUJO EXPERIMENTAL COMPLETO
     # ========================================================
 
+    ml01_completed = True
+
     if run_ml01:
-        run_ml01_experiments()
+
+        ml01_completed = execute_ml01()
 
     else:
         print("\nML-01: omitido por configuración.")
@@ -663,9 +491,18 @@ def run_pipeline(
     total_time = time.time() - t_global
 
     print("\n" + "=" * 75)
-    print(
-        f"RUN_ALL: pipeline finalizado con éxito en {total_time:.2f} s"
-    )
+
+    if ml01_completed:
+        print(
+            f"RUN_ALL: pipeline finalizado con éxito en {total_time:.2f} s"
+        )
+    else:
+        print(
+            "RUN_ALL: DATA finalizada, pero ML-01 quedó pendiente "
+            "de revisión manual."
+        )
+        print(f"Tiempo total: {total_time:.2f} s")
+
     print("=" * 75)
 
 

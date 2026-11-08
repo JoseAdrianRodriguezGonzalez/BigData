@@ -1,13 +1,13 @@
 """Seleccion final del modelo de embeddings mediante matriz ponderada."""
 
 import time
-from pathlib import Path
-
+import json
 import numpy as np
 import pandas as pd
-
+from pathlib import Path
+from datetime import datetime, timezone
+from pipeline.paths import ARTIFACTS_DIR
 from pipeline.embeddings.config import CANDIDATE_MODELS, RESULTS_DIR
-
 
 # ============================================================
 # CONFIGURACION
@@ -18,6 +18,7 @@ MODELS_DIR = RESULTS_DIR / "models"
 
 CANDIDATES_PATH = EVALUATION_DIR / "relevance_candidates.csv"
 OUTPUT_PATH = EVALUATION_DIR / "model_selection_matrix.csv"
+SELECTED_MODEL_PATH = ARTIFACTS_DIR / "embedding_model.json"
 
 TOP_K = 5
 SEARCH_REPETITIONS = 20
@@ -389,6 +390,70 @@ def build_selection_matrix(candidates, model_names):
 
 
 # ============================================================
+# PERSISTENCIA DEL MODELO SELECCIONADO
+# ============================================================
+
+def save_selected_model(winner):
+    """
+    Guarda la configuración del modelo ganador de ML-01.
+
+    Esta información será consumida posteriormente por ML-02.
+    """
+
+    model_name = str(winner["model_name"])
+
+    # Recuperar la configuración original del modelo.
+    model_config = next(
+        (
+            model
+            for model in CANDIDATE_MODELS
+            if model.name == model_name
+        ),
+        None,
+    )
+
+    if model_config is None:
+        raise ValueError(
+            f"No se encontró la configuración del modelo: {model_name}"
+        )
+
+    selected_model = {
+        "model_name": model_config.name,
+        "model_id": model_config.model_id,
+        "dimension": int(model_config.expected_dimension),
+        "normalized": True,
+        "metric": "cosine",
+        "query_prefix": model_config.query_prefix,
+        "document_prefix": model_config.document_prefix,
+        "final_score": float(winner["final_score"]),
+        "selected_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+    SELECTED_MODEL_PATH.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    # Escritura temporal para evitar dejar un JSON incompleto.
+    temporary_path = SELECTED_MODEL_PATH.with_suffix(".tmp")
+
+    with temporary_path.open("w", encoding="utf-8") as file:
+        json.dump(
+            selected_model,
+            file,
+            ensure_ascii=False,
+            indent=4,
+        )
+
+    temporary_path.replace(SELECTED_MODEL_PATH)
+
+    print("\nConfiguración del modelo ganador guardada en:")
+    print(SELECTED_MODEL_PATH)
+
+    return selected_model
+
+
+# ============================================================
 # EJECUCION
 # ============================================================
 
@@ -496,6 +561,68 @@ def main():
 
     print(f"\nMatriz guardada en:\n{OUTPUT_PATH}")
 
+    # --------------------------------------------------------
+    # 7. GUARDAR CONFIGURACION DEL MODELO GANADOR
+    # --------------------------------------------------------
+
+    selected_model = save_selected_model(winner)
+
+    print("\n" + "=" * 75)
+    print("CONFIGURACION DISPONIBLE PARA ML-02")
+    print("=" * 75)
+
+    print(
+        json.dumps(
+            selected_model,
+            ensure_ascii=False,
+            indent=4,
+        )
+    )
+
+    return selected_model
+
 
 if __name__ == "__main__":
     main()
+
+
+#(uni) ruve1@RUVELAPTOP:/mnt/c/Users/ruve1/Desktop/Abi/Universidad/7mo_semestre/Grandes_Volumenes_Datos/proyecto3$ python -m pipeline.embeddings.model_selection
+#===========================================================================
+#SELECCION FINAL DEL MODELO DE EMBEDDINGS - ML-01
+#===========================================================================
+#Validacion de etiquetas: correcta.
+
+#Consultas: 18
+#Candidatos: 578
+#Modelos: 4
+#Midiendo busqueda: minilm_multilingual
+#Midiendo busqueda: multilingual_e5_small
+#Midiendo busqueda: multilingual_e5_base
+#Midiendo busqueda: bge_m3
+
+#===========================================================================
+#MATRIZ DE DECISION PONDERADA
+#===========================================================================
+# position            model_name precision_at_5 recall_at_5    mrr ndcg_at_5 quality_score generation_score search_score memory_score dimension_score quality_weighted generation_weighted search_weighted memory_weighted dimension_weighted final_score
+#        1   minilm_multilingual         0.8889      0.1627 0.9556    0.7886        6.9895          10.0000      10.0000      10.0000         10.0000           4.1937              1.5000          1.0000          1.0000             0.5000      8.1937
+#        2 multilingual_e5_small         0.9000      0.1665 0.9722    0.8163        7.1374           9.9922       8.6322       8.0277         10.0000           4.2825              1.4988          0.8632          0.8028             0.5000      7.9473
+#        3  multilingual_e5_base         0.8111      0.1498 0.9074    0.7013        6.4239           7.4847       7.2916       6.7115          4.6000           3.8544              1.1227          0.7292          0.6712             0.2300      6.6074
+#        4                bge_m3         0.9667      0.1790 1.0000    0.9171        7.6570           1.0000       1.0000       1.0000          1.0000           4.5942              0.1500          0.1000          0.1０００             ０.０５００      4.９９４２
+
+#===========================================================================
+#DATOS DE RENDIMIENTO Y RECURSOS
+#===========================================================================
+#           model_name generation_seconds search_ms_per_query  ram_mb  dimension
+#  minilm_multilingual            284.303              2.6420 1718.55        384
+#multilingual_e5_small            286.326              2.8430 2347.79        384
+# multilingual_e5_base            936.560              3.0400 2767.72        768
+#               bge_m3           2618.164              3.9644 4589.94       1024
+
+#===========================================================================
+#MODELO SELECCIONADO
+#===========================================================================
+#Modelo: minilm_multilingual
+#Puntuacion final: 8.1937 / 10
+
+#Matriz guardada en:
+#/mnt/c/Users/ruve1/Desktop/Abi/Universidad/7mo_semestre/Grandes_Volumenes_Datos/proyecto3/experiments/embeddings/results/evaluation/model_selection_matrix.csv
