@@ -26,9 +26,10 @@ def alpha_cronbach(ratings):
     """
     Calcula el alfa de Cronbach.
     raitings: lista de listas, donde cada sublista representa las calificaciones de un evaluador para diferentes elementos.
+    edit: se cambio a la matriz transpuesta por el como se esta usando
     """
 
-    data = pd.DataFrame(ratings)
+    data = pd.DataFrame(ratings).T
 
     alfa, ci = pg.cronbach_alpha(data=data)
 
