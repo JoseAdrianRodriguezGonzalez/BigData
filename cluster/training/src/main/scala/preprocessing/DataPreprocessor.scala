@@ -33,7 +33,7 @@ object DataPreprocessor {
   }
   def ExplainedVariance(data: DataFrame, model: PCAModel): Unit = {
     data.select("inputsPCA", "label").show(5, false)
-    println(s"Explained variance: ${pcaModel.explainedVariance.toArray.sum}")
+    println(s"Explained variance: ${model.explainedVariance.toArray.sum}")
 
   }
 
