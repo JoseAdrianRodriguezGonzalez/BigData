@@ -56,11 +56,8 @@ object Main {
 
       trainVector = DataPreprocessor
         .toVector(datasets.train)
-        .persist(StorageLevel.MEMORY_AND_DISK)
-
       validationVector = DataPreprocessor
         .toVector(datasets.validation)
-        .persist(StorageLevel.MEMORY_AND_DISK)
 
       // Materialize cached datasets
       println(s"Train samples: ${trainVector.count()}")
@@ -79,11 +76,11 @@ object Main {
 
       trainPCA = DataPreprocessor
         .transform(pcaModel, trainVector)
-        .persist(StorageLevel.MEMORY_AND_DISK)
+        .persist(StorageLevel.DISK_ONLY)
 
       validationPCA = DataPreprocessor
         .transform(pcaModel, validationVector)
-        .persist(StorageLevel.MEMORY_AND_DISK)
+        .persist(StorageLevel.DISK_ONLY)
 
       println(s"Train PCA samples: ${trainPCA.count()}")
       println(s"Validation PCA samples: ${validationPCA.count()}")
@@ -91,8 +88,6 @@ object Main {
       DataPreprocessor.ExplainedVariance(trainPCA, pcaModel)
 
       // The original vector representations are no longer needed.
-      trainVector.unpersist(blocking = true)
-      validationVector.unpersist(blocking = true)
 
       trainVector = null
       validationVector = null
@@ -205,12 +200,6 @@ object Main {
       // --------------------------------------------------
 
       println("\n========== RESOURCE CLEANUP ==========")
-
-      if (trainVector != null)
-        trainVector.unpersist(blocking = true)
-
-      if (validationVector != null)
-        validationVector.unpersist(blocking = true)
 
       if (trainPCA != null)
         trainPCA.unpersist(blocking = true)
