@@ -4,8 +4,6 @@ pandas>=2.3.3
 scikit-learn>=1.7.2
 seaborn>=0.13.2
 ftfy==6.3.1
-pyarrow
-sentence-transformers
-torch
-faiss-cpu
-chromadb
+pyarrow==26.0.1
+sentence-transformers==6.2.0
+torch==2.13.0+cu130

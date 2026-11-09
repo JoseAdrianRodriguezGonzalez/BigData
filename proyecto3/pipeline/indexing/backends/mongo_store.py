@@ -438,9 +438,6 @@ class MongoVectorStore(VectorStore):
 
         col = self._get_collection()
 
-        if col.count_documents({}) == 0:
-            return []
-
         # Traducir filtros a sintaxis de MongoDB Atlas.
         clauses = []
 
@@ -451,7 +448,7 @@ class MongoVectorStore(VectorStore):
                     if isinstance(condition, dict) and "$gte" in condition:
                         clauses.append({
                             "polarity": {
-                                "$gte": int(condition["$gte"])
+                                "$gte": condition["$gte"]
                             }
                         })
 
@@ -459,7 +456,7 @@ class MongoVectorStore(VectorStore):
                         condition, bool
                     ):
                         clauses.append({
-                            "polarity": {"$eq": int(condition)}
+                            "polarity": {"$eq": condition}
                         })
 
                     else:
