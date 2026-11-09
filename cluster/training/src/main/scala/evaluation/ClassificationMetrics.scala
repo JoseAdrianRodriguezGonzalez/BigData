@@ -12,19 +12,21 @@ object ClassificationMetrics {
       predictions: DataFrame,
       modelName: String
   ): ClassificationResult = {
-
-    // Matriz de confusión agregada
-    val confusion = predictions
+    val confusionRows = predictions
+      .select(
+        col("label").cast("double").as("label"),
+        col("prediction").cast("double").as("prediction")
+      )
       .groupBy("label", "prediction")
       .count()
       .collect()
-      .map { row =>
-        (
-          row.getAs[Double]("label"),
-          row.getAs[Double]("prediction")
-        ) -> row.getAs[Long]("count")
-      }
-      .toMap
+    // Matriz de confusión agregada
+    val confusion = confusionRows.map { row =>
+      val actual = row.getAs[Number]("label").doubleValue()
+      val predicted = row.getAs[Number]("prediction").doubleValue()
+      val count = row.getAs[Number]("count").longValue()
+      ((actual, predicted), count)
+    }.toMap
 
     def get(actual: Double, predicted: Double): Long = {
       confusion.getOrElse((actual, predicted), 0L)
