@@ -308,3 +308,161 @@ cat ~/prueba_cluster.txt
 ```
 Con estos simples pasos, puedes verficar todas las capas de OSI. Y esto se deb de realizar en cada ordenador para validar que si este funcionando todo correctamente. Los comandos casi que se repiten, solamente tener la consideración del manejador de daemons de gentoo o de distros que no usen systemd, sin embargo, lo demás, se mantiene intacto.
 
+>[!CAUTION]
+> Estas pruebas pueden realizarse sin ningun problema en alguna distribución que maneje Windows, sin embargo, para tener la mism compatilibdad sería necesario que tenga en funcionamiento el WSL, con la distribución de preferencia, y configurar la conexión entre la virtual de WSL, y la red real de Windows. Esto será descrito en más detalle 
+
+
+# Puesta en escena del cluster con una ejecucion en Spark.
+
+Ya después de haber hecho estas pruebas de comprobación, compatibilidad y de validación de capas, ahora es posible realizar una ejecución apropiada del cluster con el conjunto de datos **epsilon**
+Sin embargo, para realizar esto, debemos de tener en todas las computadoras workers, Spark y Java 21, no es necesario tener coursier ni scala, ya que el nodo maestro, compilará una versión en un archivo `.jar`, y se lo enviara a los demas nodos. Sin embargo, algo que tambien si es necesario es un lugar donde los workers puedan leer el conjunto de datos, y para esto, existen dos metodologias, por medio de NFS o HDFS, sera discutido esto posteriormente
+
+Si bien, por el proyecto 2, los integrantes del equipo deben de tener las mismas caracteristicas de instalacion hasta de scala, aquí se describirá el proceso para computadoras que no hayan colaborado en el proyecto 2 y no tengan idea de scala, java y spark. Sin embargo, debo de dar un gran parentesis, ya que al haber colaborado en el proyecto 2, nunca instalaron spark sino solamente lo tienen por el entorno de `sbt`, por lo que para la ejecucion de este programa, va a ser necesario que solamnete sigas el paso inicial, descrito en este de **arch**, es que el tutorial para instalar spark para todas las distros y a su vez, el que añaas `$SPARK_HOME`,`$PATH` `$JAVA_HOME` al .bashrc que esos pasos se encuentran en el tercer paso realizado por `Arch` y que es universal siempre y cuando tu shell sea **bash**. 
+```bash
+echo "$SHELL"
+```
+Con esto, se juntarán las distribuciones anteriormente descritas, _arch_,_gentoo_, _nixos_
+
+## Arch linux 
+
+```bash 
+mkdir -p ~/software
+cd ~/software
+
+wget https://archive.apache.org/dist/spark/spark-3.5.1/spark-3.5.1-bin-hadoop3.tgz
+
+tar -xzf spark-3.5.1-bin-hadoop3.tgz
+ln -s ~/software/spark-3.5.1-bin-hadoop3 ~/spark
+```
+
+Finalmente, con esto, tendras accesible spark. Ahora, para instalar la versión de java en arch, se hace lo siguiente 
+```bash
+sudo pacman -S jdk21-openjdk
+```
+Con esto, puedes descargar el java development kit junto al compilador.
+Y finalmente, se deben de añadir las siguientes variables de entorno 
+
+```bash 
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+export SPARK_HOME="$HOME/spark"
+
+export PATH="$JAVA_HOME/bin:$SPARK_HOME/bin:$SPARK_HOME/sbin:$PATH"
+```
+
+ESto puede variar dependiendo de las shell que se use, ya que si se usa fish, por lo general, tiene otro lenguaje para definir variables y el archivo de configuracion esta almacenado en otro lugar, sin embargo, al final del dia se reinica con el comando `source`.
+
+## NixOS 
+
+Abrimos el archivo de configuracion 
+```bash
+sudo nvim /etc/nixos/configuration.nix
+```
+
+Dentro de la configuracion principal agrega 
+```bash 
+{
+  environment.systemPackages = with pkgs; [
+    jdk21
+  ];
+
+  services.openssh.enable = true;
+}
+```
+
+Y con esto, y haciendo las mismas configuraciones para la isntalacion en spark en arch, funcionara .
+Finalmente, se agregan las siguientes variables de entorno 
+```bash 
+export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(which java)")")")"
+
+export SPARK_HOME="$HOME/spark"
+
+export PATH="$JAVA_HOME/bin:$SPARK_HOME/bin:$SPARK_HOME/sbin:$PATH"
+```
+
+## Gentoo
+
+Con gentoo si se debe de tener mas cuidado, sobre todo por la version que se tenega en el arbol de versionado, y es aqui donde puede cambiar un poquito la forma en como se debe de instalar.
+```bash
+sudo emerge --ask dev-java/openjdk-bin:21 
+```
+
+COn gentoo, para saber dopnde esta el `$JAVA_HOME`, se utiliza el siguiente comando 
+```bash
+java-config -O 
+```
+
+Y arroja `/opt/openjdk-bin-21.0.12.1_p1`
+El asunto con spark, es que necesita que se configue un hostname, y si se hace ua instalacion manual de gentoo, por lo general, no lo tendra, asi que tendra que 
+
+```bash 
+sudo nano /etc/conf.d/hostname
+hostname="gentoo"
+```
+
+Dentro del archivo escribe el nombre de tu host y luego 
+
+```bash
+sudo nano /etc/hosts 
+```
+
+Buscas donde diga algo de localhost y en 
+
+```bash 
+127.0.1.1 gentoo 
+```
+
+Donde este esa direccion de IP, colocas el nombre de tu host
+Con eso, ya no se tendria problema por spark 
+
+### Preparacion y definicion de entorno 
+Primero, en cada uno de los workers debes de realizar lo siguiente 
+```bash
+mkdir -p ~/spark-work
+mkdir -p ~/spark-local
+```
+Luego, creas el archivo de entorno de spark 
+```bash
+cp "$SPARK_HOME/conf/spark-env.sh.template" "$SPARK_HOME/conf/spark-env.sh"
+```
+
+Lo editas 
+```bash
+nano "$SPARK_HOME/conf/spark-env.sh"
+```
+agregas al final 
+```bash 
+export JAVA_HOME="$JAVA_HOME"
+export SPARK_HOME="$HOME/spark"
+export SPARK_LOCAL_IP="IP_DEL_WORKER"
+export SPARK_WORKER_DIR="$HOME/spark-work"
+export SPARK_LOCAL_DIRS="$HOME/spark-local"
+export SPARK_WORKER_WEBUI_PORT=8081
+export SPARK_WORKER_CORES=4 
+export SPARK_WORKER_MEMORY=8g
+```
+
+Y haz ejecutable ese archivo 
+```bash 
+chmod +x "$SPARK_HOME/conf/spark-env.sh"
+``` 
+La cantidad de memoria que le asignes del worker, sera variable, osea, depende de los recursos que tengas en tu computadora, esto lo puse como un ejemplo. Al poner 4, indicas que se usen 4 hilos y en 8g, indicas que se usen 8 gb de ram.
+
+# Inicializacion del master 
+
+```bash
+"$SPARK_HOME/sbin/start-master.sh" \
+  --host 192.168.1.102 \
+  --port 7077 \
+  --webui-port 8080
+```
+
+Por lo tanto, la direccion del cluster serea 
+```bash 
+spark://192.168.1.102:7077
+```
+
+Para entrar, debes de ingresar a la siguiente URL si estas dentro de la misma red que el cluster
+```bash 
+http://192.168.1.102:8080/
+```
+
