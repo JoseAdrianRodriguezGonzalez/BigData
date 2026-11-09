@@ -451,18 +451,111 @@ La cantidad de memoria que le asignes del worker, sera variable, osea, depende d
 
 ```bash
 "$SPARK_HOME/sbin/start-master.sh" \
-  --host 192.168.1.102 \
+  --host IP_MASTER \
   --port 7077 \
   --webui-port 8080
 ```
 
 Por lo tanto, la direccion del cluster serea 
 ```bash 
-spark://192.168.1.102:7077
+spark://IP_MASTER:7077
 ```
 
 Para entrar, debes de ingresar a la siguiente URL si estas dentro de la misma red que el cluster
 ```bash 
-http://192.168.1.102:8080/
+http://IP_MASTER:8080/
 ```
+
+
+Para inicializar cada worker basta con solo poner 
+
+
+```bash
+"$SPARK_HOME/sbin/start-worker.sh" \
+  spark://IP_MASTER:7077 \
+
+```
+
+Para detener un nodo trabajador, basta con hacer 
+
+```bash
+"$SPARK_HOME/sbin/stop-worker.sh" 
+```
+
+Y aqui detenemos al nodo maestro
+
+```bash
+"$SPARK_HOME/sbin/stop-master.sh" 
+```
+
+## Preparacion de jar 
+Para poder usar el jar,necesitas hacer lo siguiente 
+```bash 
+sbt compile 
+sbt package 
+ls training/target/out/jvm/scala-2.12.18/training
+training_2.12-0.1.0.jar
+```
+Y ese archivo ultimo es el que debe de aparecer
+
+Ahora, para pasar los datasets, necesitamos hacer ese paso extra que en el inicio se dijo, NFS nos ayudara en distribuir estos datasets sin tener que copiar manualmente en cada unio de los dispositivos, para eso, en el nodo master, se instala lo siguiente 
+```bash 
+sudo apt install nfs-kernel-server
+```
+Se prepara el directorio 
+```bash 
+sudo mkdir -p /srv/epsilon/datasets 
+sudo cp datasets/*.parquet /srv/epsilon/datasets 
+```
+Y exportamos el directorio 
+```bash 
+sudo nano /etc/exports 
+```
+Y se añade 
+```bash 
+/srv/epsilon/datasets 192.168.1.0/24(ro,sync,no_subtree_check)
+```
+Se aplica que solo lean, ya que no deben de modificar el archivo 
+
+Y finalmente, se aplica la configuracion 
+```bash 
+sudo exportfs -rav
+sudo systemctl enable --now nfs-kernel-server 
+sudo exportfs -v
+```
+
+Ahora, en cada computadora que no sea maestro, se debe de instalar `nfs-utils`
+### Debian 
+```bash
+sudo apt install nfs-utils 
+```
+### Arch 
+```bash
+sudo pacman -S nfs-utils
+```
+### Gentoo 
+```bash
+sudo emerge --ask net-fs/nfs-utils 
+```
+
+### Nix-os 
+Abre las configuraciones y en los paquetes del sistema agrega 
+```bash
+nfs-utils 
+```
+
+En los tres sistemas, realiza lo siguiente 
+```bash 
+sudo mkdir -p /mnt/epsilon/datasets
+sudo mount -t nfs -o ro,vers=4 192.168.1.102:/srv/epsilon/datasets /mnt/epsilon/datasets
+```
+
+
+Si se desea tambien tener eso en el worker del master 
+```bash 
+sudo mkdir -p /mnt/epsilon/datasets
+
+sudo mount --bind /srv/epsilon/datasets /mnt/epsilon/datasets
+```
+
 

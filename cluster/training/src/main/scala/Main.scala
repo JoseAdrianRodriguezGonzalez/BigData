@@ -8,13 +8,12 @@ import evaluation.ClassificationMetrics
 object Main {
 
   def main(args: Array[String]): Unit = {
-
-    val master = args.headOption.getOrElse("local[*]")
+    // local
+    // val master = args.headOption.getOrElse("local[*]")
 
     val spark = SparkSession
       .builder()
       .appName("EpsilonTraining")
-      .master(master)
       .getOrCreate()
 
     spark.sparkContext.setLogLevel("WARN")
