@@ -31,31 +31,55 @@ WEIGHTS = {
     "dimension": 0.05,
 }
 
-# Resultados medidos durante model_comparison.py
-# Tiempo de generacion en segundos y RAM en MB.
+# ============================================================
+# CARGA DE METRICAS DE RECURSOS
+# ============================================================
 
-RESOURCE_DATA = {
-    "minilm_multilingual": {
-        "generation_seconds": 284.303,
-        "ram_mb": 1718.55,
-        "dimension": 384,
-    },
-    "multilingual_e5_small": {
-        "generation_seconds": 286.326,
-        "ram_mb": 2347.79,
-        "dimension": 384,
-    },
-    "multilingual_e5_base": {
-        "generation_seconds": 936.560,
-        "ram_mb": 2767.72,
-        "dimension": 768,
-    },
-    "bge_m3": {
-        "generation_seconds": 2618.164,
-        "ram_mb": 4589.94,
-        "dimension": 1024,
-    },
-}
+def load_resource_data(model_names):
+    """Carga automaticamente las metricas de cada modelo."""
+
+    resource_data = {}
+
+    for model_name in model_names:
+        metrics_path = MODELS_DIR / model_name / "metrics.json"
+
+        if not metrics_path.exists():
+            raise FileNotFoundError(
+                f"No se encontro el archivo de metricas: {metrics_path}"
+            )
+
+        with open(metrics_path, "r", encoding="utf-8") as file:
+            metrics = json.load(file)
+
+        required_fields = [
+            "document_encoding_time_seconds",
+            "memory_after_encoding_mb",
+            "actual_dimension",
+        ]
+
+        missing_fields = [
+            field for field in required_fields
+            if field not in metrics
+        ]
+
+        if missing_fields:
+            raise ValueError(
+                f"Faltan metricas en {metrics_path}: {missing_fields}"
+            )
+
+        resource_data[model_name] = {
+            "generation_seconds": float(
+                metrics["document_encoding_time_seconds"]
+            ),
+            "ram_mb": float(
+                metrics["memory_after_encoding_mb"]
+            ),
+            "dimension": int(
+                metrics["actual_dimension"]
+            ),
+        }
+
+    return resource_data
 
 
 # ============================================================
@@ -313,18 +337,18 @@ def build_selection_matrix(candidates, model_names):
         on="model_name",
     )
 
-    matrix["generation_seconds"] = matrix[
-        "model_name"
-    ].map(
-        lambda name: RESOURCE_DATA[name]["generation_seconds"]
+    resource_data = load_resource_data(model_names)
+
+    matrix["generation_seconds"] = matrix["model_name"].map(
+        lambda name: resource_data[name]["generation_seconds"]
     )
 
     matrix["ram_mb"] = matrix["model_name"].map(
-        lambda name: RESOURCE_DATA[name]["ram_mb"]
+        lambda name: resource_data[name]["ram_mb"]
     )
 
     matrix["dimension"] = matrix["model_name"].map(
-        lambda name: RESOURCE_DATA[name]["dimension"]
+        lambda name: resource_data[name]["dimension"]
     )
 
     # Puntuaciones de eficiencia: menor costo es mejor.
