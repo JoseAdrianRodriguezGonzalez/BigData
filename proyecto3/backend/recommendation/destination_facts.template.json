@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "notes": "Plantilla versionada de investigación: facts vacío significa sin verificar, NO ausencia del atributo. Se puede rellenar aquí y compartir por Git; no contiene afirmaciones turísticas precargadas.",
+  "destinations": [
+    {"destination_id": "dest_001", "town_id": "Ajijic", "town_name": "Ajijic", "region": "Jalisco", "facts": []},
+    {"destination_id": "dest_003", "town_id": "Bacalar", "town_name": "Bacalar", "region": "QuintanaRoo", "facts": []},
+    {"destination_id": "dest_008", "town_id": "Creel", "town_name": "Creel", "region": "Chihuahua", "facts": []},
+    {"destination_id": "dest_018", "town_id": "Mazunte", "town_name": "Mazunte", "region": "Oaxaca", "facts": []},
+    {"destination_id": "dest_024", "town_id": "Real_de_Catorce", "town_name": "Real de Catorce", "region": "San_Luis_Potosi", "facts": []},
+    {"destination_id": "dest_025", "town_id": "San_Cristobal_de_las_Casas", "town_name": "San Cristóbal de las Casas", "region": "Chiapas", "facts": []},
+    {"destination_id": "dest_027", "town_id": "Tapalpa", "town_name": "Tapalpa", "region": "Jalisco", "facts": []},
+    {"destination_id": "dest_032", "town_id": "Tequila", "town_name": "Tequila", "region": "Jalisco", "facts": []},
+    {"destination_id": "dest_036", "town_id": "Tulum", "town_name": "Tulum", "region": "QuintanaRoo", "facts": []},
+    {"destination_id": "dest_037", "town_id": "Valladolid", "town_name": "Valladolid", "region": "Yucatan", "facts": []}
+  ]
+}

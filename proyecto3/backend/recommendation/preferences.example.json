@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "original_query": "Quiero playas cálidas chidas",
+  "preferences": [
+    {
+      "id": "p1",
+      "category": "paisaje",
+      "attribute": "playa",
+      "polarity": "positive",
+      "requirement": "flexible",
+      "weight": 1.0,
+      "original_text": "playas"
+    },
+    {
+      "id": "p2",
+      "category": "clima",
+      "attribute": "calido",
+      "polarity": "positive",
+      "requirement": "flexible",
+      "weight": 1.0,
+      "original_text": "cálidas"
+    }
+  ],
+  "locations": [],
+  "excluded_destinations": [],
+  "unresolved": [
+    {"original_text": "chidas", "reason": "Expresión subjetiva; no se asignó un atributo"}
+  ]
+}
