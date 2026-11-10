@@ -31,3 +31,6 @@ env/
 # Archivos del sistema
 .DS_Store
 Thumbs.db
+borrar/
+experiments/llm01_outputs/
+__pycache__/
