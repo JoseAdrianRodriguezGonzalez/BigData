@@ -4,9 +4,8 @@
 
 `backend/recommendation/destination_facts.template.json` contiene el catálogo
 de los 40 destinos con IDs y regiones alineados al mapa del proyecto. Los
-destinos con fuentes localizadas tienen hechos candidatos respaldados por
-páginas de SECTUR; 11 todavía tienen `facts: []` porque no se localizó una
-fuente adecuada. Los 109 hechos actuales llevan
+40 destinos tienen al menos un hecho candidato respaldado por páginas de
+SECTUR; hay 146 hechos candidatos en total. Todos llevan
 `review_status: needs_human_review` y **no deben alimentar el ranking todavía**.
 La página puede referirse a la región o municipio, estar desactualizada o no
 respaldar la etiqueta taxonómica exacta: revisar individualmente afirmación,
@@ -42,7 +41,7 @@ estructura, NO un hecho demostrado):
 
 ## Consultas sintéticas
 
-`tests/fixtures/synthetic_queries.json` contiene 100 consultas y contratos
+`tests/fixtures/synthetic_queries.json` contiene 110 consultas y contratos
 esperados propuestos para revisión humana. Son casos de prueba, **no reseñas**;
 no se mezclan con REST-MEX ni se usan como evidencia de destinos. Incluyen
 lenguaje coloquial, ambigüedades, restricciones y contradicciones. Las groserías
@@ -50,6 +49,11 @@ y los intensificadores no tienen una interpretación fija: el contexto puede
 aclarar polaridad o alcance, pero no autoriza a inventar atributos. El corpus no
 es un contrato aprobado ni todas sus etiquetas necesariamente pasan el
 validador actual; sirve para especificar comportamiento y detectar diferencias.
+Los casos q101–q110 contemplan «vale la pena» según el contexto: puede expresar
+una pregunta valorativa o una evaluación de una experiencia. No equivale por sí
+solo a calidad, precio, un atributo turístico ni una exclusión. Las consultas
+por un destino concreto o comparaciones no tienen representación específica en
+el contrato actual y se conservan como no resueltas para revisión con LLM-02.
 
 ## Preferencias estructuradas (REC-01, propuesta inicial)
 

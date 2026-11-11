@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "notes": "Investigación candidata basada en páginas oficiales de SECTUR abiertas el 2026-11-10. Todos los hechos conservan needs_human_review; las páginas oficiales pueden estar desactualizadas, mezclar municipio y región, o no respaldar la asignación taxonómica exacta. facts vacío significa desconocido, no ausencia. No usar en ranking hasta aprobación humana.",
+  "notes": "Investigación candidata basada en páginas oficiales de SECTUR consultadas entre 2026-11-09 y 2026-11-11. Todos los hechos conservan needs_human_review; las páginas oficiales pueden estar desactualizadas, mezclar municipio y región, o no respaldar la asignación taxonómica exacta. facts vacío significa desconocido, no ausencia. No usar en ranking hasta aprobación humana.",
   "destinations": [
     {
       "destination_id": "dest_001",
@@ -562,7 +562,53 @@
       "town_id": "Isla_Mujeres",
       "town_name": "Isla Mujeres",
       "region": "QuintanaRoo",
-      "facts": []
+      "facts": [
+        {
+          "feature_id":"paisaje:playa",
+          "status":"present",
+          "source_title":"Isla Mujeres, Quintana Roo",
+          "source_url":"https://www.gob.mx/sectur/articulos/isla-mujeres-quintana-roo-212545",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha enumera Playa Lancheros entre los atractivos.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"clima:calido",
+          "status":"present",
+          "source_title":"Isla Mujeres, Quintana Roo",
+          "source_url":"https://www.gob.mx/sectur/articulos/isla-mujeres-quintana-roo-212545",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha describe clima cálido con lluvias en verano; revisar periodo climatológico.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"gastronomia:mariscos",
+          "status":"present",
+          "source_title":"Isla Mujeres, Quintana Roo",
+          "source_url":"https://www.gob.mx/sectur/articulos/isla-mujeres-quintana-roo-212545",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha describe platillos a base de pescados y mariscos, incluido ceviche de caracol.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"actividades:aventura",
+          "status":"present",
+          "source_title":"Isla Mujeres, Quintana Roo",
+          "source_url":"https://www.gob.mx/sectur/articulos/isla-mujeres-quintana-roo-212545",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha menciona snorkel y buceo en arrecifes de la zona oeste; comprobar condiciones y vigencia.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"accesibilidad:ferry",
+          "status":"present",
+          "source_title":"Isla Mujeres, Quintana Roo",
+          "source_url":"https://www.gob.mx/sectur/articulos/isla-mujeres-quintana-roo-212545",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha describe el cruce en ferry desde Puerto Juárez; horarios y servicio deben actualizarse.",
+          "review_status":"needs_human_review"
+        }
+      ]
     },
     {
       "destination_id": "dest_014",
@@ -639,14 +685,97 @@
       "town_id": "Loreto",
       "town_name": "Loreto",
       "region": "Baja_CaliforniaSur",
-      "facts": []
+      "facts": [
+        {
+          "feature_id": "paisaje:playa",
+          "status": "present",
+          "source_title": "Loreto, Baja California Sur",
+          "source_url": "https://www.gob.mx/sectur/articulos/loreto-baja-california-sur-210374",
+          "verified_at": "2026-11-11",
+          "notes": "El pie de foto de la ficha identifica una playa en el Pueblo Mágico de Loreto.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:historia",
+          "status": "present",
+          "source_title": "Loreto, Baja California Sur",
+          "source_url": "https://www.gob.mx/sectur/articulos/loreto-baja-california-sur-210374",
+          "verified_at": "2026-11-11",
+          "notes": "La ficha presenta la Misión de Nuestra Señora de Loreto y el centro histórico como atractivos.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:montana",
+          "status": "present",
+          "source_title": "Loreto, Baja California Sur",
+          "source_url": "https://www.gob.mx/sectur/articulos/loreto-baja-california-sur-210374",
+          "verified_at": "2026-11-11",
+          "notes": "La ficha ubica la Sierra de la Giganta entre los atractivos del entorno; confirmar alcance geográfico.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:aventura",
+          "status": "present",
+          "source_title": "Loreto, Baja California Sur",
+          "source_url": "https://www.gob.mx/sectur/articulos/loreto-baja-california-sur-210374",
+          "verified_at": "2026-11-11",
+          "notes": "La ficha menciona buceo en el Parque Nacional Marino; atractivo regional sujeto a condiciones y vigencia.",
+          "review_status": "needs_human_review"
+        }
+      ]
     },
     {
       "destination_id": "dest_017",
       "town_id": "Malinalco",
       "town_name": "Malinalco",
       "region": "Estado_de_Mexico",
-      "facts": []
+      "facts": [
+        {
+          "feature_id":"clima:calido",
+          "status":"present",
+          "source_title":"Malinalco, Estado de México",
+          "source_url":"https://www.gob.mx/sectur/articulos/malinalco-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha describe clima cálido subhúmedo; revisar periodo de referencia.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"actividades:arqueologia",
+          "status":"present",
+          "source_title":"Malinalco, Estado de México",
+          "source_url":"https://www.gob.mx/sectur/articulos/malinalco-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha identifica la zona arqueológica de Malinalco en el Cerro de los Ídolos y enumera Cuauhtinchán.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"arquitectura:colonial",
+          "status":"present",
+          "source_title":"Malinalco, Estado de México",
+          "source_url":"https://www.gob.mx/sectur/articulos/malinalco-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha describe casonas coloniales en sus calles; no generalizar a todas las construcciones.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"gastronomia:comida_tradicional",
+          "status":"present",
+          "source_title":"Malinalco, Estado de México",
+          "source_url":"https://www.gob.mx/sectur/articulos/malinalco-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha describe la cocina local, incluyendo tacos de cecina con chorizo y trucha a la Malinalco.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"actividades:aventura",
+          "status":"present",
+          "source_title":"Malinalco, Estado de México",
+          "source_url":"https://www.gob.mx/sectur/articulos/malinalco-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha enumera escalada, parapente y rappel; comprobar oferta, ubicación y condiciones actuales.",
+          "review_status":"needs_human_review"
+        }
+      ]
     },
     {
       "destination_id": "dest_018",
@@ -697,7 +826,44 @@
       "town_id": "Metepec",
       "town_name": "Metepec",
       "region": "Estado_de_Mexico",
-      "facts": []
+      "facts": [
+        {
+          "feature_id":"arquitectura:colonial",
+          "status":"present",
+          "source_title":"Metepec, México",
+          "source_url":"https://www.gob.mx/sectur/articulos/metepec-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha clasifica el convento e iglesia franciscana del siglo XVI como edificios coloniales.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"actividades:vida_nocturna",
+          "status":"present",
+          "source_title":"Metepec, México",
+          "source_url":"https://www.gob.mx/sectur/articulos/metepec-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha describe vida nocturna activa; comprobar vigencia y alcance de la oferta.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"gastronomia:comida_tradicional",
+          "status":"present",
+          "source_title":"Metepec, México",
+          "source_url":"https://www.gob.mx/sectur/articulos/metepec-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha menciona la ensalada de plaza y tamales de charal como cocina de Metepec.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"gastronomia:bebidas",
+          "status":"present",
+          "source_title":"Metepec, México",
+          "source_url":"https://www.gob.mx/sectur/articulos/metepec-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha identifica la garañona como bebida típica.",
+          "review_status":"needs_human_review"
+        }
+      ]
     },
     {
       "destination_id": "dest_020",
@@ -792,14 +958,70 @@
       "town_id": "Parras",
       "town_name": "Parras de la Fuente",
       "region": "Coahuila",
-      "facts": []
+      "facts": [
+        {
+          "feature_id": "paisaje:desierto",
+          "status": "present",
+          "source_title": "Parras de la Fuente, Coahuila",
+          "source_url": "https://www.gob.mx/sectur/articulos/parras-de-la-fuente-coahuila",
+          "verified_at": "2026-11-11",
+          "notes": "La ficha describe Parras como oasis en medio del desierto; el atributo se refiere al entorno, no a toda la localidad.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:bebidas",
+          "status": "present",
+          "source_title": "Parras de la Fuente, Coahuila",
+          "source_url": "https://www.gob.mx/sectur/articulos/parras-de-la-fuente-coahuila",
+          "verified_at": "2026-11-11",
+          "notes": "La ficha describe su historia vitivinícola, viñedos y catas de vino; verificar disponibilidad actual.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:historia",
+          "status": "present",
+          "source_title": "Parras de la Fuente, Coahuila",
+          "source_url": "https://www.gob.mx/sectur/articulos/parras-de-la-fuente-coahuila",
+          "verified_at": "2026-11-11",
+          "notes": "La ficha describe calles históricas y la historia de la Vinícola San Lorenzo.",
+          "review_status": "needs_human_review"
+        }
+      ]
     },
     {
       "destination_id": "dest_023",
       "town_id": "Patzcuaro",
       "town_name": "Pátzcuaro",
       "region": "Michoacan",
-      "facts": []
+      "facts": [
+        {
+          "feature_id":"arquitectura:rustica",
+          "status":"present",
+          "source_title":"Pátzcuaro, Michoacán",
+          "source_url":"https://www.gob.mx/sectur/es/articulos/patzcuaro-michoacan-211530",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha menciona casas de adobe y teja; revisar si corresponden al concepto rústico y su alcance.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"actividades:historia",
+          "status":"present",
+          "source_title":"Pátzcuaro, Michoacán",
+          "source_url":"https://www.gob.mx/sectur/es/articulos/patzcuaro-michoacan-211530",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha enumera el Antiguo Colegio de San Nicolás y describe su historia y el museo de artes e industrias populares.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"gastronomia:comida_tradicional",
+          "status":"present",
+          "source_title":"Pátzcuaro, Michoacán",
+          "source_url":"https://www.gob.mx/sectur/es/articulos/patzcuaro-michoacan-211530",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha menciona productos michoacanos disponibles en la plaza, incluidos charales secos y corundas rellenas.",
+          "review_status":"needs_human_review"
+        }
+      ]
     },
     {
       "destination_id": "dest_024",
@@ -937,21 +1159,96 @@
       "town_id": "Taxco",
       "town_name": "Taxco",
       "region": "Guerrero",
-      "facts": []
+      "facts": [
+        {
+          "feature_id":"arquitectura:colonial",
+          "status":"present",
+          "source_title":"Taxco de Alarcón, Guerrero",
+          "source_url":"https://www.gob.mx/sectur/es/articulos/taxco-de-alarcon-guerrero",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha describe la parroquia de Santa Prisca con estilos churrigueresco y barroco mexicano.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"actividades:historia",
+          "status":"present",
+          "source_title":"Taxco de Alarcón, Guerrero",
+          "source_url":"https://www.gob.mx/sectur/es/articulos/taxco-de-alarcon-guerrero",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha enumera Casa Borda y el Museo de Arte Virreinal Casa Humboldt entre los atractivos.",
+          "review_status":"needs_human_review"
+        }
+      ]
     },
     {
       "destination_id": "dest_029",
       "town_id": "Teotihuacan",
       "town_name": "Teotihuacán",
       "region": "Estado_de_Mexico",
-      "facts": []
+      "facts": [
+        {
+          "feature_id":"actividades:arqueologia",
+          "status":"present",
+          "source_title":"San Juan Teotihuacán y San Martín de las Pirámides, Estado de México",
+          "source_url":"https://www.gob.mx/sectur/articulos/san-juan-teotihuacan-y-san-martin-de-las-piramides-estado-de-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha conjunta enumera la Zona Arqueológica de Teotihuacán como atractivo común.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"arquitectura:prehispanica",
+          "status":"present",
+          "source_title":"San Juan Teotihuacán y San Martín de las Pirámides, Estado de México",
+          "source_url":"https://www.gob.mx/sectur/articulos/san-juan-teotihuacan-y-san-martin-de-las-piramides-estado-de-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha describe la ciudad prehispánica y enumera las pirámides del Sol y de la Luna; son atractivos comunes a los dos pueblos.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"clima:templado",
+          "status":"present",
+          "source_title":"San Juan Teotihuacán y San Martín de las Pirámides, Estado de México",
+          "source_url":"https://www.gob.mx/sectur/articulos/san-juan-teotihuacan-y-san-martin-de-las-piramides-estado-de-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha conjunta describe clima templado y seco; revisar alcance y periodo de referencia.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"gastronomia:comida_tradicional",
+          "status":"present",
+          "source_title":"San Juan Teotihuacán y San Martín de las Pirámides, Estado de México",
+          "source_url":"https://www.gob.mx/sectur/articulos/san-juan-teotihuacan-y-san-martin-de-las-piramides-estado-de-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha conjunta describe gastronomía local, incluyendo mixiotes y tlacoyos.",
+          "review_status":"needs_human_review"
+        }
+      ]
     },
     {
       "destination_id": "dest_030",
       "town_id": "Tepotzotlan",
       "town_name": "Tepotzotlán",
       "region": "Estado_de_Mexico",
-      "facts": []
+      "facts": [
+        {
+          "feature_id":"arquitectura:colonial",
+          "status":"present",
+          "source_title":"Tepotzotlán, Estado de México",
+          "source_url":"https://www.gob.mx/sectur/articulos/tepotzotlan-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha describe el colegio jesuita de San Francisco Javier y su arquitectura churrigueresca novohispana.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"actividades:historia",
+          "status":"present",
+          "source_title":"Tepotzotlán, Estado de México",
+          "source_url":"https://www.gob.mx/sectur/articulos/tepotzotlan-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha enumera el Museo Nacional del Virreinato y describe su colección museográfica.",
+          "review_status":"needs_human_review"
+        }
+      ]
     },
     {
       "destination_id": "dest_031",
@@ -1072,7 +1369,26 @@
       "town_id": "Tlaquepaque",
       "town_name": "Tlaquepaque",
       "region": "Jalisco",
-      "facts": []
+      "facts": [
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "San Pedro Tlaquepaque, Jalisco",
+          "source_url": "https://www.gob.mx/sectur/articulos/san-pedro-tlaquepaque-jalisco",
+          "verified_at": "2026-11-11",
+          "notes": "La ficha menciona birria, carne en su jugo y torta ahogada entre la cocina local.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:bebidas",
+          "status": "present",
+          "source_title": "San Pedro Tlaquepaque, Jalisco",
+          "source_url": "https://www.gob.mx/sectur/articulos/san-pedro-tlaquepaque-jalisco",
+          "verified_at": "2026-11-11",
+          "notes": "La ficha menciona tequila y cerveza junto a la oferta gastronómica; no afirmar producción local.",
+          "review_status": "needs_human_review"
+        }
+      ]
     },
     {
       "destination_id": "dest_035",
@@ -1202,7 +1518,35 @@
       "town_id": "Valle_de_Bravo",
       "town_name": "Valle de Bravo",
       "region": "Estado_de_Mexico",
-      "facts": []
+      "facts": [
+        {
+          "feature_id":"clima:templado",
+          "status":"present",
+          "source_title":"Valle de Bravo, Estado de México",
+          "source_url":"https://www.gob.mx/sectur/es/articulos/valle-de-bravo-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha describe clima templado todo el año; revisar periodo y fuente climatológica.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"paisaje:bosque",
+          "status":"present",
+          "source_title":"Valle de Bravo, Estado de México",
+          "source_url":"https://www.gob.mx/sectur/es/articulos/valle-de-bravo-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha describe paisajes boscosos alrededor del destino; precisar el alcance geográfico.",
+          "review_status":"needs_human_review"
+        },
+        {
+          "feature_id":"actividades:wellness",
+          "status":"present",
+          "source_title":"Valle de Bravo, Estado de México",
+          "source_url":"https://www.gob.mx/sectur/es/articulos/valle-de-bravo-mexico",
+          "verified_at":"2026-11-11",
+          "notes":"La ficha enumera spas y centros de meditación.",
+          "review_status":"needs_human_review"
+        }
+      ]
     },
     {
       "destination_id": "dest_039",
@@ -1243,7 +1587,7 @@
           "source_title": "Xilitla, San Luis Potosí",
           "source_url": "https://www.gob.mx/sectur/articulos/xilitla-san-luis-potosi",
           "verified_at": "2026-11-10",
-          "notes": "La ficha describe vegetación exuberante de la Huasteca; revisar si corresponde al concepto selva de la ontología.",
+          "notes": "La ficha describe vegetación exuberante de la Huasteca.",
           "review_status": "needs_human_review"
         }
       ]
