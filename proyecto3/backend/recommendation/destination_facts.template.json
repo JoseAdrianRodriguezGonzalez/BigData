@@ -1,16 +1,1296 @@
 {
   "schema_version": "1.0",
-  "notes": "Plantilla versionada de investigación: facts vacío significa sin verificar, NO ausencia del atributo. Se puede rellenar aquí y compartir por Git; no contiene afirmaciones turísticas precargadas.",
+  "notes": "Investigación candidata basada en páginas oficiales de SECTUR abiertas el 2026-11-10. Todos los hechos conservan needs_human_review; las páginas oficiales pueden estar desactualizadas, mezclar municipio y región, o no respaldar la asignación taxonómica exacta. facts vacío significa desconocido, no ausencia. No usar en ranking hasta aprobación humana.",
   "destinations": [
-    {"destination_id": "dest_001", "town_id": "Ajijic", "town_name": "Ajijic", "region": "Jalisco", "facts": []},
-    {"destination_id": "dest_003", "town_id": "Bacalar", "town_name": "Bacalar", "region": "QuintanaRoo", "facts": []},
-    {"destination_id": "dest_008", "town_id": "Creel", "town_name": "Creel", "region": "Chihuahua", "facts": []},
-    {"destination_id": "dest_018", "town_id": "Mazunte", "town_name": "Mazunte", "region": "Oaxaca", "facts": []},
-    {"destination_id": "dest_024", "town_id": "Real_de_Catorce", "town_name": "Real de Catorce", "region": "San_Luis_Potosi", "facts": []},
-    {"destination_id": "dest_025", "town_id": "San_Cristobal_de_las_Casas", "town_name": "San Cristóbal de las Casas", "region": "Chiapas", "facts": []},
-    {"destination_id": "dest_027", "town_id": "Tapalpa", "town_name": "Tapalpa", "region": "Jalisco", "facts": []},
-    {"destination_id": "dest_032", "town_id": "Tequila", "town_name": "Tequila", "region": "Jalisco", "facts": []},
-    {"destination_id": "dest_036", "town_id": "Tulum", "town_name": "Tulum", "region": "QuintanaRoo", "facts": []},
-    {"destination_id": "dest_037", "town_id": "Valladolid", "town_name": "Valladolid", "region": "Yucatan", "facts": []}
+    {
+      "destination_id": "dest_001",
+      "town_id": "Ajijic",
+      "town_name": "Ajijic",
+      "region": "Jalisco",
+      "facts": [
+        {
+          "feature_id": "clima:templado",
+          "status": "present",
+          "source_title": "Ajijic, Jalisco",
+          "source_url": "https://www.gob.mx/sectur/articulos/ajijic-jalisco",
+          "verified_at": "2026-11-09",
+          "notes": "La fuente usa una valoración general del clima, pero no establece claramente una clase térmica. No usar como señal climática hasta verificar una fuente climatológica.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:playa",
+          "status": "present",
+          "source_title": "Ajijic, Jalisco",
+          "source_url": "https://www.gob.mx/sectur/articulos/ajijic-jalisco",
+          "verified_at": "2026-11-09",
+          "notes": "La fuente menciona una playa en el Lago de Chapala; es lacustre, no una playa de mar.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:rustica",
+          "status": "present",
+          "source_title": "Ajijic, Jalisco",
+          "source_url": "https://www.gob.mx/sectur/articulos/ajijic-jalisco",
+          "verified_at": "2026-11-09",
+          "notes": "La fuente menciona casas de adobe y teja; revisar si esto basta para asignar arquitectura rústica conforme a la ontología.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "Ajijic, Jalisco",
+          "source_url": "https://www.gob.mx/sectur/articulos/ajijic-jalisco",
+          "verified_at": "2026-11-09",
+          "notes": "La fuente menciona restaurantes de cocina mexicana contemporánea e internacional; no afirma que toda la oferta sea tradicional.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "accesibilidad:ferry",
+          "status": "present",
+          "source_title": "Ajijic, Jalisco",
+          "source_url": "https://www.gob.mx/sectur/articulos/ajijic-jalisco",
+          "verified_at": "2026-11-09",
+          "notes": "La fuente menciona renta de lanchas en el muelle para navegar por el lago; validar que el concepto de transporte acuático/ferry sea apropiado antes de mapearlo.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_002",
+      "town_id": "Atlixco",
+      "town_name": "Atlixco",
+      "region": "Puebla",
+      "facts": [
+        {
+          "feature_id": "clima:templado",
+          "status": "present",
+          "source_title": "Atlixco, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/atlixco-puebla",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador atribuye a SECTUR clima templado y cálido; verificar clasificación y fuente antes de puntuar.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:montana",
+          "status": "present",
+          "source_title": "Atlixco, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/atlixco-puebla",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona la ubicación en las faldas del Popocatépetl; la fuente y el alcance requieren revisión.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:colonial",
+          "status": "present",
+          "source_title": "Atlixco, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/atlixco-puebla",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador enumera edificios religiosos históricos; comprobar fuente y clasificación como arquitectura colonial.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "Atlixco, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/atlixco-puebla",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador enumera platillos locales; verificar la fuente y cada afirmación antes de consolidar.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "tranquilidad:fiesta",
+          "status": "present",
+          "source_title": "Atlixco, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/atlixco-puebla",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona festivales/eventos estacionales; validar vigencia. La categoría de fiesta describe ambiente/evento, no una actividad permanente.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_003",
+      "town_id": "Bacalar",
+      "town_name": "Bacalar",
+      "region": "QuintanaRoo",
+      "facts": [
+        {
+          "feature_id": "paisaje:cenotes",
+          "status": "present",
+          "source_title": "Bacalar, Quintana Roo",
+          "source_url": "https://www.gob.mx/sectur/es/articulos/bacalar-quintana-roo",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona la laguna y cenotes cercanos; verificar si los cenotes citados pertenecen al destino y no solo a la región.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:colonial",
+          "status": "present",
+          "source_title": "Bacalar, Quintana Roo",
+          "source_url": "https://www.gob.mx/sectur/es/articulos/bacalar-quintana-roo",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador enumera el Fuerte de San Felipe y otros sitios; validar la fuente y separar arquitectura de arqueología.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:aventura",
+          "status": "present",
+          "source_title": "Bacalar, Quintana Roo",
+          "source_url": "https://www.gob.mx/sectur/es/articulos/bacalar-quintana-roo",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona actividades acuáticas; validar cuáles se ofrecen actualmente, dónde y bajo qué condiciones.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_004",
+      "town_id": "Bernal",
+      "town_name": "Bernal",
+      "region": "Queretaro",
+      "facts": [
+        {
+          "feature_id": "clima:templado",
+          "status": "present",
+          "source_title": "Bernal, Querétaro",
+          "source_url": "https://www.gob.mx/sectur/articulos/bernal-queretaro",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador incluye altitud y promedio térmico; requiere fuente climatológica, periodo de referencia y revisión de unidades.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:montana",
+          "status": "present",
+          "source_title": "Bernal, Querétaro",
+          "source_url": "https://www.gob.mx/sectur/articulos/bernal-queretaro",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona la Peña de Bernal. Evitar superlativos geológicos hasta verificar una fuente especializada.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:colonial",
+          "status": "present",
+          "source_title": "Bernal, Querétaro",
+          "source_url": "https://www.gob.mx/sectur/articulos/bernal-queretaro",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador enumera edificios históricos; comprobar fuente y periodo antes de asignar arquitectura colonial.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "Bernal, Querétaro",
+          "source_url": "https://www.gob.mx/sectur/articulos/bernal-queretaro",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador enumera alimentos regionales; verificar fuente y no inferir popularidad o especialización sin respaldo.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:aventura",
+          "status": "present",
+          "source_title": "Bernal, Querétaro",
+          "source_url": "https://www.gob.mx/sectur/articulos/bernal-queretaro",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona escalada y rappel; validar disponibilidad y condiciones actuales con una fuente apropiada.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_005",
+      "town_id": "Chiapa_de_Corzo",
+      "town_name": "Chiapa de Corzo",
+      "region": "Chiapas",
+      "facts": [
+        {
+          "feature_id": "clima:calido",
+          "status": "present",
+          "source_title": "Chiapa de Corzo, Chiapas",
+          "source_url": "https://www.gob.mx/sectur/articulos/chiapa-de-corzo-chiapas",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador atribuye a la fuente un clima cálido y promedio térmico; verificar el periodo climático y la fuente.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:montana",
+          "status": "present",
+          "source_title": "Chiapa de Corzo, Chiapas",
+          "source_url": "https://www.gob.mx/sectur/articulos/chiapa-de-corzo-chiapas",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona el río y acceso al Cañón del Sumidero; verificar alcance geográfico y no equiparar cañón con montaña sin criterio acordado.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:prehispanica",
+          "status": "present",
+          "source_title": "Zona de Monumentos Históricos: Chiapa de Corzo",
+          "source_url": "https://lugares.inah.gob.mx/es/node/4834",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador atribuye a INAH la descripción de La Pila y basamentos. Revisar la página y separar los elementos arquitectónicos de los arqueológicos.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "Chiapa de Corzo, Chiapas",
+          "source_url": "https://www.gob.mx/sectur/articulos/chiapa-de-corzo-chiapas",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador enumera alimentos y bebidas; verificar cada elemento con fuente cultural o turística fiable.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "tranquilidad:fiesta",
+          "status": "present",
+          "source_title": "Chiapa de Corzo, Chiapas",
+          "source_url": "https://www.gob.mx/sectur/articulos/chiapa-de-corzo-chiapas",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona una festividad y navegación; validar fechas vigentes. La fiesta es estacional y no equivale a una actividad permanente.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_006",
+      "town_id": "Cholula",
+      "town_name": "Cholula",
+      "region": "Puebla",
+      "facts": [
+        {
+          "feature_id": "arquitectura:prehispanica",
+          "status": "present",
+          "source_title": "Cholula, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/cholula-puebla",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador combina elementos prehispánicos y coloniales; dividir en hechos separados y verificar conteos y fuente.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:bebidas",
+          "status": "present",
+          "source_title": "Cholula, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/cholula-puebla",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona sidra; verificar fuente, producción actual y alcance antes de usarlo como atributo del destino.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:arqueologia",
+          "status": "present",
+          "source_title": "Cholula. Zona Arqueológica.",
+          "source_url": "https://lugares.inah.gob.mx/es/node/4336",
+          "verified_at": "2026-11-09",
+          "notes": "La fuente INAH respalda la zona arqueológica y el Patio de los Altares. No respalda en sí misma la afirmación sobre vida nocturna; revisar con fuente independiente.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_007",
+      "town_id": "Coatepec",
+      "town_name": "Coatepec",
+      "region": "Veracruz",
+      "facts": [
+        {
+          "feature_id": "clima:templado",
+          "status": "present",
+          "source_title": "Coatepec, Veracruz",
+          "source_url": "https://www.gob.mx/sectur/articulos/coatepec-veracruz",
+          "verified_at": "2026-11-09",
+          "notes": "SECTUR describe clima templado-húmedo y una temperatura media de 19 °C; verificar periodo de referencia antes de reutilizar el dato numérico.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:bosque",
+          "status": "present",
+          "source_title": "Coatepec, Veracruz",
+          "source_url": "https://www.gob.mx/sectur/articulos/coatepec-veracruz",
+          "verified_at": "2026-11-09",
+          "notes": "SECTUR describe vegetación de bosque mesófilo de montaña. La fuente no debe extenderse a que todo el municipio esté cubierto de bosque.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:colonial",
+          "status": "present",
+          "source_title": "Coatepec, Veracruz",
+          "source_url": "https://www.gob.mx/sectur/articulos/coatepec-veracruz",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador enumera haciendas e inmuebles; revisar la fuente y su clasificación histórica.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:cafe",
+          "status": "present",
+          "source_title": "Coatepec, Veracruz",
+          "source_url": "https://www.gob.mx/sectur/articulos/coatepec-veracruz",
+          "verified_at": "2026-11-09",
+          "notes": "SECTUR menciona productos y platillos locales, incluidos productos de café; verificar detalle y separar café de gastronomía general.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:ecoturismo",
+          "status": "present",
+          "source_title": "Coatepec, Veracruz",
+          "source_url": "https://www.gob.mx/sectur/articulos/coatepec-veracruz",
+          "verified_at": "2026-11-09",
+          "notes": "La fuente lista atractivos y festividades, pero revisar cuáles son actividades disponibles actualmente antes de asignar ecoturismo.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_008",
+      "town_id": "Creel",
+      "town_name": "Creel",
+      "region": "Chihuahua",
+      "facts": [
+        {
+          "feature_id": "paisaje:bosque",
+          "status": "present",
+          "source_title": "Creel, Chihuahua",
+          "source_url": "https://www.gob.mx/sectur/articulos/creel-chihuahua",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona Sierra Madre y bosques de pino-encino; validar la fuente y el alcance territorial.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:rustica",
+          "status": "present",
+          "source_title": "Creel, Chihuahua",
+          "source_url": "https://www.gob.mx/sectur/articulos/creel-chihuahua",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador enumera edificaciones y misiones; revisar qué afirma la fuente y evitar clasificar el conjunto con un único estilo.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:aventura",
+          "status": "present",
+          "source_title": "Creel, Chihuahua",
+          "source_url": "https://www.gob.mx/sectur/articulos/creel-chihuahua",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona el ferrocarril y cavernas; validar si las actividades se ofrecen en Creel o en sitios cercanos y su disponibilidad.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_009",
+      "town_id": "Cuatro_Cienegas",
+      "town_name": "Cuatro Ciénegas",
+      "region": "Coahuila",
+      "facts": [
+        {
+          "feature_id": "clima:calido",
+          "status": "present",
+          "source_title": "Cuatro Ciénegas, Coahuila",
+          "source_url": "https://www.gob.mx/sectur/articulos/cuatro-cienegas-coahuila",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona un clima seco y semicálido; verificar fuente y periodo de referencia.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:desierto",
+          "status": "present",
+          "source_title": "Cuatro Ciénegas, Coahuila",
+          "source_url": "https://www.gob.mx/sectur/articulos/cuatro-cienegas-coahuila",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona Dunas de Yeso y Poza Azul; comprobar fuente, límites y reglas de visita del área natural.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:colonial",
+          "status": "present",
+          "source_title": "Cuatro Ciénegas, Coahuila",
+          "source_url": "https://www.gob.mx/sectur/articulos/cuatro-cienegas-coahuila",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona un templo y bodegas; verificar fuente y clasificación arquitectónica.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "Cuatro Ciénegas, Coahuila",
+          "source_url": "https://www.gob.mx/sectur/articulos/cuatro-cienegas-coahuila",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador enumera platillos y viticultura; comprobar la fuente y el alcance local.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:ecoturismo",
+          "status": "present",
+          "source_title": "Cuatro Ciénegas, Coahuila",
+          "source_url": "https://www.gob.mx/sectur/articulos/cuatro-cienegas-coahuila",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona visitas y festividades; verificar que sean actividades autorizadas y vigentes dentro del área protegida.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_010",
+      "town_id": "Cuetzalan",
+      "town_name": "Cuetzalan",
+      "region": "Puebla",
+      "facts": [
+        {
+          "feature_id": "clima:tropical",
+          "status": "present",
+          "source_title": "Cuetzalan, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/cuetzalan-del-progreso-puebla",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador describe un entorno húmedo y niebla; verificar si la fuente respalda la clasificación tropical del atributo.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:montana",
+          "status": "present",
+          "source_title": "Cuetzalan, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/cuetzalan-del-progreso-puebla",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona la sierra y atractivos naturales; comprobar cuáles están dentro del municipio y evitar generalizaciones.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:prehispanica",
+          "status": "present",
+          "source_title": "Cuetzalan, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/cuetzalan-del-progreso-puebla",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador mezcla zona arqueológica y arquitectura urbana; verificar fuente y dividir en conceptos compatibles con la taxonomía.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "Cuetzalan, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/cuetzalan-del-progreso-puebla",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador enumera alimentos y bebidas; verificar nombres, fuente y vínculo con el destino.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:aventura",
+          "status": "present",
+          "source_title": "Cuetzalan, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/cuetzalan-del-progreso-puebla",
+          "verified_at": "2026-11-09",
+          "notes": "El borrador menciona tirolesas y actividades culturales; validar disponibilidad, localización y separar los tipos de actividad.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_011",
+      "town_id": "Dolores_Hidalgo",
+      "town_name": "Dolores Hidalgo",
+      "region": "Guanajuato",
+      "facts": [
+        {
+          "feature_id": "actividades:historia",
+          "status": "present",
+          "source_title": "Dolores Hidalgo, Guanajuato",
+          "source_url": "https://www.gob.mx/sectur/articulos/dolores-hidalgo-guanajuato",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha de SECTUR describe a Dolores Hidalgo como cuna de la Independencia y enumera museos y monumentos históricos.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:colonial",
+          "status": "present",
+          "source_title": "Dolores Hidalgo, Guanajuato",
+          "source_url": "https://www.gob.mx/sectur/articulos/dolores-hidalgo-guanajuato",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera la Parroquia de Nuestra Señora de los Dolores y otros inmuebles históricos; confirmar clasificación y alcance local.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "Dolores Hidalgo, Guanajuato",
+          "source_url": "https://www.gob.mx/sectur/articulos/dolores-hidalgo-guanajuato",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera chiles de chorro y mole regional entre la cocina local.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:bebidas",
+          "status": "present",
+          "source_title": "Dolores Hidalgo, Guanajuato",
+          "source_url": "https://www.gob.mx/sectur/articulos/dolores-hidalgo-guanajuato",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha menciona una Ruta del Vino, Museo del Vino y viñedo/bodega en los atractivos; revisar si representan oferta actual.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_012",
+      "town_id": "Huasca_de_Ocampo",
+      "town_name": "Huasca de Ocampo",
+      "region": "Hidalgo",
+      "facts": [
+        {
+          "feature_id": "paisaje:bosque",
+          "status": "present",
+          "source_title": "Huasca de Ocampo, Hidalgo",
+          "source_url": "https://www.gob.mx/sectur/articulos/huasca-de-ocampo-hidalgo",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha menciona bosques de oyamel en la zona y paisajes boscosos; precisar el alcance geográfico.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:colonial",
+          "status": "present",
+          "source_title": "Huasca de Ocampo, Hidalgo",
+          "source_url": "https://www.gob.mx/sectur/articulos/huasca-de-ocampo-hidalgo",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera ex haciendas de beneficio y la Iglesia de San Juan Bautista.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:ecoturismo",
+          "status": "present",
+          "source_title": "Huasca de Ocampo, Hidalgo",
+          "source_url": "https://www.gob.mx/sectur/articulos/huasca-de-ocampo-hidalgo",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera desarrollos ecoturísticos como atractivos; verificar oferta y ubicación actuales.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_013",
+      "town_id": "Isla_Mujeres",
+      "town_name": "Isla Mujeres",
+      "region": "QuintanaRoo",
+      "facts": []
+    },
+    {
+      "destination_id": "dest_014",
+      "town_id": "Ixtapan_de_la_Sal",
+      "town_name": "Ixtapan de la Sal",
+      "region": "Estado_de_Mexico",
+      "facts": [
+        {
+          "feature_id": "actividades:wellness",
+          "status": "present",
+          "source_title": "Ixtapan de la Sal, Estado de México",
+          "source_url": "https://www.gob.mx/sectur/articulos/ixtapan-de-la-sal-estado-de-mexico",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha menciona aguas termales, temazcal, masajes y servicios de bienestar.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:bosque",
+          "status": "present",
+          "source_title": "Ixtapan de la Sal, Estado de México",
+          "source_url": "https://www.gob.mx/sectur/articulos/ixtapan-de-la-sal-estado-de-mexico",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe bosques y árboles florales en el entorno; precisar alcance.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "Ixtapan de la Sal, Estado de México",
+          "source_url": "https://www.gob.mx/sectur/articulos/ixtapan-de-la-sal-estado-de-mexico",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera platillos y alimentos locales como pipián, mole y gorditas.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_015",
+      "town_id": "Izamal",
+      "town_name": "Izamal",
+      "region": "Yucatan",
+      "facts": [
+        {
+          "feature_id": "clima:tropical",
+          "status": "present",
+          "source_title": "Izamal, Yucatán",
+          "source_url": "https://www.gob.mx/sectur/articulos/izamal-yucatan",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha de SECTUR clasifica el clima de Izamal como tropical.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:prehispanica",
+          "status": "present",
+          "source_title": "Izamal, Yucatán",
+          "source_url": "https://www.gob.mx/sectur/articulos/izamal-yucatan",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe a Izamal como centro religioso maya y enumera sitios arqueológicos y pirámides.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:colonial",
+          "status": "present",
+          "source_title": "Izamal, Yucatán",
+          "source_url": "https://www.gob.mx/sectur/articulos/izamal-yucatan",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha menciona el Ex Convento de San Antonio de Padua y templos del periodo colonial.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_016",
+      "town_id": "Loreto",
+      "town_name": "Loreto",
+      "region": "Baja_CaliforniaSur",
+      "facts": []
+    },
+    {
+      "destination_id": "dest_017",
+      "town_id": "Malinalco",
+      "town_name": "Malinalco",
+      "region": "Estado_de_Mexico",
+      "facts": []
+    },
+    {
+      "destination_id": "dest_018",
+      "town_id": "Mazunte",
+      "town_name": "Mazunte",
+      "region": "Oaxaca",
+      "facts": [
+        {
+          "feature_id": "paisaje:playa",
+          "status": "present",
+          "source_title": "Mazunte, Oaxaca",
+          "source_url": "https://www.gob.mx/sectur/articulos/mazunte-oaxaca",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera playas de Mazunte y describe su ubicación frente al Pacífico.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "clima:tropical",
+          "status": "present",
+          "source_title": "Mazunte, Oaxaca",
+          "source_url": "https://www.gob.mx/sectur/articulos/mazunte-oaxaca",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha clasifica el clima como tropical y proporciona promedios; revisar periodo de referencia antes de usar valores.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:aventura",
+          "status": "present",
+          "source_title": "Mazunte, Oaxaca",
+          "source_url": "https://www.gob.mx/sectur/articulos/mazunte-oaxaca",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera surf, buceo y esnórquel como atractivos/actividades; revisar vigencia y condiciones.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:mariscos",
+          "status": "present",
+          "source_title": "Mazunte, Oaxaca",
+          "source_url": "https://www.gob.mx/sectur/articulos/mazunte-oaxaca",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe gastronomía basada en pescados y mariscos.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_019",
+      "town_id": "Metepec",
+      "town_name": "Metepec",
+      "region": "Estado_de_Mexico",
+      "facts": []
+    },
+    {
+      "destination_id": "dest_020",
+      "town_id": "Orizaba",
+      "town_name": "Orizaba",
+      "region": "Veracruz",
+      "facts": [
+        {
+          "feature_id": "clima:templado",
+          "status": "present",
+          "source_title": "Orizaba, Veracruz",
+          "source_url": "https://www.gob.mx/sectur/articulos/orizaba-veracruz",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe un clima templado y húmedo de montaña; revisar periodo si se usa el promedio numérico.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:montana",
+          "status": "present",
+          "source_title": "Orizaba, Veracruz",
+          "source_url": "https://www.gob.mx/sectur/articulos/orizaba-veracruz",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha sitúa Orizaba en las montañas de Veracruz y menciona el Pico de Orizaba como atractivo regional; verificar alcance.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:colonial",
+          "status": "present",
+          "source_title": "Orizaba, Veracruz",
+          "source_url": "https://www.gob.mx/sectur/articulos/orizaba-veracruz",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe patrimonio arquitectónico virreinal y enumera inmuebles históricos.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "Orizaba, Veracruz",
+          "source_url": "https://www.gob.mx/sectur/articulos/orizaba-veracruz",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera chileatole, molotes, pambazo veracruzano y otros platillos locales.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_021",
+      "town_id": "Palenque",
+      "town_name": "Palenque",
+      "region": "Chiapas",
+      "facts": [
+        {
+          "feature_id": "clima:tropical",
+          "status": "present",
+          "source_title": "Palenque, Chiapas",
+          "source_url": "https://www.gob.mx/sectur/articulos/palenque-chiapas",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe el clima como tropical, cálido y húmedo; revisar periodo de referencia.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:selva",
+          "status": "present",
+          "source_title": "Palenque, Chiapas",
+          "source_url": "https://www.gob.mx/sectur/articulos/palenque-chiapas",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha ubica la población en una zona de selva tropical y describe cascadas y ríos de la región.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:arqueologia",
+          "status": "present",
+          "source_title": "Palenque, Chiapas",
+          "source_url": "https://www.gob.mx/sectur/articulos/palenque-chiapas",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha presenta la zona arqueológica de Palenque entre los atractivos y describe la ciudad maya.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "Palenque, Chiapas",
+          "source_url": "https://www.gob.mx/sectur/articulos/palenque-chiapas",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera tamales chiapanecos, pato en chirmol y otros alimentos locales.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_022",
+      "town_id": "Parras",
+      "town_name": "Parras de la Fuente",
+      "region": "Coahuila",
+      "facts": []
+    },
+    {
+      "destination_id": "dest_023",
+      "town_id": "Patzcuaro",
+      "town_name": "Pátzcuaro",
+      "region": "Michoacan",
+      "facts": []
+    },
+    {
+      "destination_id": "dest_024",
+      "town_id": "Real_de_Catorce",
+      "town_name": "Real de Catorce",
+      "region": "San_Luis_Potosi",
+      "facts": [
+        {
+          "feature_id": "arquitectura:minera",
+          "status": "present",
+          "source_title": "Real de Catorce, San Luis Potosí",
+          "source_url": "https://www.gob.mx/sectur/articulos/real-de-catorce-san-luis-potosi",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe la historia minera del poblado y enumera el Túnel de Ogarrio y la Antigua Casa de Moneda.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:historia",
+          "status": "present",
+          "source_title": "Real de Catorce, San Luis Potosí",
+          "source_url": "https://www.gob.mx/sectur/articulos/real-de-catorce-san-luis-potosi",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha presenta atractivos históricos, entre ellos el Museo Parroquial y la Antigua Casa de Moneda.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_025",
+      "town_id": "San_Cristobal_de_las_Casas",
+      "town_name": "San Cristóbal de las Casas",
+      "region": "Chiapas",
+      "facts": [
+        {
+          "feature_id": "arquitectura:colonial",
+          "status": "present",
+          "source_title": "San Cristóbal de las Casas, Chiapas",
+          "source_url": "https://www.gob.mx/sectur/articulos/san-cristobal-de-las-casas-chiapas",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha menciona edificios de época colonial y enumera catedral, iglesias y exconvento.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:historia",
+          "status": "present",
+          "source_title": "San Cristóbal de las Casas, Chiapas",
+          "source_url": "https://www.gob.mx/sectur/articulos/san-cristobal-de-las-casas-chiapas",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera museos y recintos históricos entre los atractivos.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_026",
+      "town_id": "Sayulita",
+      "town_name": "Sayulita",
+      "region": "Nayarit",
+      "facts": [
+        {
+          "feature_id": "paisaje:playa",
+          "status": "present",
+          "source_title": "Sayulita, Nayarit",
+          "source_url": "https://www.gob.mx/sectur/articulos/sayulita-nayarit",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe a Sayulita como destino de playa y enumera varias playas.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "clima:tropical",
+          "status": "present",
+          "source_title": "Sayulita, Nayarit",
+          "source_url": "https://www.gob.mx/sectur/articulos/sayulita-nayarit",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha clasifica el clima como tropical y ofrece un promedio anual; revisar periodo de referencia.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:aventura",
+          "status": "present",
+          "source_title": "Sayulita, Nayarit",
+          "source_url": "https://www.gob.mx/sectur/articulos/sayulita-nayarit",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera surf y rutas de ciclismo como atractivos; confirmar oferta actual.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "tranquilidad:concurrido",
+          "status": "present",
+          "source_title": "Sayulita, Nayarit",
+          "source_url": "https://www.gob.mx/sectur/articulos/sayulita-nayarit",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe la playa como concurrida por quienes practican surf; dato contextual y posiblemente temporal, no generalizar a todo el destino.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_027",
+      "town_id": "Tapalpa",
+      "town_name": "Tapalpa",
+      "region": "Jalisco",
+      "facts": [
+        {
+          "feature_id": "paisaje:bosque",
+          "status": "present",
+          "source_title": "Tapalpa, Jalisco",
+          "source_url": "https://www.gob.mx/sectur/articulos/tapalpa-jalisco",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha menciona pinos, robles y encinos en el entorno; revisar alcance geográfico.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "clima:templado",
+          "status": "present",
+          "source_title": "Tapalpa, Jalisco",
+          "source_url": "https://www.gob.mx/sectur/articulos/tapalpa-jalisco",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha caracteriza el clima como fresco y reporta temperatura media anual; revisar periodo.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:montana",
+          "status": "present",
+          "source_title": "Tapalpa, Jalisco",
+          "source_url": "https://www.gob.mx/sectur/articulos/tapalpa-jalisco",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha menciona la Sierra de Tapalpa como atractivo.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_028",
+      "town_id": "Taxco",
+      "town_name": "Taxco",
+      "region": "Guerrero",
+      "facts": []
+    },
+    {
+      "destination_id": "dest_029",
+      "town_id": "Teotihuacan",
+      "town_name": "Teotihuacán",
+      "region": "Estado_de_Mexico",
+      "facts": []
+    },
+    {
+      "destination_id": "dest_030",
+      "town_id": "Tepotzotlan",
+      "town_name": "Tepotzotlán",
+      "region": "Estado_de_Mexico",
+      "facts": []
+    },
+    {
+      "destination_id": "dest_031",
+      "town_id": "Tepoztlan",
+      "town_name": "Tepoztlán",
+      "region": "Morelos",
+      "facts": [
+        {
+          "feature_id": "actividades:arqueologia",
+          "status": "present",
+          "source_title": "Tepoztlán, Morelos",
+          "source_url": "https://www.gob.mx/sectur/articulos/tepoztlan-morelos",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe el sitio arqueológico del Tepozteco.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:ecoturismo",
+          "status": "present",
+          "source_title": "Tepoztlán, Morelos",
+          "source_url": "https://www.gob.mx/sectur/articulos/tepoztlan-morelos",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera senderismo y recorridos de naturaleza.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:aventura",
+          "status": "present",
+          "source_title": "Tepoztlán, Morelos",
+          "source_url": "https://www.gob.mx/sectur/articulos/tepoztlan-morelos",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera rappel y espeleísmo como actividades; verificar vigencia y condiciones.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:wellness",
+          "status": "present",
+          "source_title": "Tepoztlán, Morelos",
+          "source_url": "https://www.gob.mx/sectur/articulos/tepoztlan-morelos",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe oferta de bienestar, spas y experiencias holísticas; revisar carácter comercial y vigencia.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_032",
+      "town_id": "Tequila",
+      "town_name": "Tequila",
+      "region": "Jalisco",
+      "facts": [
+        {
+          "feature_id": "gastronomia:bebidas",
+          "status": "present",
+          "source_title": "Tequila, Jalisco",
+          "source_url": "https://www.gob.mx/sectur/articulos/tequila-jalisco",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe la producción e historia del tequila y enumera destilerías como atractivos.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:montana",
+          "status": "present",
+          "source_title": "Tequila, Jalisco",
+          "source_url": "https://www.gob.mx/sectur/articulos/tequila-jalisco",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha sitúa el destino en las faldas del volcán de Tequila; comprobar alcance del paisaje.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "Tequila, Jalisco",
+          "source_url": "https://www.gob.mx/sectur/articulos/tequila-jalisco",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera birria, tostadas y pozole entre los alimentos locales.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_033",
+      "town_id": "Tequisquiapan",
+      "town_name": "Tequisquiapan",
+      "region": "Queretaro",
+      "facts": [
+        {
+          "feature_id": "gastronomia:bebidas",
+          "status": "present",
+          "source_title": "Tequisquiapan, Querétaro",
+          "source_url": "https://www.gob.mx/sectur/articulos/tequisquiapan-queretaro",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe la Feria del Queso y el Vino y oferta vinícola regional; distinguir producción local de productos regionales.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "Tequisquiapan, Querétaro",
+          "source_url": "https://www.gob.mx/sectur/articulos/tequisquiapan-queretaro",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera platillos típicos locales.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:colonial",
+          "status": "present",
+          "source_title": "Tequisquiapan, Querétaro",
+          "source_url": "https://www.gob.mx/sectur/articulos/tequisquiapan-queretaro",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe la parroquia de Santa María de la Asunción y sus elementos arquitectónicos; validar clasificación.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_034",
+      "town_id": "Tlaquepaque",
+      "town_name": "Tlaquepaque",
+      "region": "Jalisco",
+      "facts": []
+    },
+    {
+      "destination_id": "dest_035",
+      "town_id": "TodosSantos",
+      "town_name": "Todos Santos",
+      "region": "Baja_CaliforniaSur",
+      "facts": [
+        {
+          "feature_id": "paisaje:playa",
+          "status": "present",
+          "source_title": "Todos Santos, Baja California Sur",
+          "source_url": "https://www.gob.mx/sectur/articulos/todos-santos-baja-california-sur",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha menciona playas del Pacífico y enumera atractivos costeros; revisar distancia entre atractivos y localidad.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:colonial",
+          "status": "present",
+          "source_title": "Todos Santos, Baja California Sur",
+          "source_url": "https://www.gob.mx/sectur/articulos/todos-santos-baja-california-sur",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe edificios de estilo colonial y menciona la Misión de Todos Santos; validar periodo y alcance.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "tranquilidad:fiesta",
+          "status": "present",
+          "source_title": "Todos Santos, Baja California Sur",
+          "source_url": "https://www.gob.mx/sectur/articulos/todos-santos-baja-california-sur",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera festivales y fiestas patronales; son eventos temporales, no un atributo permanente del ambiente.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_036",
+      "town_id": "Tulum",
+      "town_name": "Tulum",
+      "region": "QuintanaRoo",
+      "facts": [
+        {
+          "feature_id": "paisaje:playa",
+          "status": "present",
+          "source_title": "Tulum, Quintana Roo",
+          "source_url": "https://www.gob.mx/sectur/articulos/tulum-quintana-roo",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe playas del Caribe y enumera Playa Paraíso.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:cenotes",
+          "status": "present",
+          "source_title": "Tulum, Quintana Roo",
+          "source_url": "https://www.gob.mx/sectur/articulos/tulum-quintana-roo",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera cenotes y describe el Gran Cenote.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:selva",
+          "status": "present",
+          "source_title": "Tulum, Quintana Roo",
+          "source_url": "https://www.gob.mx/sectur/articulos/tulum-quintana-roo",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe selva tropical en el ecosistema de Sian Ka’an; parte del territorio puede quedar fuera de la localidad urbana.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:arqueologia",
+          "status": "present",
+          "source_title": "Tulum, Quintana Roo",
+          "source_url": "https://www.gob.mx/sectur/articulos/tulum-quintana-roo",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe la zona arqueológica de Tulum y enumera sitios arqueológicos.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "clima:calido",
+          "status": "present",
+          "source_title": "Tulum, Quintana Roo",
+          "source_url": "https://www.gob.mx/sectur/articulos/tulum-quintana-roo",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe clima cálido subhúmedo; revisar periodo de referencia del promedio.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_037",
+      "town_id": "Valladolid",
+      "town_name": "Valladolid",
+      "region": "Yucatan",
+      "facts": [
+        {
+          "feature_id": "paisaje:cenotes",
+          "status": "present",
+          "source_title": "Valladolid, Yucatán",
+          "source_url": "https://www.gob.mx/sectur/articulos/valladolid-yucatan",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera cenotes Zací y Yokdzonot; revisar ubicación exacta de cada uno.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:colonial",
+          "status": "present",
+          "source_title": "Valladolid, Yucatán",
+          "source_url": "https://www.gob.mx/sectur/articulos/valladolid-yucatan",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe el centro y enumera exconvento, iglesias y edificios históricos.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "Valladolid, Yucatán",
+          "source_url": "https://www.gob.mx/sectur/articulos/valladolid-yucatan",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera especialidades yucatecas como papadzules, cochinita pibil y queso relleno.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_038",
+      "town_id": "Valle_de_Bravo",
+      "town_name": "Valle de Bravo",
+      "region": "Estado_de_Mexico",
+      "facts": []
+    },
+    {
+      "destination_id": "dest_039",
+      "town_id": "Xilitla",
+      "town_name": "Xilitla",
+      "region": "San_Luis_Potosi",
+      "facts": [
+        {
+          "feature_id": "gastronomia:cafe",
+          "status": "present",
+          "source_title": "Xilitla, San Luis Potosí",
+          "source_url": "https://www.gob.mx/sectur/articulos/xilitla-san-luis-potosi",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha menciona el café como producto importante de la región y recomienda café local.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "actividades:aventura",
+          "status": "present",
+          "source_title": "Xilitla, San Luis Potosí",
+          "source_url": "https://www.gob.mx/sectur/articulos/xilitla-san-luis-potosi",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe el destino como apto para turismo de aventura y enumera atractivos de naturaleza; precisar cada actividad.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "arquitectura:colonial",
+          "status": "present",
+          "source_title": "Xilitla, San Luis Potosí",
+          "source_url": "https://www.gob.mx/sectur/articulos/xilitla-san-luis-potosi",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe el ex convento agustino de San Agustín como edificio histórico.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:selva",
+          "status": "present",
+          "source_title": "Xilitla, San Luis Potosí",
+          "source_url": "https://www.gob.mx/sectur/articulos/xilitla-san-luis-potosi",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe vegetación exuberante de la Huasteca; revisar si corresponde al concepto selva de la ontología.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    },
+    {
+      "destination_id": "dest_040",
+      "town_id": "Zacatlan",
+      "town_name": "Zacatlán",
+      "region": "Puebla",
+      "facts": [
+        {
+          "feature_id": "clima:templado",
+          "status": "present",
+          "source_title": "Zacatlán, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/zacatlan-puebla",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha describe clima de montaña y templado subhúmedo; revisar periodo del promedio térmico.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "paisaje:montana",
+          "status": "present",
+          "source_title": "Zacatlán, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/zacatlan-puebla",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha menciona paisaje de sierra, barranca y formaciones rocosas.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:bebidas",
+          "status": "present",
+          "source_title": "Zacatlán, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/zacatlan-puebla",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha menciona producción de sidra y licores locales.",
+          "review_status": "needs_human_review"
+        },
+        {
+          "feature_id": "gastronomia:comida_tradicional",
+          "status": "present",
+          "source_title": "Zacatlán, Puebla",
+          "source_url": "https://www.gob.mx/sectur/articulos/zacatlan-puebla",
+          "verified_at": "2026-11-10",
+          "notes": "La ficha enumera alimentos locales como chalupas y pan de queso.",
+          "review_status": "needs_human_review"
+        }
+      ]
+    }
   ]
 }
