@@ -1,10 +1,6 @@
-import numpy as np
 import krippendorff
 import pingouin as pg
 import pandas as pd
-
-#issue 135
-#se dejan las funciones listas para ser usadas cuando se tenga el set de pruebas
 
 
 def alpha_krippendorff(ratings):
@@ -14,6 +10,7 @@ def alpha_krippendorff(ratings):
     ratings: lista de listas, donde cada sublista representa las calificaciones de un evaluador para diferentes elementos.
     """
 
+    import numpy as np
     data = np.array(ratings, dtype=float)
 
     return krippendorff.alpha(
@@ -45,11 +42,10 @@ def precision_5(prediction, ground_truth):
 
 import numpy as np
 
-def dcg_at_k(relevances: list[float]) -> float:
+def dcg_at_k(relevances: list[float], k: int = 5) -> float:
     """
     Calcula Discounted Cumulative Gain.
     """
-    k = 5
     relevances = np.asarray(relevances[:k], dtype=float)
 
     if np.any(relevances < 0):
@@ -64,11 +60,10 @@ def dcg_at_k(relevances: list[float]) -> float:
     return float(np.sum(gains))
 
 
-def ndcg_at_k(relevances: list[float]) -> float:
+def ndcg_at_k(relevances: list[float], k: int = 5) -> float:
     """
     Calcula Normalized Discounted Cumulative Gain.
     """
-    k = 5
 
     dcg = dcg_at_k(relevances, k)
 
