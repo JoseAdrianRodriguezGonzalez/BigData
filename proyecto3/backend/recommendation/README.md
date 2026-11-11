@@ -80,3 +80,39 @@ convertirse por defecto en una característica como `tranquilo`.
 
 Este módulo es un contrato inicial para discutir con LLM-02, no cambia los
 contratos DATA-03 ni añade un ranking artificial.
+
+## REC-03 / REC-04: evaluación explicable y selección
+
+`engine.py` añade un primer motor por destino y `select_top_bottom` selecciona
+hasta cinco destinos con mayor compatibilidad demostrada y hasta cinco con
+mayor incompatibilidad demostrada. Cada resultado conserva puntuación,
+cobertura, evaluación por preferencia y citas/evidencias. No se devuelve una
+lista intermedia como parte del contrato público.
+
+- La falta de evidencia se representa con `null`/`unknown`, nunca como cero ni
+  como compatibilidad o incompatibilidad automática.
+- Un Top estricto requiere destino elegible y evidencia positiva. Restricciones
+  obligatorias no verificadas quedan fuera del Top; las exclusiones explícitas
+  y las regiones obligatorias se aplican como filtros.
+- Bottom requiere incompatibilidad sustentada por evidencia; la lista puede ser
+  parcial o vacía. Si Top o Bottom no llegan a cinco, se devuelve el aviso
+  `No hay evidencia suficiente para justificar un Top o Bottom completo.`
+- Top y Bottom no comparten destino. Los empates se resuelven determinísticamente
+  por cobertura y luego `destination_id`.
+- El proveedor semántico es un adaptador inyectable: debe regresar similitud en
+  `[0, 1]`, `doc_id`, texto y afirmación (`affirmed`, `negated` o `ambiguous`).
+  No hay proveedor ni modelo asumido por el motor. Una similitud sin evidencia
+  textual/trazable y sin afirmación no se usa.
+- Pesos semántico/estructurado son configurables e iguales por defecto como
+  punto inicial experimental, no como calibración validada. Si ambas señales
+  aparecen, el resultado advierte del posible doble conteo.
+- La polaridad global de reseñas no forma parte del puntaje de aspecto. Los
+  hechos externos de `destination_facts.template.json` tampoco se consumen:
+  requieren revisión humana antes de cualquier integración.
+
+La interfaz actual consume `ProfileRepository` y el validador REC-02. Para
+integración plug-and-play, el equipo ML debe conectar su recuperador como
+`SemanticEvidenceProvider`; DATA-03 debe entregar perfiles/evidencias con los
+estados y citas del esquema existente. El umbral de soporte, transformación de
+similitud y política para contradicciones son parámetros que deben revisarse
+con los equipos propietarios de esos componentes y validarse con evidencia.
