@@ -1,6 +1,6 @@
 {
-  "dataset_version": "1.1",
-  "description": "100 consultas sintéticas de referencia con contrato esperado; no son reseñas ni forman parte del corpus REST-MEX.",
+  "dataset_version": "1.2",
+  "description": "110 consultas sintéticas de referencia con contrato esperado; no son reseñas ni forman parte del corpus REST-MEX.",
   "review_status": "proposed_needs_human_review",
   "cases": [
     {
@@ -2991,6 +2991,263 @@
         ]
       },
       "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q101",
+      "purpose": "Valoración general sin criterio.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "¿Qué destino vale la pena?",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "vale la pena",
+            "reason": "Solicita una evaluación subjetiva sin criterios de compatibilidad; preguntar qué busca."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana; no convertir la expresión en un atributo turístico."
+    },
+    {
+      "case_id": "q102",
+      "purpose": "Petición de valor con playa explícita.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero una playa que valga la pena visitar.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playa"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "valga la pena",
+            "reason": "No indica qué criterios harán que la visita merezca la pena."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana; valga la pena no define calidad o tranquilidad."
+    },
+    {
+      "case_id": "q103",
+      "purpose": "Criterios de interés explícitos con una valoración general.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "¿Qué lugar vale la pena si busco bosque y clima frío?",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "bosque",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bosque"
+          },
+          {
+            "id": "p2",
+            "category": "clima",
+            "attribute": "frio",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "clima frío"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "vale la pena",
+            "reason": "La conveniencia general debe valorarse con las preferencias y evidencia disponible, sin garantía universal."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana."
+    },
+    {
+      "case_id": "q104",
+      "purpose": "Negación sobre una experiencia, no sobre el atributo.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "La playa no vale la pena; recomiéndame algo diferente.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "La playa no vale la pena",
+            "reason": "Crítica a una experiencia sin indicar la razón ni si desea evitar todas las playas."
+          },
+          {
+            "original_text": "algo diferente",
+            "reason": "No especifica qué característica busca."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana; no inferir una exclusión general de playas."
+    },
+    {
+      "case_id": "q105",
+      "purpose": "Preferencia negativa explícita y juicio general.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un destino que valga la pena, pero sin lugares concurridos.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "tranquilidad",
+            "attribute": "concurrido",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "sin lugares concurridos"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "valga la pena",
+            "reason": "Juicio general sin criterios adicionales; no inferir precio ni calidad."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana."
+    },
+    {
+      "case_id": "q106",
+      "purpose": "Pregunta sobre destino concreto no modelada como preferencia o exclusión.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "¿Vale la pena ir a Tulum?",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "Vale la pena ir a Tulum",
+            "reason": "Consulta por un destino específico y su conveniencia; el contrato actual no representa destino objetivo ni criterios para evaluarlo."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana; Tulum no es una exclusión ni una región solicitada."
+    },
+    {
+      "case_id": "q107",
+      "purpose": "Aspecto concreto con petición de evaluación.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "¿Vale la pena viajar por la comida tradicional?",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "gastronomia",
+            "attribute": "comida_tradicional",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "comida tradicional"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "Vale la pena",
+            "reason": "Pide valorar la conveniencia, no establece que la calidad gastronómica sea buena ni qué otras condiciones importan."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana; distinguir intención de búsqueda y juicio comprobado."
+    },
+    {
+      "case_id": "q108",
+      "purpose": "Restricción obligatoria explícita con valoración.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Busco algo que valga la pena; es obligatorio que tenga cenotes.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "cenotes",
+            "polarity": "positive",
+            "requirement": "mandatory",
+            "weight": 1.0,
+            "original_text": "tenga cenotes"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "valga la pena",
+            "reason": "Valoración general no define atributos ni sustituye evidencia."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana."
+    },
+    {
+      "case_id": "q109",
+      "purpose": "Comparación de destinos que no debe tratarse como exclusión.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "¿Vale la pena Tulum o Bacalar?",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "Vale la pena Tulum o Bacalar",
+            "reason": "Es una comparación de dos destinos sin criterios; el contrato no modela candidatos solicitados y no se deben excluir."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana; coordinar soporte de consultas comparativas con LLM-02."
+    },
+    {
+      "case_id": "q110",
+      "purpose": "Precio explícito no modelado y valoración general.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "¿Vale la pena por el precio?",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "Vale la pena",
+            "reason": "La conveniencia depende de evidencia y criterios del usuario; no es un atributo."
+          },
+          {
+            "original_text": "por el precio",
+            "reason": "Costo y relación calidad-precio no están representados en el contrato actual."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana; no suponer presupuesto ni que un destino es barato."
     }
   ]
 }
