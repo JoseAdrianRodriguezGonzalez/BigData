@@ -1,29 +1,16 @@
 # REC: primer contrato y catálogo de investigación
 
-## Entorno virtual
-
-Dentro de **tu** entorno virtual activo (no el Python del sistema):
-
-```bash
-python -m pip install -r requirements.txt
-python -m pytest tests/unit/test_rec_preferences.py -q
-python -m pytest tests/unit -q
-```
-
-`requirements.txt` instala dependencias principales, backends de base de datos y
-`pytest`. La traducción con modelos grandes es opcional y figura comentada; si
-se necesita, instalar `torch transformers sentencepiece sacremoses`. Para
-instalaciones fijadas exactamente, sigue disponible `uv.lock`. No se ejecutan
-pruebas del sistema final con `main.py` todavía: API/CLI están pendientes.
-
 ## Catálogo de hechos investigados
 
-Rellenar progresivamente `backend/recommendation/destination_facts.template.json`
-para compartirlo mediante Git. Si prefieres investigar localmente antes de
-publicar, copiarlo a `data/reference/destination_facts.json`; `data/` está
-ignorado por Git y **esa copia no se incluirá en el PR**.
-La plantilla trae 10 pueblos con identificadores y regiones del mapa interno;
-**no contiene afirmaciones turísticas verificadas**.
+`backend/recommendation/destination_facts.template.json` contiene el catálogo
+de los 40 destinos con IDs y regiones alineados al mapa del proyecto. Los
+destinos con fuentes localizadas tienen hechos candidatos respaldados por
+páginas de SECTUR; 11 todavía tienen `facts: []` porque no se localizó una
+fuente adecuada. Los 109 hechos actuales llevan
+`review_status: needs_human_review` y **no deben alimentar el ranking todavía**.
+La página puede referirse a la región o municipio, estar desactualizada o no
+respaldar la etiqueta taxonómica exacta: revisar individualmente afirmación,
+alcance y `feature_id`. 
 
 Para cada destino, agregar elementos a `facts` con este formato (ejemplo de
 estructura, NO un hecho demostrado):
@@ -42,6 +29,9 @@ estructura, NO un hecho demostrado):
 - `feature_id`: preferir conceptos de producción en
   `pipeline/feature_extraction/destination_ontology.json`; si no existe,
   anotarlo como propuesta y **no** usarlo para ranking hasta acordar taxonomía.
+- Una característica por hecho. No etiquetar una categoría general como
+  `paisaje` o `clima`: usar un `feature_id` activo específico, por ejemplo
+  `paisaje:bosque`.
 - `status`: `present` o `absent` **solo si existe evidencia explícita**. La lista
   vacía significa `unknown`, no ausencia de la característica.
 - Documentar fuente, fecha y alcance. Un hotel sin playa no demuestra que el
@@ -49,6 +39,17 @@ estructura, NO un hecho demostrado):
 - Los datos de esta plantilla aún no se incorporan al pipeline ni al ranking.
   Son un insumo curable para integrar posteriormente, no una segunda fuente
   automática de verdad que sustituya `data03_profile_features`.
+
+## Consultas sintéticas
+
+`tests/fixtures/synthetic_queries.json` contiene 100 consultas y contratos
+esperados propuestos para revisión humana. Son casos de prueba, **no reseñas**;
+no se mezclan con REST-MEX ni se usan como evidencia de destinos. Incluyen
+lenguaje coloquial, ambigüedades, restricciones y contradicciones. Las groserías
+y los intensificadores no tienen una interpretación fija: el contexto puede
+aclarar polaridad o alcance, pero no autoriza a inventar atributos. El corpus no
+es un contrato aprobado ni todas sus etiquetas necesariamente pasan el
+validador actual; sirve para especificar comportamiento y detectar diferencias.
 
 ## Preferencias estructuradas (REC-01, propuesta inicial)
 
