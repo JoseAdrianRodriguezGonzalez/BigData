@@ -1,0 +1,197 @@
+{
+  "case": {
+    "id": "h12",
+    "group": "reserved",
+    "query": "Quiero descansar o playa, todavía no sé",
+    "nodes": [
+      [
+        "unresolved",
+        "Quiero descansar o playa, todavía no sé"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "unresolved": [
+        "Quiero descansar o playa, todavía no sé"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 2,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'descansar'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'playa'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "no_resueltas: falta 'Quiero descansar o playa, todavía no sé'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'descansar'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'playa'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "no_resueltas: falta 'Quiero descansar o playa, todavía no sé'"
+    }
+  ],
+  "relation_errors": [],
+  "contract_errors": [
+    {
+      "dimension": "status",
+      "message": "Esperado needs_clarification, recibido ready"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: [('actividades:descanso', 'positive', 'flexible', 'descansar'), ('paisaje:playa', 'positive', 'flexible', 'playa')]"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['Quiero descansar o playa']"
+    }
+  ],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Quiero descansar o playa, todavía no sé",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "actividades",
+          "attribute": "descanso",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "descansar"
+        },
+        {
+          "id": "p2",
+          "category": "paisaje",
+          "attribute": "playa",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "playa"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "Quiero descansar o playa",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ]
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "actividades",
+          "attribute": "descanso",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "descansar"
+        },
+        {
+          "id": "p2",
+          "category": "paisaje",
+          "attribute": "playa",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "playa"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "Quiero descansar o playa",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ],
+      "original_query": "Quiero descansar o playa, todavía no sé",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "n0",
+        "kind": "want",
+        "span": {
+          "start": 7,
+          "end": 16,
+          "text": "descansar"
+        },
+        "feature_id": "actividades:descanso"
+      },
+      {
+        "node_id": "n1",
+        "kind": "want",
+        "span": {
+          "start": 19,
+          "end": 24,
+          "text": "playa"
+        },
+        "feature_id": "paisaje:playa"
+      },
+      {
+        "node_id": "n2",
+        "kind": "unresolved",
+        "span": {
+          "start": 0,
+          "end": 24,
+          "text": "Quiero descansar o playa"
+        }
+      }
+    ]
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'descansar'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'playa'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "no_resueltas: falta 'Quiero descansar o playa, todavía no sé'"
+    },
+    {
+      "dimension": "status",
+      "message": "Esperado needs_clarification, recibido ready"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: [('actividades:descanso', 'positive', 'flexible', 'descansar'), ('paisaje:playa', 'positive', 'flexible', 'playa')]"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['Quiero descansar o playa']"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.7426495399995474
+}

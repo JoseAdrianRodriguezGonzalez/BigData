@@ -1,0 +1,79 @@
+{
+  "case": {
+    "id": "h06",
+    "group": "reserved",
+    "query": "Quiero algo padre",
+    "nodes": [
+      [
+        "unresolved",
+        "padre"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "unresolved": [
+        "padre"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 2,
+  "mode": "lists",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "needs_clarification",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Quiero algo padre",
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "padre",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ]
+    },
+    "validation": {
+      "status": "needs_clarification",
+      "errors": [],
+      "warnings": [
+        "No hay preferencias reconocidas ni filtros suficientes"
+      ],
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "padre",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ],
+      "original_query": "Quiero algo padre",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [
+      "No hay preferencias reconocidas ni filtros suficientes"
+    ],
+    "trace": [
+      {
+        "node_id": "n0",
+        "kind": "unresolved",
+        "span": {
+          "start": 12,
+          "end": 17,
+          "text": "padre"
+        }
+      }
+    ]
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.6362654000004113
+}
