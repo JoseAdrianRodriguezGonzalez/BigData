@@ -1,0 +1,221 @@
+{
+  "request": {
+    "model": "qwen2.5:1.5b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Extrae un grafo de la petición turística, SOLO JSON con nodes y edges.\nLa entrada contiene original_query y comparison_key. Copia textos/evidencias SOLO\nde original_query; comparison_key ayuda a comparar, nunca reemplaza al original.\nNo inventes categorías, pesos, conceptos de ontología ni IDs de destinos.\n\nNodo: id, kind, text, occurrence, evidence. occurrence es la aparición literal\nbase cero del text en original_query. evidence es una frase literal que cubre\nesa aparición. Cada mención tiene una función:\nwant = característica buscada; avoid = característica rechazada;\nexclude = nombre propio de destino excluido; location = región/pueblo solicitado;\nentity = término dependiente de una relación, NO petición independiente;\nmandatory/flexible/priority = señal literal; unresolved = expresión vaga o indecisa.\nMar, playa y bosque no son nombres de destino. No quiero ir a X, excepto X,\nexcluye X, fuera de X -> exclude, no avoid. Rechazar suciedad no es rechazar playa.\nEn avoid y exclude, evidence incluye las palabras de rechazo/exclusión originales.\n\nArista: source, target, relation, evidence. evidence copia una frase que cubre\nambos extremos. modifies: señal -> want/avoid/location. near/in: want/avoid -> entity.\nHotel cerca de playa: want hotel, entity playa, arista near. No lo aplanes a dos deseos.\nSuciedad en playa rechazada: avoid suciedad, entity playa, arista in.\nConserva todas las peticiones, negaciones y relaciones, incluso contradicciones.\nUna señal compartida por una lista modifica cada petición; un nuevo verbo delimita alcance.\n\nSeñales permitidas (copiar grafía original):\nmandatory: necesito, es obligatorio, es indispensable, es imprescindible, obligatoriamente.\nflexible: preferiría/preferiria, me gustaría/me gustaria, si se puede, si es posible,\nno es obligatorio. priority: lo más importante, mi prioridad.\nQuiero, busco y prefiero por sí solos NO son señales. Sin señal, no la inventes.\nNo dupliques la misma aparición/función ni aristas. Señales y entity necesitan enlace.\nLas alternativas sin decidir y palabras subjetivas se conservan como unresolved.\n"
+      },
+      {
+        "role": "user",
+        "content": "{\"original_query\": \"Busco bosque; excluye Tequila\", \"comparison_key\": \"busco bosque; excluye tequila\"}"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"nodes\": [{\"id\": \"a\", \"kind\": \"want\", \"text\": \"bosque\", \"occurrence\": 0, \"evidence\": \"bosque\"}, {\"id\": \"b\", \"kind\": \"exclude\", \"text\": \"Tequila\", \"occurrence\": 0, \"evidence\": \"excluye Tequila\"}], \"edges\": []}"
+      },
+      {
+        "role": "user",
+        "content": "{\"original_query\": \"Necesito clima templado, preferiría playa\", \"comparison_key\": \"necesito clima templado, preferiría playa\"}"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"nodes\": [{\"id\": \"a\", \"kind\": \"want\", \"text\": \"clima templado\", \"occurrence\": 0, \"evidence\": \"clima templado\"}, {\"id\": \"b\", \"kind\": \"want\", \"text\": \"playa\", \"occurrence\": 0, \"evidence\": \"playa\"}, {\"id\": \"c\", \"kind\": \"mandatory\", \"text\": \"Necesito\", \"occurrence\": 0, \"evidence\": \"Necesito\"}, {\"id\": \"d\", \"kind\": \"flexible\", \"text\": \"preferiría\", \"occurrence\": 0, \"evidence\": \"preferiría\"}], \"edges\": [{\"source\": \"c\", \"target\": \"a\", \"relation\": \"modifies\", \"evidence\": \"Necesito clima templado\"}, {\"source\": \"d\", \"target\": \"b\", \"relation\": \"modifies\", \"evidence\": \"preferiría playa\"}]}"
+      },
+      {
+        "role": "user",
+        "content": "{\"original_query\": \"Quiero posada cerca del río\", \"comparison_key\": \"quiero posada cerca del río\"}"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"nodes\": [{\"id\": \"a\", \"kind\": \"want\", \"text\": \"posada\", \"occurrence\": 0, \"evidence\": \"posada cerca del río\"}, {\"id\": \"b\", \"kind\": \"entity\", \"text\": \"río\", \"occurrence\": 0, \"evidence\": \"río\"}], \"edges\": [{\"source\": \"a\", \"target\": \"b\", \"relation\": \"near\", \"evidence\": \"posada cerca del río\"}]}"
+      },
+      {
+        "role": "user",
+        "content": "{\"original_query\": \"Sin basura en la laguna\", \"comparison_key\": \"sin basura en la laguna\"}"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"nodes\": [{\"id\": \"a\", \"kind\": \"avoid\", \"text\": \"basura\", \"occurrence\": 0, \"evidence\": \"Sin basura en la laguna\"}, {\"id\": \"b\", \"kind\": \"entity\", \"text\": \"laguna\", \"occurrence\": 0, \"evidence\": \"laguna\"}], \"edges\": [{\"source\": \"a\", \"target\": \"b\", \"relation\": \"in\", \"evidence\": \"Sin basura en la laguna\"}]}"
+      },
+      {
+        "role": "user",
+        "content": "{\"original_query\": \"Quiero algo bonito, no sé si mar o montaña\", \"comparison_key\": \"quiero algo bonito, no sé si mar o montaña\"}"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"nodes\": [{\"id\": \"a\", \"kind\": \"unresolved\", \"text\": \"bonito\", \"occurrence\": 0, \"evidence\": \"bonito\"}, {\"id\": \"b\", \"kind\": \"unresolved\", \"text\": \"no sé si mar o montaña\", \"occurrence\": 0, \"evidence\": \"no sé si mar o montaña\"}], \"edges\": []}"
+      },
+      {
+        "role": "user",
+        "content": "{\"original_query\": \"Necesito bosque y playas\", \"comparison_key\": \"necesito bosque y playas\"}"
+      }
+    ],
+    "format": {
+      "type": "object",
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "want",
+                  "avoid",
+                  "exclude",
+                  "location",
+                  "entity",
+                  "mandatory",
+                  "flexible",
+                  "priority",
+                  "unresolved"
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "occurrence": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "evidence": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "text",
+              "occurrence",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "relation": {
+                "type": "string",
+                "enum": [
+                  "modifies",
+                  "near",
+                  "in"
+                ]
+              },
+              "evidence": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "source",
+              "target",
+              "relation",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "nodes",
+        "edges"
+      ],
+      "additionalProperties": false
+    },
+    "stream": false,
+    "keep_alive": "15m",
+    "options": {
+      "temperature": 0.0,
+      "num_ctx": 8192,
+      "num_predict": 1536
+    }
+  },
+  "raw_body": "{\"model\":\"qwen2.5:1.5b\",\"created_at\":\"2026-11-12T23:46:59.14457005Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"nodes\\\": [{\\\"id\\\": \\\"a\\\", \\\"kind\\\": \\\"mandatory\\\", \\\"text\\\": \\\"Necesito\\\", \\\"occurrence\\\": 0, \\\"evidence\\\": \\\"Necesito\\\"}, {\\\"id\\\": \\\"b\\\", \\\"kind\\\": \\\"entity\\\", \\\"text\\\": \\\"bosque\\\", \\\"occurrence\\\": 0, \\\"evidence\\\": \\\"bosque\\\"}, {\\\"id\\\": \\\"c\\\", \\\"kind\\\": \\\"entity\\\", \\\"text\\\": \\\"playas\\\", \\\"occurrence\\\": 0, \\\"evidence\\\": \\\"playas\\\"}], \\\"edges\\\": [{\\\"source\\\": \\\"a\\\", \\\"target\\\": \\\"b\\\", \\\"relation\\\": \\\"modifies\\\", \\\"evidence\\\": \\\"Necesito bosque\\\"}, {\\\"source\\\": \\\"a\\\", \\\"target\\\": \\\"c\\\", \\\"relation\\\": \\\"modifies\\\", \\\"evidence\\\": \\\"Necesito playas\\\"}]}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":1495479813,\"load_duration\":1204511,\"prompt_eval_count\":1395,\"prompt_eval_cached_count\":1365,\"prompt_eval_duration\":13682000,\"eval_count\":177,\"eval_duration\":1475260000}",
+  "elapsed_seconds": 1.4961882589996094,
+  "response": {
+    "model": "qwen2.5:1.5b",
+    "created_at": "2026-11-12T23:46:59.14457005Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"nodes\": [{\"id\": \"a\", \"kind\": \"mandatory\", \"text\": \"Necesito\", \"occurrence\": 0, \"evidence\": \"Necesito\"}, {\"id\": \"b\", \"kind\": \"entity\", \"text\": \"bosque\", \"occurrence\": 0, \"evidence\": \"bosque\"}, {\"id\": \"c\", \"kind\": \"entity\", \"text\": \"playas\", \"occurrence\": 0, \"evidence\": \"playas\"}], \"edges\": [{\"source\": \"a\", \"target\": \"b\", \"relation\": \"modifies\", \"evidence\": \"Necesito bosque\"}, {\"source\": \"a\", \"target\": \"c\", \"relation\": \"modifies\", \"evidence\": \"Necesito playas\"}]}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1495479813,
+    "load_duration": 1204511,
+    "prompt_eval_count": 1395,
+    "prompt_eval_cached_count": 1365,
+    "prompt_eval_duration": 13682000,
+    "eval_count": 177,
+    "eval_duration": 1475260000
+  },
+  "index": 1,
+  "graph": {
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "mandatory",
+        "text": "Necesito",
+        "occurrence": 0,
+        "evidence": "Necesito"
+      },
+      {
+        "id": "b",
+        "kind": "entity",
+        "text": "bosque",
+        "occurrence": 0,
+        "evidence": "bosque"
+      },
+      {
+        "id": "c",
+        "kind": "entity",
+        "text": "playas",
+        "occurrence": 0,
+        "evidence": "playas"
+      }
+    ],
+    "edges": [
+      {
+        "source": "a",
+        "target": "b",
+        "relation": "modifies",
+        "evidence": "Necesito bosque"
+      },
+      {
+        "source": "a",
+        "target": "c",
+        "relation": "modifies",
+        "evidence": "Necesito playas"
+      }
+    ]
+  },
+  "errors": [
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Evidencia de arista no cubre ambas apariciones"
+    }
+  ],
+  "normalized": null
+}

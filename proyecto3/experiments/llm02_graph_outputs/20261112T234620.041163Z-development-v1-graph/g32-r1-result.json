@@ -1,0 +1,81 @@
+{
+  "case": {
+    "id": "g32",
+    "group": "development",
+    "query": "Quiero cenotes",
+    "nodes": [
+      [
+        "want",
+        "cenotes"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:cenotes",
+          "positive",
+          "flexible",
+          "cenotes"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Evidencia no literal o no cubre la aparición seleccionada"
+    },
+    {
+      "dimension": "references",
+      "message": "Arista con nodo inexistente o autorreferencia"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Evidencia no literal o no cubre la aparición seleccionada"
+    },
+    {
+      "dimension": "references",
+      "message": "Arista con nodo inexistente o autorreferencia"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Evidencia no literal o no cubre la aparición seleccionada"
+    },
+    {
+      "dimension": "references",
+      "message": "Arista con nodo inexistente o autorreferencia"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.630811895000079
+}

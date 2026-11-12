@@ -1,0 +1,80 @@
+{
+  "case": {
+    "id": "g39",
+    "group": "development",
+    "query": "playa no, bosque sí",
+    "nodes": [
+      [
+        "avoid",
+        "playa",
+        "playa no"
+      ],
+      [
+        "want",
+        "bosque"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:playa",
+          "negative",
+          "flexible",
+          "playa no"
+        ],
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.9257243689971801
+}
