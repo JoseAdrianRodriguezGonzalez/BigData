@@ -1,8 +1,11 @@
 """Oráculos de casos fijos, separados de la validación de producción."""
 from collections import Counter
+import re
 
 from backend.interpretation.query_graph import validate_graph
 from pipeline.preprocessing.documents.town_map import OFFICIAL_TOWN_NAMES
+from backend.interpretation.text import locate_span
+from backend.interpretation.segmentation import validate_segmentation
 
 
 def materialize_graph(case):
@@ -61,3 +64,79 @@ def compare_contract(case, result):
     if contract["original_query"] != case["query"]:
         errors.append({"dimension": "literalness", "message": "Consulta original alterada"})
     return errors
+
+
+def graph_as_lists(graph):
+    """Proyección diagnóstica común; el grafo original nunca se modifica.
+
+    La métrica común no cuenta apariciones repetidas. El oráculo de grafo sí.
+    Las relaciones near/in se evalúan separadamente, no se descartan del registro.
+    """
+    data = {k: [] for k in ("busca", "evita", "excluye_destinos", "ubicaciones", "no_resueltas", "senales")}
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    keys = {"want": "busca", "avoid": "evita", "exclude": "excluye_destinos", "location": "ubicaciones"}
+    for n in graph["nodes"]:
+        if n["kind"] in keys:
+            text = n["evidence"] if n["kind"] == "avoid" else n["text"]
+            if text not in data[keys[n["kind"]]]:
+                data[keys[n["kind"]]].append(text)
+        elif n["kind"] == "unresolved":
+            data["no_resueltas"].append({"texto": n["text"], "razon": "No resuelto"})
+    for edge in graph["edges"]:
+        if edge["relation"] == "modifies":
+            source, target = nodes[edge["source"]], nodes[edge["target"]]
+            data["senales"].append({"texto": source["text"],
+                "preferencia": target["evidence"] if target["kind"] == "avoid" else target["text"],
+                "tipo": {"mandatory": "obligatoriedad", "flexible": "flexibilidad", "priority": "importancia"}[source["kind"]]})
+    return data
+
+
+def expected_lists(case):
+    data = graph_as_lists(materialize_graph(case))
+    return {**data, "no_resueltas": [x["texto"] for x in data["no_resueltas"]]}
+
+
+def lists_as_graph(query, data):
+    """Adaptador experimental conservador para comparar con el normalizador.
+
+    No inventa near/in. Solo retira prefijos explícitos de rechazo para resolver
+    el término, conservando la frase completa como evidencia. Una aparición
+    ambigua no se resuelve arbitrariamente.
+    """
+    errors = validate_segmentation(data, query)
+    if errors:
+        raise ValueError(str(errors))
+    graph = {"nodes": [], "edges": []}
+    original_targets = {}
+    def add(kind, text, evidence):
+        span = locate_span(query, text)
+        node = {"id": f"n{len(graph['nodes'])}", "kind": kind, "text": text,
+                "evidence": evidence, "occurrence": 0}
+        graph["nodes"].append(node)
+        return node, span
+    for key, kind in (("busca", "want"), ("evita", "avoid"), ("excluye_destinos", "exclude"), ("ubicaciones", "location")):
+        for text in data[key]:
+            term = re.sub(r"^(?:no quiero(?: ir a)?|sin|nada de|evitar|evito|no tener|no hubiera)\s+", "", text, flags=re.IGNORECASE) if kind == "avoid" else text
+            original_targets[text] = add(kind, term, text)
+    for item in data["no_resueltas"]:
+        add("unresolved", item["texto"], item["texto"])
+    signals = {}
+    for item in data["senales"]:
+        kind = {"obligatoriedad": "mandatory", "flexibilidad": "flexible", "importancia": "priority"}[item["tipo"]]
+        identity = (kind, item["texto"])
+        if identity not in signals:
+            signals[identity] = add(kind, item["texto"], item["texto"])
+        source, a = signals[identity]
+        target, b = original_targets[item["preferencia"]]
+        graph["edges"].append({"source": source["id"], "target": target["id"], "relation": "modifies",
+                               "evidence": query[min(a["start"], b["start"]):max(a["end"], b["end"])]})
+    return graph
+
+
+def compare_relations(case, graph):
+    gold = materialize_graph(case)
+    def relations(g):
+        nodes = {n["id"]: n for n in g["nodes"]}
+        return Counter((e["relation"], nodes[e["source"]]["text"], nodes[e["target"]]["text"])
+                       for e in g["edges"] if e["relation"] in ("near", "in"))
+    return [] if relations(gold) == relations(graph) else [{"dimension": "relations", "message": "Relaciones near/in ausentes o diferentes"}]
