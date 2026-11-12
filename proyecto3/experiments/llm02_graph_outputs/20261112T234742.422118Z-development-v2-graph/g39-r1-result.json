@@ -1,0 +1,183 @@
+{
+  "case": {
+    "id": "g39",
+    "group": "development",
+    "query": "playa no, bosque sí",
+    "nodes": [
+      [
+        "avoid",
+        "playa",
+        "playa no"
+      ],
+      [
+        "want",
+        "bosque"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:playa",
+          "negative",
+          "flexible",
+          "playa no"
+        ],
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'bosque'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'playa no'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'playa'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'bosque'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    }
+  ],
+  "relation_errors": [],
+  "contract_errors": [
+    {
+      "dimension": "status",
+      "message": "Esperado ready, recibido needs_clarification"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: []"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['playa no', 'bosque sí']"
+    }
+  ],
+  "normalized": {
+    "status": "needs_clarification",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "playa no, bosque sí",
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "playa no",
+          "reason": "Expresión no resuelta por el extractor"
+        },
+        {
+          "original_text": "bosque sí",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ]
+    },
+    "validation": {
+      "status": "needs_clarification",
+      "errors": [],
+      "warnings": [
+        "No hay preferencias reconocidas ni filtros suficientes"
+      ],
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "playa no",
+          "reason": "Expresión no resuelta por el extractor"
+        },
+        {
+          "original_text": "bosque sí",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ],
+      "original_query": "playa no, bosque sí",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [
+      "No hay preferencias reconocidas ni filtros suficientes"
+    ],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "unresolved",
+        "span": {
+          "start": 0,
+          "end": 5,
+          "text": "playa"
+        }
+      },
+      {
+        "node_id": "b",
+        "kind": "unresolved",
+        "span": {
+          "start": 10,
+          "end": 16,
+          "text": "bosque"
+        }
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "unresolved",
+          "text": "playa",
+          "occurrence": 0,
+          "evidence": "playa no"
+        },
+        {
+          "id": "b",
+          "kind": "unresolved",
+          "text": "bosque",
+          "occurrence": 0,
+          "evidence": "bosque sí"
+        }
+      ],
+      "edges": []
+    }
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    },
+    {
+      "dimension": "status",
+      "message": "Esperado ready, recibido needs_clarification"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: []"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['playa no', 'bosque sí']"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.7437041449993558
+}

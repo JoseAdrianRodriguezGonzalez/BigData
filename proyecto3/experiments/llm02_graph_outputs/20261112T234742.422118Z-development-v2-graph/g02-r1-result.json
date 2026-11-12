@@ -1,0 +1,103 @@
+{
+  "case": {
+    "id": "g02",
+    "group": "development",
+    "query": "Busco bosque",
+    "nodes": [
+      [
+        "want",
+        "bosque"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Busco bosque",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "bosque",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "bosque"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": []
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "bosque",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "bosque"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [],
+      "original_query": "Busco bosque",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "want",
+        "span": {
+          "start": 6,
+          "end": 12,
+          "text": "bosque"
+        },
+        "feature_id": "paisaje:bosque"
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "want",
+          "text": "bosque",
+          "occurrence": 0,
+          "evidence": "bosque"
+        }
+      ],
+      "edges": []
+    }
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.3804782459992566
+}

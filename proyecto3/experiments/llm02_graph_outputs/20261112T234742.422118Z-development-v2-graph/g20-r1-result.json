@@ -1,0 +1,91 @@
+{
+  "case": {
+    "id": "g20",
+    "group": "development",
+    "query": "Quiero teletransportación",
+    "nodes": [
+      [
+        "want",
+        "teletransportación"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "unresolved": [
+        "teletransportación"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "needs_clarification",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Quiero teletransportación",
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "teletransportación",
+          "reason": "Sin equivalencia única y contextual en conceptos activos"
+        }
+      ]
+    },
+    "validation": {
+      "status": "needs_clarification",
+      "errors": [],
+      "warnings": [
+        "No hay preferencias reconocidas ni filtros suficientes"
+      ],
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "teletransportación",
+          "reason": "Sin equivalencia única y contextual en conceptos activos"
+        }
+      ],
+      "original_query": "Quiero teletransportación",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [
+      "No hay preferencias reconocidas ni filtros suficientes"
+    ],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "want",
+        "span": {
+          "start": 7,
+          "end": 25,
+          "text": "teletransportación"
+        }
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "want",
+          "text": "teletransportación",
+          "occurrence": 0,
+          "evidence": "teletransportación"
+        }
+      ],
+      "edges": []
+    }
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.41519089299981715
+}

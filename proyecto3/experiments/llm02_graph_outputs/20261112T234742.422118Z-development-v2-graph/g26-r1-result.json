@@ -1,0 +1,91 @@
+{
+  "case": {
+    "id": "g26",
+    "group": "development",
+    "query": "Quiero mar",
+    "nodes": [
+      [
+        "want",
+        "mar"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "unresolved": [
+        "mar"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "needs_clarification",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Quiero mar",
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "mar",
+          "reason": "Sin equivalencia única y contextual en conceptos activos"
+        }
+      ]
+    },
+    "validation": {
+      "status": "needs_clarification",
+      "errors": [],
+      "warnings": [
+        "No hay preferencias reconocidas ni filtros suficientes"
+      ],
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "mar",
+          "reason": "Sin equivalencia única y contextual en conceptos activos"
+        }
+      ],
+      "original_query": "Quiero mar",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [
+      "No hay preferencias reconocidas ni filtros suficientes"
+    ],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "want",
+        "span": {
+          "start": 7,
+          "end": 10,
+          "text": "mar"
+        }
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "want",
+          "text": "mar",
+          "occurrence": 0,
+          "evidence": "mar"
+        }
+      ],
+      "edges": []
+    }
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.37062927700026194
+}
