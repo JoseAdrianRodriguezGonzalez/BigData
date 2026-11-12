@@ -1,0 +1,110 @@
+"""Invocación local, auditoría por intento y errores controlados (#174–#177)."""
+from copy import deepcopy
+import json
+import time
+import urllib.error
+import urllib.request
+
+from backend.interpretation.normalizer import PreferenceNormalizer
+from backend.interpretation.prompts import build_graph_messages
+from backend.interpretation.query_graph import GRAPH_SCHEMA, validate_graph
+
+
+class InferenceFailure(Exception):
+    def __init__(self, message, record, *, retryable=True):
+        super().__init__(message)
+        self.record = record
+        self.retryable = retryable
+
+
+class OllamaClient:
+    def __init__(self, url="http://localhost:11434/api/chat", model="qwen2.5:1.5b",
+                 timeout=120, max_tokens=1536):
+        if timeout <= 0 or max_tokens < 1:
+            raise ValueError("timeout y max_tokens deben ser positivos")
+        self.url, self.model, self.timeout, self.max_tokens = url, model, timeout, max_tokens
+
+    def generate(self, messages, schema):
+        request = {"model": self.model, "messages": messages, "format": schema,
+                   "stream": False, "keep_alive": "15m",
+                   "options": {"temperature": 0.0, "num_ctx": 8192, "num_predict": self.max_tokens}}
+        record = {"request": request, "raw_body": ""}
+        start = time.monotonic()
+        try:
+            req = urllib.request.Request(self.url, data=json.dumps(request).encode(),
+                                         headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=self.timeout) as response:
+                record["raw_body"] = response.read().decode("utf-8")
+            return record
+        except urllib.error.HTTPError as exc:
+            record["http_status"] = exc.code
+            record["raw_body"] = exc.read().decode("utf-8", errors="replace")
+            raise InferenceFailure(f"HTTP {exc.code}", record, retryable=exc.code >= 500 or exc.code == 429) from exc
+        except (OSError, UnicodeError) as exc:
+            raise InferenceFailure(str(exc), record) from exc
+        finally:
+            record["elapsed_seconds"] = time.monotonic() - start
+
+
+class InterpretationService:
+    def __init__(self, client=None, normalizer=None, max_attempts=2):
+        if type(max_attempts) is not int or max_attempts not in (1, 2):
+            raise ValueError("Se permite un intento y, como máximo, un reintento")
+        self.client = client or OllamaClient()
+        self.normalizer = normalizer or PreferenceNormalizer()
+        self.max_attempts = max_attempts
+
+    def interpret(self, query, *, record_attempt=None):
+        if not isinstance(query, str) or not query.strip():
+            return {"status": "invalid", "contract": None, "attempts": [], "errors": [
+                {"dimension": "input", "message": "Consulta vacía o no textual"}]}
+        attempts = []
+        for index in range(1, self.max_attempts + 1):
+            retryable, graph, normalized = True, None, None
+            try:
+                attempt = self.client.generate(build_graph_messages(query), GRAPH_SCHEMA)
+                try:
+                    response = json.loads(attempt["raw_body"])
+                except (ValueError, TypeError):
+                    errors = [{"dimension": "protocol", "message": "Respuesta HTTP no es JSON"}]
+                else:
+                    attempt["response"] = response
+                    content = response.get("message", {}).get("content") if isinstance(response, dict) and isinstance(response.get("message"), dict) else None
+                    if not isinstance(content, str):
+                        errors = [{"dimension": "protocol", "message": "Falta message.content textual"}]
+                    elif not content.strip():
+                        errors = [{"dimension": "empty", "message": "Respuesta del modelo vacía"}]
+                    elif response.get("done_reason") == "length":
+                        errors = [{"dimension": "truncation", "message": "Respuesta truncada"}]
+                    else:
+                        try:
+                            graph = json.loads(content)
+                        except ValueError:
+                            errors = [{"dimension": "parse", "message": "Contenido no es JSON válido"}]
+                        else:
+                            checked = validate_graph(graph, query)
+                            errors = checked["errors"]
+                            if not errors:
+                                try:
+                                    normalized = self.normalizer.normalize(query, graph)
+                                except (OSError, ValueError) as exc:
+                                    errors = [{"dimension": "normalization", "message": str(exc)}]
+                                    retryable = False
+                                if normalized is not None and normalized["status"] == "invalid":
+                                    errors = [{"dimension": "contract", "message": str(normalized["errors"])}]
+                                    retryable = False
+            except InferenceFailure as exc:
+                attempt, retryable = exc.record, exc.retryable
+                errors = [{"dimension": "transport", "message": str(exc)}]
+            attempt.update(index=index, graph=graph, errors=errors, normalized=normalized)
+            # El callback debe persistir antes de reintentar. Un error al persistir
+            # se propaga: no se continúa fingiendo haber auditado la respuesta.
+            if record_attempt:
+                record_attempt(deepcopy(attempt))
+            attempts.append(attempt)
+            if not errors:
+                return {**normalized, "attempts": attempts, "graph": graph}
+            if not retryable:
+                break
+        return {"status": "invalid", "contract": None, "graph": None, "attempts": attempts,
+                "errors": attempts[-1]["errors"], "warnings": ["No se obtuvo interpretación válida; no se entregan preferencias puntuables"]}
