@@ -1,0 +1,210 @@
+{
+  "case": {
+    "id": "h01",
+    "group": "reserved",
+    "query": "Me gustaría descansar en Chiapas",
+    "nodes": [
+      [
+        "want",
+        "descansar"
+      ],
+      [
+        "location",
+        "Chiapas",
+        "en Chiapas"
+      ],
+      [
+        "flexible",
+        "Me gustaría"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        2,
+        0,
+        "Me gustaría descansar"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "actividades:descanso",
+          "positive",
+          "flexible",
+          "descansar"
+        ]
+      ],
+      "regions": [
+        [
+          "Chiapas",
+          "mandatory"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 3,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "extraction",
+      "message": "ubicaciones: falta 'Chiapas'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'Me gustaría', 'preferencia': 'descansar', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    },
+    {
+      "dimension": "scope",
+      "message": "Relaciones o alcance distintos del grafo esperado"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Relaciones near/in ausentes o diferentes"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "status",
+      "message": "Esperado ready, recibido needs_clarification"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: []"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Ubicaciones diferentes"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['descansar en Chiapas']"
+    }
+  ],
+  "normalized": {
+    "status": "needs_clarification",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Me gustaría descansar en Chiapas",
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "descansar en Chiapas",
+          "reason": "Relación in no representable en REC-01 v1.0"
+        }
+      ]
+    },
+    "validation": {
+      "status": "needs_clarification",
+      "errors": [],
+      "warnings": [
+        "No hay preferencias reconocidas ni filtros suficientes"
+      ],
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "descansar en Chiapas",
+          "reason": "Relación in no representable en REC-01 v1.0"
+        }
+      ],
+      "original_query": "Me gustaría descansar en Chiapas",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [
+      "No hay preferencias reconocidas ni filtros suficientes"
+    ],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "want",
+        "span": {
+          "start": 12,
+          "end": 21,
+          "text": "descansar"
+        }
+      },
+      {
+        "node_id": "b",
+        "kind": "entity",
+        "span": {
+          "start": 25,
+          "end": 32,
+          "text": "Chiapas"
+        }
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "want",
+          "text": "descansar",
+          "occurrence": 0,
+          "evidence": "descansar"
+        },
+        {
+          "id": "b",
+          "kind": "entity",
+          "text": "Chiapas",
+          "occurrence": 0,
+          "evidence": "Chiapas"
+        }
+      ],
+      "edges": [
+        {
+          "source": "a",
+          "target": "b",
+          "relation": "in",
+          "evidence": "descansar en Chiapas"
+        }
+      ]
+    }
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    },
+    {
+      "dimension": "scope",
+      "message": "Relaciones o alcance distintos del grafo esperado"
+    },
+    {
+      "dimension": "relations",
+      "message": "Relaciones near/in ausentes o diferentes"
+    },
+    {
+      "dimension": "status",
+      "message": "Esperado ready, recibido needs_clarification"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: []"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Ubicaciones diferentes"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['descansar en Chiapas']"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.9534603590000188
+}
