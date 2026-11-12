@@ -1,0 +1,146 @@
+"""#175: grafo validado → REC-01 real, sin reinterpretar silenciosamente la consulta."""
+import re
+
+from backend.interpretation.query_graph import validate_graph
+from backend.interpretation.text import comparison_key
+from backend.recommendation.preferences import SCHEMA_VERSION, validate_preferences
+from pipeline.feature_extraction.ontology_loader import load_ontology
+from pipeline.preprocessing.documents.town_map import (
+    OFFICIAL_TOWN_NAMES, OFFICIAL_TOWN_REGIONS, REGION_MAP_ES,
+)
+
+
+def _key(text):
+    return comparison_key(text, accent_insensitive=True)
+
+
+def _contains(text, phrase):
+    return bool(re.search(r"(?<!\w)" + re.escape(_key(phrase)) + r"(?!\w)", _key(text)))
+
+
+class PreferenceNormalizer:
+    """Equivalencias exactas completas; ni stemming ni búsqueda por bolsa de palabras.
+
+    Se usan sinónimos activos, no triggers aislados ni extensiones candidatas.
+    Los requisitos de contexto y exclusiones del concepto se conservan.
+    """
+
+    def __init__(self):
+        ontology = load_ontology(validate=True, strict=True, allow_fallback=False)
+        self.concepts = {c["feature_id"]: c for c in ontology.list_concepts()}
+        self.aliases = {}
+        for fid, concept in self.concepts.items():
+            aliases = [*concept.get("synonyms", []), concept.get("canonical_label", "")]
+            for alias in aliases:
+                if alias:
+                    self.aliases.setdefault(_key(alias), set()).add(fid)
+        self.destinations = {}
+        # La misma regla de IDs que usa el validador REC y DATA: town_id ordenado.
+        for index, town_id in enumerate(sorted(OFFICIAL_TOWN_NAMES), 1):
+            for name in (town_id, OFFICIAL_TOWN_NAMES[town_id]):
+                self.destinations[_key(name)] = f"dest_{index:03d}"
+        self.regions = {_key(k): k for k in set(OFFICIAL_TOWN_REGIONS.values())}
+        self.regions.update({_key(label): code for code, label in REGION_MAP_ES.items()})
+
+    def _resolve_feature(self, node):
+        candidates = []
+        for fid in self.aliases.get(_key(node["text"]), set()):
+            concept = self.concepts[fid]
+            evidence = node["evidence"]
+            if any(_contains(evidence, x) for x in concept.get("exclusions", [])):
+                continue
+            requirements = concept.get("context_requirements", [])
+            # La ontología tiene contextos singulares (playa, museo), pero también
+            # sinónimos explícitos plurales (playas, museos). Aceptar esos contextos
+            # en plural sin modificar el original ni aplicar stemming general.
+            if requirements and not any(_contains(evidence, form) for x in requirements
+                                        for form in (x, x + "s", x + "es")):
+                continue
+            # "cálida" puede describir agua/comida: no suponer clima sin ancla.
+            if concept["category"] == "clima" and not any(_contains(evidence, x) for x in ("clima", "temperatura", "temperaturas")):
+                continue
+            candidates.append(fid)
+        return candidates[0] if len(candidates) == 1 else None
+
+    def normalize(self, query: str, graph) -> dict:
+        checked = validate_graph(graph, query)
+        if not checked["valid"]:
+            return {"status": "invalid", "contract": None, "validation": None,
+                    "errors": checked["errors"], "warnings": [], "trace": []}
+        nodes = {n["id"]: n for n in checked["graph"]["nodes"]}
+        contract = {"schema_version": SCHEMA_VERSION, "original_query": query,
+                    "preferences": [], "locations": [], "excluded_destinations": [], "unresolved": []}
+        warnings, trace = [], []
+        unresolved_seen = set()
+        force_clarification = False
+
+        def unresolved(text, reason):
+            identity = (text, reason)
+            if identity not in unresolved_seen:
+                contract["unresolved"].append({"original_text": text, "reason": reason})
+                unresolved_seen.add(identity)
+
+        for node in nodes.values():
+            trace.append({"node_id": node["id"], "kind": node["kind"], "span": node["span"]})
+            if node["kind"] == "unresolved":
+                unresolved(node["evidence"], "Expresión no resuelta por el extractor")
+                continue
+            if node["kind"] not in {"want", "avoid", "location", "exclude"}:
+                continue
+            modifiers = [e for e in graph["edges"] if e["relation"] == "modifies" and e["target"] == node["id"]]
+            kinds = {nodes[e["source"]]["kind"] for e in modifiers}
+            if {"mandatory", "flexible"} <= kinds:
+                unresolved(node["evidence"], "Obligatoriedad y flexibilidad incompatibles")
+                force_clarification = True
+                continue
+            requirement = "mandatory" if "mandatory" in kinds else "flexible"
+            for edge in modifiers:
+                if nodes[edge["source"]]["kind"] == "priority":
+                    unresolved(edge["evidence"], "Prioridad conservada: no existe una escala de pesos acordada")
+                    warnings.append("Prioridad sin ponderación numérica; peso por defecto 1.0")
+            relations = [e for e in graph["edges"] if e["source"] == node["id"] and e["relation"] in {"near", "in"}]
+            if relations:
+                for edge in relations:
+                    unresolved(edge["evidence"], f"Relación {edge['relation']} no representable en REC-01 v{SCHEMA_VERSION}")
+                # También preservar las señales que afectan a la condición compuesta.
+                for edge in modifiers:
+                    unresolved(edge["evidence"], "Modificador de una condición relacional no representable")
+                continue
+            if node["kind"] == "exclude":
+                destination_id = self.destinations.get(_key(node["text"]))
+                if destination_id is None:
+                    unresolved(node["evidence"], "Destino fuera del catálogo oficial")
+                else:
+                    contract["excluded_destinations"].append({"destination_id": destination_id, "original_text": node["text"]})
+                continue
+            if node["kind"] == "location":
+                region = self.regions.get(_key(node["text"]))
+                if region is None:
+                    unresolved(node["evidence"], "Ubicación no representable como región oficial; no se amplía un pueblo a todo su estado")
+                else:
+                    # Pedir una región es filtro obligatorio por defecto, salvo flexibilidad explícita.
+                    contract["locations"].append({"region": region, "requirement": "flexible" if "flexible" in kinds else "mandatory",
+                                                  "original_text": node["text"]})
+                continue
+            fid = self._resolve_feature(node)
+            if fid is None:
+                unresolved(node["evidence"], "Sin equivalencia única y contextual en conceptos activos")
+                continue
+            category, attribute = fid.split(":", 1)
+            contract["preferences"].append({"id": f"p{len(contract['preferences']) + 1}",
+                "category": category, "attribute": attribute,
+                "polarity": "positive" if node["kind"] == "want" else "negative",
+                "requirement": requirement, "weight": 1.0, "original_text": node["evidence"]})
+            trace[-1]["feature_id"] = fid
+        if len({x["region"] for x in contract["locations"] if x["requirement"] == "mandatory"}) > 1:
+            force_clarification = True
+            warnings.append("Varias regiones obligatorias sin alternativa explícita")
+        validation = validate_preferences(contract)
+        # Se conserva el resultado normalizado del validador (deduplicación incluida),
+        # separado de su envoltura status/errors/warnings.
+        if validation["status"] != "invalid":
+            for key in ("preferences", "locations", "excluded_destinations", "unresolved"):
+                contract[key] = validation[key]
+        return {"status": "needs_clarification" if force_clarification else validation["status"],
+                "contract": contract, "validation": validation, "errors": validation.get("errors", []),
+                "warnings": warnings + validation.get("warnings", []), "trace": trace}
