@@ -2,7 +2,7 @@ import pandas as pd
 import questionary
 import os
 import numpy as np
-from metrics import alpha_cronbach, alpha_krippendorff, dcg_at_k, ndcg_at_k
+from metrics import alpha_cronbach, alpha_krippendorff, dcg_at_k, ndcg_at_k, spearman_corr
 
 def calcular_metricas_retrieval(df):
     no_evaluadores = [
@@ -33,6 +33,7 @@ def calcular_metricas_retrieval(df):
     for idx, row in df.iterrows():
         # Las calificaciones de los evaluadores para esta query son las "relevancias"
         relevances = [float(row[col]) for col in evaluador_cols if pd.notna(row[col])]
+
         
         if len(relevances) == 0:
             continue
@@ -50,6 +51,8 @@ def calcular_metricas_retrieval(df):
         relevant_count = sum(1 for r in relevances[:k] if r >= 3)
         precision = relevant_count / k
         precision_scores.append(precision)
+
+
     
     # Promedios generales
     mean_dcg = float(np.mean(dcg_scores)) if dcg_scores else 0.0
@@ -60,6 +63,9 @@ def calcular_metricas_retrieval(df):
     evaluadores_data = [df[col].tolist() for col in evaluador_cols]
     alpha_k = alpha_krippendorff(evaluadores_data)
     alpha_c = alpha_cronbach(evaluadores_data)
+    aux = {evaluador: df[evaluador] for evaluador in evaluador_cols}
+
+    spearman = spearman_corr(aux)
     
     # Imprimir resultados
     questionary.print(f"{'=' * 60}")
@@ -81,6 +87,7 @@ def calcular_metricas_retrieval(df):
     questionary.print(f"  RESUMEN POR EVALUADOR")
     questionary.print(f"{'=' * 60}")
     questionary.print(f"")
+    questionary.print(str(spearman))
     
     for col in evaluador_cols:
         vals = df[col].dropna()

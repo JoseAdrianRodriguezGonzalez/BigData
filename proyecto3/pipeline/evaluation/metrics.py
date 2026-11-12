@@ -1,7 +1,7 @@
 import krippendorff
 import pingouin as pg
 import pandas as pd
-
+from scipy.stats import spearmanr
 
 def alpha_krippendorff(ratings):
     """
@@ -78,6 +78,10 @@ def ndcg_at_k(relevances: list[float], k: int = 5) -> float:
         return 0.0
 
     return dcg / idcg
+
+def spearman_corr(df):
+    df = pd.DataFrame(df)
+    return df.corr(method="spearman")
 
             
     
