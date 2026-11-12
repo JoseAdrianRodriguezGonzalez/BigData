@@ -100,6 +100,8 @@ class PreferenceNormalizer:
                     warnings.append("Prioridad sin ponderación numérica; peso por defecto 1.0")
             relations = [e for e in graph["edges"] if e["source"] == node["id"] and e["relation"] in {"near", "in"}]
             if relations:
+                if requirement == "mandatory":
+                    force_clarification = True
                 for edge in relations:
                     unresolved(edge["evidence"], f"Relación {edge['relation']} no representable en REC-01 v{SCHEMA_VERSION}")
                 # También preservar las señales que afectan a la condición compuesta.
@@ -117,6 +119,10 @@ class PreferenceNormalizer:
                 region = self.regions.get(_key(node["text"]))
                 if region is None:
                     unresolved(node["evidence"], "Ubicación no representable como región oficial; no se amplía un pueblo a todo su estado")
+                    if "mandatory" in kinds:
+                        force_clarification = True
+                    for edge in modifiers:
+                        unresolved(edge["evidence"], "Modificador de ubicación no representable")
                 else:
                     # Pedir una región es filtro obligatorio por defecto, salvo flexibilidad explícita.
                     contract["locations"].append({"region": region, "requirement": "flexible" if "flexible" in kinds else "mandatory",
@@ -125,6 +131,10 @@ class PreferenceNormalizer:
             fid = self._resolve_feature(node)
             if fid is None:
                 unresolved(node["evidence"], "Sin equivalencia única y contextual en conceptos activos")
+                if requirement == "mandatory":
+                    force_clarification = True
+                for edge in modifiers:
+                    unresolved(edge["evidence"], "Modificador de característica no representable")
                 continue
             category, attribute = fid.split(":", 1)
             contract["preferences"].append({"id": f"p{len(contract['preferences']) + 1}",

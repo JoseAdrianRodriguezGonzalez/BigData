@@ -40,3 +40,28 @@ def test_compound_condition_is_not_simplified_to_bag_of_features(normalizer):
     result = normalizer.normalize(case["query"], materialize_graph(case))
     assert result["contract"]["preferences"] == []
     assert "hotel cerca de la playa" in result["contract"]["unresolved"][0]["original_text"]
+
+
+@pytest.mark.parametrize("query,kind,text", [
+    ("Necesito teletransportación y quiero bosque", "want", "teletransportación"),
+    ("Necesito Marte y quiero bosque", "location", "Marte"),
+])
+def test_unrepresentable_mandatory_constraint_requires_clarification_even_with_other_signals(normalizer, query, kind, text):
+    case = {"nodes": [[kind, text], ["mandatory", "Necesito"], ["want", "bosque"]],
+            "edges": [["modifies", 1, 0, "Necesito " + text]]}
+    result = normalizer.normalize(query, materialize_graph(case))
+    assert result["status"] == "needs_clarification"
+    assert any(x["original_text"] == "Necesito " + text for x in result["contract"]["unresolved"])
+    assert result["contract"]["preferences"][0]["attribute"] == "bosque"
+
+
+def test_unrepresentable_mandatory_proximity_is_not_silently_optional(normalizer):
+    query = "Necesito hotel cerca de la playa y quiero bosque"
+    case = {"nodes": [["want", "hotel", "hotel cerca de la playa"], ["entity", "playa"],
+                      ["mandatory", "Necesito"], ["want", "bosque"]],
+            "edges": [["near", 0, 1, "hotel cerca de la playa"], ["modifies", 2, 0, "Necesito hotel cerca de la playa"]]}
+    result = normalizer.normalize(query, materialize_graph(case))
+    assert result["status"] == "needs_clarification"
+    assert result["validation"]["status"] == "ready"
+    # Consumidores deben respetar el status de interpretación, no solo REC.
+    assert result["contract"]["preferences"][0]["attribute"] == "bosque"
