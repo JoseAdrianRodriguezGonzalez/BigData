@@ -1,0 +1,193 @@
+{
+  "case": {
+    "id": "g36",
+    "group": "development",
+    "query": "Necesito Puebla y preferiría Jalisco",
+    "nodes": [
+      [
+        "location",
+        "Puebla"
+      ],
+      [
+        "location",
+        "Jalisco"
+      ],
+      [
+        "mandatory",
+        "Necesito"
+      ],
+      [
+        "flexible",
+        "preferiría"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        2,
+        0,
+        "Necesito Puebla"
+      ],
+      [
+        "modifies",
+        3,
+        1,
+        "preferiría Jalisco"
+      ]
+    ],
+    "expected": {
+      "regions": [
+        [
+          "Puebla",
+          "mandatory"
+        ],
+        [
+          "Jalisco",
+          "flexible"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'Puebla'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "ubicaciones: falta 'Puebla'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'preferiría', 'preferencia': 'Jalisco', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'Puebla'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "ubicaciones: falta 'Puebla'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'preferiría', 'preferencia': 'Jalisco', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "relation_errors": [],
+  "contract_errors": [
+    {
+      "dimension": "normalization",
+      "message": "Ubicaciones diferentes"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['Puebla']"
+    }
+  ],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Necesito Puebla y preferiría Jalisco",
+      "preferences": [],
+      "locations": [
+        {
+          "region": "Jalisco",
+          "requirement": "mandatory",
+          "original_text": "Jalisco"
+        }
+      ],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "Puebla",
+          "reason": "Sin equivalencia única y contextual en conceptos activos"
+        }
+      ]
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [],
+      "locations": [
+        {
+          "region": "Jalisco",
+          "requirement": "mandatory",
+          "original_text": "Jalisco"
+        }
+      ],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "Puebla",
+          "reason": "Sin equivalencia única y contextual en conceptos activos"
+        }
+      ],
+      "original_query": "Necesito Puebla y preferiría Jalisco",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "n0",
+        "kind": "want",
+        "span": {
+          "start": 9,
+          "end": 15,
+          "text": "Puebla"
+        }
+      },
+      {
+        "node_id": "n1",
+        "kind": "location",
+        "span": {
+          "start": 29,
+          "end": 36,
+          "text": "Jalisco"
+        }
+      },
+      {
+        "node_id": "n2",
+        "kind": "mandatory",
+        "span": {
+          "start": 0,
+          "end": 8,
+          "text": "Necesito"
+        }
+      }
+    ]
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'Puebla'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "ubicaciones: falta 'Puebla'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'preferiría', 'preferencia': 'Jalisco', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Ubicaciones diferentes"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['Puebla']"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.6439882489976299
+}

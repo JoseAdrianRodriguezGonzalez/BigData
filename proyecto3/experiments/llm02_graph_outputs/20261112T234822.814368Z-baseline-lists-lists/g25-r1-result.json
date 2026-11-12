@@ -1,0 +1,187 @@
+{
+  "case": {
+    "id": "g25",
+    "group": "development",
+    "query": "Necesito bosque, pero no es obligatorio",
+    "nodes": [
+      [
+        "want",
+        "bosque"
+      ],
+      [
+        "mandatory",
+        "Necesito"
+      ],
+      [
+        "flexible",
+        "no es obligatorio"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        1,
+        0,
+        "Necesito bosque"
+      ],
+      [
+        "modifies",
+        2,
+        0,
+        "bosque, pero no es obligatorio"
+      ]
+    ],
+    "expected": {
+      "unresolved": [
+        "bosque"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'Necesito'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'no es obligatorio', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'Necesito'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'no es obligatorio', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "relation_errors": [],
+  "contract_errors": [
+    {
+      "dimension": "status",
+      "message": "Esperado needs_clarification, recibido ready"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: [('paisaje:bosque', 'positive', 'mandatory', 'bosque')]"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['Necesito']"
+    }
+  ],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Necesito bosque, pero no es obligatorio",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "bosque",
+          "polarity": "positive",
+          "requirement": "mandatory",
+          "weight": 1.0,
+          "original_text": "bosque"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "Necesito",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ]
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "bosque",
+          "polarity": "positive",
+          "requirement": "mandatory",
+          "weight": 1.0,
+          "original_text": "bosque"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "Necesito",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ],
+      "original_query": "Necesito bosque, pero no es obligatorio",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "n0",
+        "kind": "want",
+        "span": {
+          "start": 9,
+          "end": 15,
+          "text": "bosque"
+        },
+        "feature_id": "paisaje:bosque"
+      },
+      {
+        "node_id": "n1",
+        "kind": "unresolved",
+        "span": {
+          "start": 0,
+          "end": 8,
+          "text": "Necesito"
+        }
+      },
+      {
+        "node_id": "n2",
+        "kind": "mandatory",
+        "span": {
+          "start": 0,
+          "end": 8,
+          "text": "Necesito"
+        }
+      }
+    ]
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'Necesito'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'no es obligatorio', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "status",
+      "message": "Esperado needs_clarification, recibido ready"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: [('paisaje:bosque', 'positive', 'mandatory', 'bosque')]"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['Necesito']"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.8419037979983841
+}

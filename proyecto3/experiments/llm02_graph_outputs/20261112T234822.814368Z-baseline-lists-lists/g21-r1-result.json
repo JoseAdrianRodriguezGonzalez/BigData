@@ -1,0 +1,128 @@
+{
+  "case": {
+    "id": "g21",
+    "group": "development",
+    "query": "Quiero bosque en Bacalar",
+    "nodes": [
+      [
+        "want",
+        "bosque"
+      ],
+      [
+        "location",
+        "Bacalar",
+        "en Bacalar"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ]
+      ],
+      "unresolved": [
+        "en Bacalar"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['Bacalar']"
+    }
+  ],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Quiero bosque en Bacalar",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "bosque",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "bosque"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "Bacalar",
+          "reason": "Ubicación no representable como región oficial; no se amplía un pueblo a todo su estado"
+        }
+      ]
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "bosque",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "bosque"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "Bacalar",
+          "reason": "Ubicación no representable como región oficial; no se amplía un pueblo a todo su estado"
+        }
+      ],
+      "original_query": "Quiero bosque en Bacalar",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "n0",
+        "kind": "want",
+        "span": {
+          "start": 7,
+          "end": 13,
+          "text": "bosque"
+        },
+        "feature_id": "paisaje:bosque"
+      },
+      {
+        "node_id": "n1",
+        "kind": "location",
+        "span": {
+          "start": 17,
+          "end": 24,
+          "text": "Bacalar"
+        }
+      }
+    ]
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['Bacalar']"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.3927780479971261
+}

@@ -1,0 +1,79 @@
+{
+  "case": {
+    "id": "g14",
+    "group": "regression",
+    "query": "No sé si playa o bosque",
+    "nodes": [
+      [
+        "unresolved",
+        "No sé si playa o bosque"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "unresolved": [
+        "No sé si playa o bosque"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "needs_clarification",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "No sé si playa o bosque",
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "No sé si playa o bosque",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ]
+    },
+    "validation": {
+      "status": "needs_clarification",
+      "errors": [],
+      "warnings": [
+        "No hay preferencias reconocidas ni filtros suficientes"
+      ],
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "No sé si playa o bosque",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ],
+      "original_query": "No sé si playa o bosque",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [
+      "No hay preferencias reconocidas ni filtros suficientes"
+    ],
+    "trace": [
+      {
+        "node_id": "n0",
+        "kind": "unresolved",
+        "span": {
+          "start": 0,
+          "end": 23,
+          "text": "No sé si playa o bosque"
+        }
+      }
+    ]
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.5214544409973314
+}

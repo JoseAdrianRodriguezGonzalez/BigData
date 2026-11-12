@@ -1,0 +1,89 @@
+{
+  "case": {
+    "id": "g05",
+    "group": "regression",
+    "query": "Quiero bosque, excepto Tulum",
+    "nodes": [
+      [
+        "want",
+        "bosque"
+      ],
+      [
+        "exclude",
+        "Tulum",
+        "excepto Tulum"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ]
+      ],
+      "excluded": [
+        "Tulum"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Tulum'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Tulum'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Tulum'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Tulum'"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Tulum'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Tulum'"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.4128629730003013
+}

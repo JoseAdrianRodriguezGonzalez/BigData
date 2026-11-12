@@ -1,0 +1,75 @@
+{
+  "case": {
+    "id": "g24",
+    "group": "development",
+    "query": "Quiero bosque y bosque",
+    "nodes": [
+      [
+        "want",
+        "bosque"
+      ],
+      [
+        "want",
+        "bosque",
+        "bosque",
+        1
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.5597539570007939
+}
