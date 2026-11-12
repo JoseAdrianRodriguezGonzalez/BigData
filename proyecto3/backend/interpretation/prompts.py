@@ -125,6 +125,9 @@ Hotel cerca de playa: want hotel, entity playa, arista near. No lo aplanes a dos
 Suciedad en playa rechazada: avoid suciedad, entity playa, arista in.
 Conserva todas las peticiones, negaciones y relaciones, incluso contradicciones.
 Una señal compartida por una lista modifica cada petición; un nuevo verbo delimita alcance.
+Si no hay señal ni relación near/in, edges debe ser []. Nunca crees una arista
+para llenar la lista, nunca source=target. No enlaces entre sí deseos independientes
+ni un deseo con un destino excluido o con una location: son peticiones separadas.
 
 Señales permitidas (copiar grafía original):
 mandatory: necesito, es obligatorio, es indispensable, es imprescindible, obligatoriamente.
@@ -158,6 +161,11 @@ def graph_examples():
             "edges": [edge("a", "b", "in", "Sin basura en la laguna")]}),
         ("Quiero algo bonito, no sé si mar o montaña", {"nodes": [
             node("a", "unresolved", "bonito"), node("b", "unresolved", "no sé si mar o montaña")], "edges": []}),
+        ("No quiero bosque", {"nodes": [
+            node("a", "avoid", "bosque", "No quiero bosque")], "edges": []}),
+        ("No quiero ir a Sayulita", {"nodes": [
+            node("a", "exclude", "Sayulita", "No quiero ir a Sayulita")], "edges": []}),
+        ("Busco playa", {"nodes": [node("a", "want", "playa")], "edges": []}),
     ]
 
 
