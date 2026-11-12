@@ -1,5 +1,8 @@
 # #174 — Resultados y decisión de continuidad
 
+> Resultados históricos previos al normalizador de grafo. El estado posterior
+> está en `llm-02-graph-results.md`; estas cifras se mantienen sin cambios.
+
 Fecha de ejecución: 2026-11-12 (UTC). **No cerrar #174 ni iniciar la integración
 de #175 con esta salida como si fuera fiable.** Se completó el trabajo de
 instrumentación, revisión del prompt y evaluación; el criterio funcional de

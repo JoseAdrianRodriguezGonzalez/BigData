@@ -1,5 +1,8 @@
 # LLM-02.1 — Segmentación literal y conservación de alcance (#174)
 
+> Referencia histórica de la versión con listas. La continuación con grafo y la
+> implementación posterior de #175–#177 están en `llm-02-graph-results.md`.
+
 ## Estado
 
 **Implementación experimental; no cerrar #174 todavía.** El esquema, el prompt,

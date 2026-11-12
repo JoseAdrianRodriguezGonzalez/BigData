@@ -53,6 +53,14 @@ Por defecto las preferencias son flexibles, peso 1.0 (regla del sistema). Una
 señal `mandatory` cambia el requisito; `flexible` lo explicita. Una prioridad no
 tiene escala numérica acordada: se conserva con su alcance en `unresolved` y un
 aviso, manteniendo 1.0. Modificadores incompatibles requieren aclaración.
+Las regiones solicitadas son filtros obligatorios por defecto salvo señal
+explícita de flexibilidad; esta política debe revisarse con REC. Una condición
+explícitamente obligatoria que no pueda representarse requiere aclaración, aunque
+REC acepte otras preferencias. El consumidor debe respetar el estado global de
+interpretación y mostrar la información no resuelta.
+
+El servicio permite hasta dos intentos; la comparación del modelo usa uno por
+consulta en ambos modos para no ocultar el primer fallo ni favorecer al grafo.
 
 ## Evaluación fijada antes de ejecutar
 
