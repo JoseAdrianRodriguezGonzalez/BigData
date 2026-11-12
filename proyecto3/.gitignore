@@ -13,6 +13,7 @@ experiments/**/results/
 # Caché de Python
 __pycache__/
 *.py[cod]
+*.cache
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -33,4 +34,3 @@ env/
 Thumbs.db
 borrar/
 experiments/llm01_outputs/
-__pycache__/
