@@ -26,9 +26,10 @@
 % If the paper title is too long for the running head, you can set
 % an abbreviated paper title here
 %
-\author{Rodríguez González José Adrián\inst{1}\orcidID{0000-1111-2222-3333} \and
-Second Author\inst{2,3}\orcidID{1111-2222-3333-4444} \and
-Third Author\inst{3}\orcidID{2222--3333-4444-5555}}
+\author{Rodríguez González José Adrián\inst{1}\orcidID{0009-0009-7068-8852} \and
+Barroso Solorzaon Jorge Antonio\inst{2,3}\and
+Illescas Flores Marco Uriel\inst{3}\and Valdes Velazquez Hector Emilio \and 
+}
 %
 \authorrunning{F. Author et al.}
 % First names are abbreviated in the running head.
@@ -79,8 +80,14 @@ The work of \cite{10.1145/48529.48535}, make a theorical approach to problems wh
   \mathcal{O}\left(\frac{N \log{N/B}}{B \log(M/B)}\right)
   \label{eq:1}
 \end{equation}
+Another thing to have in mind about making a big data definition is that not just matter the amount of data that can be storage in memory but  the type of processing that it has to make it is important too. In this work, calculates statistics in a data sequence, and to calculate each statistic moment, had to implement stochastic algorithms \cite{ALON1999137} . They found that the first third moments can be aproximated by logarithmic memory and for $k \geq 6$ moments, required polynomical space complexity.
+And finally, as an attempt to find out a Big Data definition, it looks to systematically retrieve some big data articles related with heatlh care, and the researchers defined as $\log n \cdot p \geq 10^{7}$, being $n$ as the amount of statiscal individuals and $p$, the amount of variables per individual\cite{https://doi.org/10.1155/2015/639021}. However the limitation with the definition lies on its lack of formal mathematical definition and that formula is based on heatlhcare. 
 
+Again, despite of having an epistemological definition, it still lacks a uniqeu quantitative definition, and there is a recent research \cite{10.3389/fdata.2024.1441869}, that finds out this problem, and it concludes Big Data is actually a huge spectrum in its definition and will have its own meaning according to the area, industry and year. However, the technological solutions, the phylosofical or \textit{abstract concepts}, large datasets and the denominated \textit{Big Data Ecosystem} is shared among the fields of research
+
+With that in mind, we propose a formula or a method to define Big Data, grabbing some of the previous definitions retrieved in the state of art. This definition will be constructed and tested with three different problems and finding the patterns to define them as \textit{Big Data}
 \section{Methodology}
+
 \subsection{Datasets}
 \subsection{Methods}
 \section{Results}

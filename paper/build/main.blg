@@ -4,45 +4,45 @@ The top-level auxiliary file: main.aux
 The style file: splncs04.bst
 Database file #1: references.bib
 Warning--empty booktitle in mahmoudian2023
-You've used 12 entries,
+You've used 15 entries,
             2850 wiz_defined-function locations,
-            692 strings with 7080 characters,
-and the built_in function-call counts, 6166 in all, are:
-= -- 503
-> -- 144
-< -- 12
-+ -- 65
-- -- 48
-* -- 400
-:= -- 790
-add.period$ -- 19
-call.type$ -- 12
-change.case$ -- 61
+            715 strings with 7937 characters,
+and the built_in function-call counts, 8010 in all, are:
+= -- 657
+> -- 200
+< -- 17
++ -- 89
+- -- 68
+* -- 531
+:= -- 1023
+add.period$ -- 25
+call.type$ -- 15
+change.case$ -- 80
 chr.to.int$ -- 0
-cite$ -- 13
-duplicate$ -- 595
-empty$ -- 588
-format.name$ -- 55
-if$ -- 1347
+cite$ -- 16
+duplicate$ -- 761
+empty$ -- 741
+format.name$ -- 78
+if$ -- 1749
 int.to.chr$ -- 0
-int.to.str$ -- 12
-missing$ -- 113
-newline$ -- 42
-num.names$ -- 24
-pop$ -- 189
+int.to.str$ -- 15
+missing$ -- 146
+newline$ -- 51
+num.names$ -- 30
+pop$ -- 238
 preamble$ -- 1
-purify$ -- 48
+purify$ -- 64
 quote$ -- 0
-skip$ -- 156
+skip$ -- 211
 stack$ -- 0
-substring$ -- 356
-swap$ -- 316
-text.length$ -- 12
+substring$ -- 454
+swap$ -- 421
+text.length$ -- 17
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 44
+type$ -- 56
 warning$ -- 1
-while$ -- 44
-width$ -- 14
-write$ -- 142
+while$ -- 57
+width$ -- 17
+write$ -- 181
 (There was 1 warning)

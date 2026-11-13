@@ -8,9 +8,21 @@ Aggarwal, A., Vitter, Jeffrey, S.: The input/output complexity of sorting and
   related problems. Commun. ACM  \textbf{31}(9),  1116–1127 (Sep 1988).
   \doi{10.1145/48529.48535}, \url{https://doi.org/10.1145/48529.48535}
 
+\bibitem{ALON1999137}
+Alon, N., Matias, Y., Szegedy, M.: The space complexity of approximating the
+  frequency moments. Journal of Computer and System Sciences  \textbf{58}(1),
+  137--147 (1999). \doi{https://doi.org/10.1006/jcss.1997.1545},
+  \url{https://www.sciencedirect.com/science/article/pii/S0022000097915452}
+
 \bibitem{Bajaj2020}
 Bajaj, A., Bick, W.: The rise of nosql systems:. Journal of Database Management
    \textbf{31},  67--82 (07 2020). \doi{10.4018/JDM.2020070104}
+
+\bibitem{https://doi.org/10.1155/2015/639021}
+Baro, E., Degoul, S., Beuscart, R., Chazard, E.: Toward a literature-driven
+  definition of big data in healthcare. BioMed Research International
+  \textbf{2015}(1),  639021 (2015). \doi{https://doi.org/10.1155/2015/639021},
+  \url{https://onlinelibrary.wiley.com/doi/abs/10.1155/2015/639021}
 
 \bibitem{beyer2012importance}
 Beyer, M.A., Laney, D.: The importance of `{B}ig {D}ata': {A} definition.
@@ -26,6 +38,12 @@ Dayalan, M.: Mapreduce: Simplified data processing on large cluster.
 De~Mauro, A., Greco, M., Grimaldi, M.: A formal definition of big data based on
   its essential features. Library Review  \textbf{65},  122--135 (04 2016).
   \doi{10.1108/LR-06-2015-0061}
+
+\bibitem{10.3389/fdata.2024.1441869}
+Han, X., Gstrein, O.J., Andrikopoulos, V.: When we talk about big data, what do
+  we really mean? toward a more precise definition of big data. Frontiers in
+  Big Data  \textbf{Volume 7 - 2024} (2024). \doi{10.3389/fdata.2024.1441869},
+  \url{https://www.frontiersin.org/journals/big-data/articles/10.3389/fdata.2024.1441869}
 
 \bibitem{laney20013d}
 Laney, D.: 3{D} data management: Controlling data volume, velocity, and
