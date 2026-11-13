@@ -79,10 +79,12 @@ INPUT /usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecti1000.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecbx1000.tfm
 OUTPUT build/main.pdf
 INPUT /var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecbi1000.tfm
 INPUT build/main.bbl
 INPUT build/main.bbl
 INPUT build/main.bbl
 INPUT build/main.aux
+INPUT /home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecbi1000.600pk
 INPUT /home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecbx1000.600pk
 INPUT /home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecti1000.600pk
 INPUT /home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecbx1200.600pk
@@ -92,9 +94,13 @@ INPUT /home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ectt0900.6
 INPUT /home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecrm0900.600pk
 INPUT /home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecrm1000.600pk
 INPUT /home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecbx1440.600pk
+INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb
+INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb
+INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb
+INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb

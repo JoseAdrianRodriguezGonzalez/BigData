@@ -1,7 +1,12 @@
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
 \providecommand{\url}[1]{\texttt{#1}}
 \providecommand{\urlprefix}{URL }
 \providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{10.1145/48529.48535}
+Aggarwal, A., Vitter, Jeffrey, S.: The input/output complexity of sorting and
+  related problems. Commun. ACM  \textbf{31}(9),  1116–1127 (Sep 1988).
+  \doi{10.1145/48529.48535}, \url{https://doi.org/10.1145/48529.48535}
 
 \bibitem{Bajaj2020}
 Bajaj, A., Bick, W.: The rise of nosql systems:. Journal of Database Management
@@ -11,6 +16,16 @@ Bajaj, A., Bick, W.: The rise of nosql systems:. Journal of Database Management
 Beyer, M.A., Laney, D.: The importance of `{B}ig {D}ata': {A} definition.
   Research Report G00235055, Gartner, Stamford, CT, USA (Jun 2012),
   \url{https://www.gartner.com/en/documents/2057415}
+
+\bibitem{Dayalan2018}
+Dayalan, M.: Mapreduce: Simplified data processing on large cluster.
+  International Journal of Research and Engineering  \textbf{5},  399--403 (04
+  2018). \doi{10.21276/ijre.2018.5.5.4}
+
+\bibitem{DeMauro2016}
+De~Mauro, A., Greco, M., Grimaldi, M.: A formal definition of big data based on
+  its essential features. Library Review  \textbf{65},  122--135 (04 2016).
+  \doi{10.1108/LR-06-2015-0061}
 
 \bibitem{laney20013d}
 Laney, D.: 3{D} data management: Controlling data volume, velocity, and
@@ -34,5 +49,20 @@ Mashey, J.R.: Big data... and the next wave of {InfraStress}: Problems,
 Mayer-Sch{\"o}nberger, V., Cukier, K.: Big Data: A Revolution That Will
   Transform How We Live, Work, and Think. Houghton Mifflin Harcourt, Boston,
   MA, USA (2013)
+
+\bibitem{nist2019bigdata}
+{NIST Big Data Public Working Group}: {NIST} big data interoperability
+  framework: Volume 1, definitions. NIST Special Publication 1500-1r2, National
+  Institute of Standards and Technology (2019). \doi{10.6028/NIST.SP.1500-1r2}
+
+\bibitem{DBLP:journals/corr/WardB13a}
+Ward, J.S., Barker, A.: Undefined by data: {A} survey of big data definitions.
+  CoRR  \textbf{abs/1309.5821} (2013). \doi{10.48550/ARXIV.1309.5821},
+  \url{https://doi.org/10.48550/arXiv.1309.5821}
+
+\bibitem{white2009hadoop}
+White, T.: Hadoop: The Definitive Guide. O'Reilly Media, Inc., Sebastopol, CA,
+  USA, 1st edn. (Jun 2009),
+  \url{https://web.cs.dal.ca/~allen/HadoopDefinitiveGuide.pdf}
 
 \end{thebibliography}

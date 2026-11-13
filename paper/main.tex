@@ -68,15 +68,18 @@ In 2009, Tom White wrote about a book about hadoop \cite{white2009hadoop}, and i
 At this point, it is known that Big Data refers at the huge amounts of data and the challenges that refers into loading and transforming the data, as also, how in recent years the amount of data has just increased involving that \textit{everything is data} and several authors have foreshadowed this \textit{Datafication} age. Also, we have some clue about solving the problems related with BigData, techniques from \cite{white2009hadoop}, talk about MapReduce and its divide and conquer technique, as also the Hadoop framework. 
 In the article \cite{Dayalan2018}, shows the advantages of MapReduce and a simplified algorithm explanation. Both authors correspond to the same problem, how to process huge amount of data?, and this is solved by scaling the storage and processing horizontally and not just vertically, meaning that parallel processing and storage can leverage into the managment of Big Data problems.
 One of the most accepted definitions of big data.
-Several authors have brung its own definition of big data,\cite{DBLP:journals/corr/WardB13a}, the author explores 
-
-
-
-
-
-This definitions shows some interrogant, How much is big data in storage?, and how much time have to take a process to be called Big Data? and both problems are dependent each other?
-
+Several authors have brung its own definition of big data,\cite{DBLP:journals/corr/WardB13a}, and it reveals that the definition is ubiquitious, owing to share the origin between the industry, the media and the academia. And \cite{DeMauro2016}, being the definition most cited of big data, makes a systematic retrieval of definitions between academia and industry, as also it provides a survey of definitions, rresulting in a concrete definition. According to them, \textit{\textbf{Big data} is the information asset charachterized by such a High Volume, Velocity and Variety to require specific Technology and Analytical Methods for its transformation into Value}.
+Nevertheless, how much is big data in storage?, and how much time have to take a process to be called Big Data? and both problems are dependent each other? are there a quantitative response to big data?.
+All of the previous definitions provide a phylosofical and epistemological meaning to Big Data, but how much is big data?
 \subsection{Looking for a quantitative definition}
+THe previous definitions provides the clues to actually grab the response, the problem can lead to looking at Complexity Computational Theory, Complexit I/O and standard benchmarks.
+The standard Benchmark \cite{nist2019bigdata}, points in its section 3.2, that is hard to define universla thresholds for determine Big Data, and it requires a scalable definition, where intersect the \textit{Performance},\textit{Cost} and \textit{Time constraints} and an example that gives, a little dataset may require a distributed system under certain conditions.
+The work of \cite{10.1145/48529.48535}, make a theorical approach to problems where the data can not be storage in a main memory, they defined $N$ as a the records to sortt, $M$, records that can fit into internal memory, $B$, records that can be transferred in a single block and $P$, blocks that can be transferred concurrently, and they analyze the merge sort algorithm and, according to the parameters, they formally found \ref{eq:1}, the big O Complexity will correspond to that formula. This actually extends the definition of Merge sort complexity being of $\mathcal{O}(n \log n)$, and this result is assuming that $P=1$
+\begin{equation}
+  \mathcal{O}\left(\frac{N \log{N/B}}{B \log(M/B)}\right)
+  \label{eq:1}
+\end{equation}
+
 \section{Methodology}
 \subsection{Datasets}
 \subsection{Methods}

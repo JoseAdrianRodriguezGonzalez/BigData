@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2026.10.22)  10 NOV 2026 03:23
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2026.10.22)  12 NOV 2026 19:34
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -237,97 +237,152 @@ LaTeX Font Info:    External font `cmex10' loaded for size
 
 [1
 
-{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}] (build/main.bbl
-Underfull \hbox (badness 5637) in paragraph at lines 11--14
+{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
+
+[2] (build/main.bbl
+Underfull \hbox (badness 3323) in paragraph at lines 7--10
+[]\T1/cmr/m/n/9 Aggarwal, A., Vit-ter, Jef-frey, S.: The in-put/output com-plex
+-ity of sort-
+ []
+
+
+Underfull \hbox (badness 2050) in paragraph at lines 7--10
+\T1/cmr/m/n/9 ing and re-lated prob-lems. Com-mun. ACM \T1/cmr/bx/n/9 31\T1/cmr
+/m/n/9 (9), 1116^^U1127 (Sep 1988).
+ []
+
+
+
+[3]
+Underfull \hbox (badness 4416) in paragraph at lines 16--19
 []\T1/cmr/m/n/9 Beyer, M.A., Laney, D.: The im-por-tance of `Big Data': A def-i
 -ni-tion.
  []
 
 
-Underfull \hbox (badness 5460) in paragraph at lines 11--14
+Underfull \hbox (badness 4001) in paragraph at lines 16--19
 \T1/cmr/m/n/9 Re-search Re-port G00235055, Gart-ner, Stam-ford, CT, USA (Jun 20
 12),
  []
 
 
-Underfull \hbox (badness 2913) in paragraph at lines 16--20
+Underfull \hbox (badness 1824) in paragraph at lines 21--24
+[]\T1/cmr/m/n/9 Dayalan, M.: Mapre-duce: Sim-pli-fied data pro-cess-ing on larg
+e clus-ter. In-
+ []
+
+
+Underfull \hbox (badness 3138) in paragraph at lines 21--24
+\T1/cmr/m/n/9 ter-na-tional Jour-nal of Re-search and En-gi-neer-ing \T1/cmr/bx
+/n/9 5\T1/cmr/m/n/9 , 399--403 (04 2018).
+ []
+
+
+Underfull \hbox (badness 1024) in paragraph at lines 26--29
+[]\T1/cmr/m/n/9 De Mauro, A., Greco, M., Grimaldi, M.: A for-mal def-i-ni-tion 
+of big data
+ []
+
+
+Underfull \hbox (badness 2762) in paragraph at lines 26--29
+\T1/cmr/m/n/9 based on its es-sen-tial fea-tures. Li-brary Re-view \T1/cmr/bx/n
+/9 65\T1/cmr/m/n/9 , 122--135 (04 2016).
+ []
+
+
+Underfull \hbox (badness 2065) in paragraph at lines 31--35
 []\T1/cmr/m/n/9 Laney, D.: 3D data man-age-ment: Con-trol-ling data vol-ume, ve
 -loc-ity, and
  []
 
 
-Underfull \hbox (badness 2435) in paragraph at lines 16--20
+Underfull \hbox (badness 1609) in paragraph at lines 31--35
 \T1/cmr/m/n/9 va-ri-ety. Ap-pli-ca-tion De-liv-ery Strate-gies Re-search Note 9
 49, META Group
  []
 
 
-Underfull \hbox (badness 1205) in paragraph at lines 16--20
-\T1/cmr/m/n/9 (Feb 2001), https://blogs.gartner.com/doug-laney/files/2012/01/ad
-949-3D-Data-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 22--26
+Underfull \hbox (badness 10000) in paragraph at lines 37--41
 []\T1/cmr/m/n/9 Mahmoudian, M., Zan-jani, s.M., Shahin-zadeh, H., Ka-balci, Y.,
  Ka-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 22--26
+Underfull \hbox (badness 10000) in paragraph at lines 37--41
 \T1/cmr/m/n/9 balc^^Y, E., Ebrahimi, F.: An overview of big data con-cepts, met
 h-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 22--26
+Underfull \hbox (badness 10000) in paragraph at lines 37--41
 \T1/cmr/m/n/9 ods, and an-a-lyt-ics: Chal-lenges, is-sues, and op-por-tu-ni-tie
 s (06 2023).
  []
 
 
+Underfull \hbox (badness 1152) in paragraph at lines 43--47
+\T1/cmr/m/n/9 lu-tions, op-por-tu-ni-ties. In: Pro-ceed-ings of the 1999 USENIX
+ An-nual Tech-
+ []
 
-[2]
-Underfull \hbox (badness 10000) in paragraph at lines 28--32
-\T1/cmr/m/n/9 https://www.usenix.org/conference/1999-usenix-annual-technical-co
-nference/big-
+
+Underfull \hbox (badness 1082) in paragraph at lines 43--47
+\T1/cmr/m/n/9 ni-cal Con-fer-ence (USENIX ATC 99). USENIX As-so-ci-a-tion, Mon-
+terey, CA,
+ []
+
+
+Underfull \hbox (badness 3989) in paragraph at lines 43--47
+\T1/cmr/m/n/9 USA (1999), https://www.usenix.org/conference/1999-usenix-annual-
+technical-
+ []
+
+
+Underfull \hbox (badness 1184) in paragraph at lines 59--62
+[]\T1/cmr/m/n/9 Ward, J.S., Barker, A.: Un-de-fined by data: A sur-vey of big d
+ata def-i-ni-
  []
 
 )
 
-[3] (build/main.aux)
+[4] (build/main.aux)
  ***********
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2025-01-18>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 2058 strings out of 475178
- 29922 string characters out of 5766538
- 424921 words of memory out of 5000000
- 25055 multiletter control sequences out of 15000+600000
- 572602 words of font info for 66 fonts, out of 8000000 for 9000
+ 2069 strings out of 475178
+ 30121 string characters out of 5766538
+ 426966 words of memory out of 5000000
+ 25065 multiletter control sequences out of 15000+600000
+ 573303 words of font info for 67 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 57i,8n,65p,848b,313s stack positions out of 10000i,1000n,20000p,200000b,200000s
- </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecbx1000.60
-0pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecti1000.
-600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecbx120
-0.600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/tcrm0
-900.600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecb
-x0900.600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/e
-ctt0900.600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec
-/ecrm0900.600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/
-ec/ecrm1000.600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappe
-n/ec/ecbx1440.600pk></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/
-cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi
-7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb
-></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/s
-hare/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/tex
-live/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb>
-Output written on build/main.pdf (3 pages, 133221 bytes).
+ 57i,8n,65p,848b,314s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecbi1000.60
+0pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecbx1000.
+600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecti100
+0.600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/ecbx1
+200.600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/tcr
+m0900.600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/e
+cbx0900.600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec
+/ectt0900.600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/
+ec/ecrm0900.600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknappe
+n/ec/ecrm1000.600pk> </home/adrian/.texlive2025/texmf-var/fonts/pk/ljfour/jknap
+pen/ec/ecbx1440.600pk></usr/share/texlive/texmf-dist/fonts/type1/public/amsfont
+s/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/c
+mmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.p
+fb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></us
+r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb></usr/sha
+re/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texl
+ive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texlive/texm
+f-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/f
+onts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/t
+ype1/public/amsfonts/cm/cmsy7.pfb>
+Output written on build/main.pdf (4 pages, 186635 bytes).
 PDF statistics:
- 353 PDF objects out of 1000 (max. 8388607)
- 62 compressed objects within 1 object stream
+ 423 PDF objects out of 1000 (max. 8388607)
+ 80 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  1 words of extra memory for PDF output out of 10000 (max. 10000000)
 
