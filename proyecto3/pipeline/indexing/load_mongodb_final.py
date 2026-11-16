@@ -39,7 +39,7 @@ EXPECTED_COUNT = 207_834
 EXPECTED_DIM = 384
 BATCH_SIZE = 1_000
 
-INDEX_WAIT_SECONDS = 300
+INDEX_WAIT_SECONDS = 3000
 QUERY_WAIT_SECONDS = 180
 
 
@@ -49,81 +49,31 @@ def print_section(title: str) -> None:
     print("=" * 72)
 
 
-def check_mongodb_ready() -> None:
-    """Comprueba colección vacía e índice vectorial listo."""
-    client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5_000)
+def check_mongodb_ready():
+    client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
 
     try:
         client.admin.command("ping")
+
         db = client[DB_NAME]
 
         if COLLECTION_NAME not in db.list_collection_names():
-            raise RuntimeError(
-                f"No existe la colección {DB_NAME}.{COLLECTION_NAME}. "
-                "Créala antes de ejecutar este archivo."
-            )
+            db.create_collection(COLLECTION_NAME)
+            print(f"Collection created: {COLLECTION_NAME}")
 
         collection = db[COLLECTION_NAME]
-        current_count = collection.count_documents({})
 
-        if current_count != 0:
+        count = collection.count_documents({})
+
+        if count > 0:
             raise RuntimeError(
-                f"La colección {COLLECTION_NAME} contiene "
-                f"{current_count:,} documentos. Se cancela la carga "
-                "para evitar sobrescribir o mezclar datos."
+                f"La colección contiene {count:,} documentos. "
+                "Se cancela la carga para evitar sobrescribir datos."
             )
 
-        indexes = list(collection.list_search_indexes())
-        index = next(
-            (item for item in indexes if item.get("name") == INDEX_NAME),
-            None,
-        )
-
-        if index is None:
-            raise RuntimeError(f"No existe el índice vectorial {INDEX_NAME}.")
-
-        definition = index.get("latestDefinition", {})
-        fields = definition.get("fields", [])
-        vector_field = next(
-            (field for field in fields
-             if field.get("type") == "vector"
-             and field.get("path") == "embedding"),
-            None,
-        )
-
-        if not vector_field:
-            raise RuntimeError("El índice no contiene el campo vectorial embedding.")
-
-        if vector_field.get("numDimensions") != EXPECTED_DIM:
-            raise RuntimeError(
-                f"El índice tiene dimensión {vector_field.get('numDimensions')}; "
-                f"se esperaba {EXPECTED_DIM}."
-            )
-
-        if vector_field.get("similarity") != "cosine":
-            raise RuntimeError("El índice no está configurado con similitud cosine.")
-
-        filter_paths = {
-            field.get("path")
-            for field in fields
-            if field.get("type") == "filter"
-        }
-        required_filters = {"town_id", "type", "polarity"}
-
-        if not required_filters.issubset(filter_paths):
-            raise RuntimeError(
-                f"Faltan campos de filtro en el índice: "
-                f"{sorted(required_filters - filter_paths)}"
-            )
-
-        if index.get("status") != "READY" or not index.get("queryable"):
-            raise RuntimeError(
-                f"El índice no está listo: status={index.get('status')}, "
-                f"queryable={index.get('queryable')}."
-            )
-
+        print("MongoDB ready.")
     finally:
-        client.close()
+        client.close()        
 
 
 def wait_for_index_documents(expected_count: int) -> dict:
@@ -141,7 +91,7 @@ def wait_for_index_documents(expected_count: int) -> dict:
                 (item for item in indexes if item.get("name") == INDEX_NAME),
                 None,
             )
-
+            
             if last_index:
                 indexed_docs = last_index.get("numDocs", 0)
                 if (
@@ -218,6 +168,7 @@ def main() -> int:
         collection_name=COLLECTION_NAME,
         index_name=INDEX_NAME,
     )
+    print("crear")
     store.create(dim=EXPECTED_DIM, metric="cosine", timeout=120)
 
     insertion_start = time.perf_counter()
