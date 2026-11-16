@@ -323,6 +323,43 @@ echo "$SHELL"
 ```
 Con esto, se juntarán las distribuciones anteriormente descritas, _arch_,_gentoo_, _nixos_
 
+## Windows 
+Es necesario que tengas instalado WSL. Al tener ya tu distribución, no debería de haber problema en toda la instalación siguiente, solamente lo que debes de mantener es que Windows tiene una red virtualizada mediante NAT para WSL, por lo que la IP de WSL no es la misma que windows, y para eso, debes de seguir los siguientes pasos 
+```Powershell
+notepad $env:USERPROFILE\.wslconfig
+```
+
+Y agregas 
+```INI
+[wsl2]
+networkingMode=mirrored
+```
+
+Ahora, desde powershell 
+```Powershell
+wsl --update 
+wsl --shutdown
+```
+
+Despues vuelve a iniciar la distro, voy a ponerlo con el ejemplo de debian 
+```powershell 
+wsl -d Debian 
+```
+
+Ahora compruebas la conectividad ya dentro de wsl 
+```bash 
+ip -br addr 
+hostname -I 
+```
+
+En powershell, previamente haz un `ipconfig` , y te debe de aparecer la IP de windows, y en wsl debe de aparecer mirrored esa misma dirección. Ahora, esto se debe de probar pero con una computadora aparte, el que puedas hacer ping a otra computadora.
+También, debes de establecer el firewall, ya que hay una configuracion por medio de Hyper-V Firewall.
+```Powershell
+New-NetFirewallHyperVRule -Name "SparkWorker" -DisplayName "Spark Worker RPC" -Direction Inbound -VMCreatorId {40E0AC32-46A5-438A-A0B2-2B479E8F2E90} -Protocol TCP -LocalPorts 7078
+```
+
+Lo demas es lo mismo que uno hace en cualquier sistema operativo descrito en la guia, y como se puede observar, si usas debian, en vez de usar `pacman` o `emerge` usa apt para instalar, lo demas es igual, solamente que cuando hagas las modificacion de `nano "$SPARK_HOME/conf/spark-env.sh"`,debes de agregar `export SPARK_WORKER_PORT=7078`, ya que es de los puertos que estas abriendo en windows
+
 ## Arch linux 
 
 ```bash 
