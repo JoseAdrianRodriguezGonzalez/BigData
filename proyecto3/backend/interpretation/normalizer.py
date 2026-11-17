@@ -2,6 +2,7 @@
 import re
 
 from backend.interpretation.query_graph import validate_graph
+from backend.interpretation.clause_graph import clause_graph_to_v1, validate_clause_graph
 from backend.interpretation.text import comparison_key
 from backend.recommendation.preferences import SCHEMA_VERSION, validate_preferences
 from pipeline.feature_extraction.ontology_loader import load_ontology
@@ -154,3 +155,13 @@ class PreferenceNormalizer:
         return {"status": "needs_clarification" if force_clarification else validation["status"],
                 "contract": contract, "validation": validation, "errors": validation.get("errors", []),
                 "warnings": warnings + validation.get("warnings", []), "trace": trace}
+
+    def normalize_clause_graph(self, query: str, graph) -> dict:
+        """Normaliza V2 mediante la proyección V1 ya validada por REC-01."""
+        checked = validate_clause_graph(graph, query)
+        if not checked["valid"]:
+            return {"status": "invalid", "contract": None, "validation": None,
+                    "errors": checked["errors"], "warnings": [], "trace": []}
+        result = self.normalize(query, clause_graph_to_v1(checked["graph"]))
+        result["clause_graph"] = checked["graph"]
+        return result

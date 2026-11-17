@@ -9,7 +9,7 @@ import pytest
 from backend.interpretation.prompts import build_graph_messages, graph_examples
 from backend.interpretation.query_graph import validate_graph
 from backend.interpretation.service import InterpretationService, OllamaClient
-from experiments.llm02_graph_evaluation import materialize_graph
+from experiments.llm02_graph_evaluation import materialize_clause_graph, materialize_graph
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 CASES = json.loads((FIXTURES / "llm02_graph_cases.json").read_text())["cases"]
@@ -88,6 +88,15 @@ def test_thinking_channel_is_used_when_content_is_empty(monkeypatch):
     result = InterpretationService(max_attempts=1).interpret(CASE["query"])
     assert result["status"] == "ready"
     assert result["attempts"][0]["content_source"] == "thinking"
+
+
+def test_v2_service_accepts_a_valid_clause_graph(monkeypatch):
+    body = json.dumps({"message": {"content": json.dumps(materialize_clause_graph(CASE))},
+                       "done_reason": "stop"}).encode()
+    install_transport(monkeypatch, [body])
+    result = InterpretationService(max_attempts=1, graph_version="v2").interpret(CASE["query"])
+    assert result["status"] == "ready"
+    assert result["clause_graph"] is not None
 
 
 def test_two_failures_do_not_make_up_preferences(monkeypatch):

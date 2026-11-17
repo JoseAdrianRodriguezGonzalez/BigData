@@ -139,6 +139,22 @@ Las alternativas sin decidir y palabras subjetivas se conservan como unresolved.
 """
 
 
+CLAUSE_GRAPH_SYSTEM_PROMPT = """Extrae el grafo experimental V2 de una consulta turística en español.
+Devuelve SOLO JSON con roots, modifiers, clauses, nodes, relations y qualifies.
+No inventes conceptos, destinos, pesos ni texto fuera de original_query.
+
+roots contiene solo intenciones compartidas usadas: want, avoid o exclude.
+nodes contiene menciones literales: feature, location, entity o unresolved. Cada una requiere
+id, kind, text, occurrence base cero y evidence literal que cubra text.
+clauses separa cada petición independiente: id, root, target y evidence. target referencia un
+node; exclude solo puede dirigirse a location. modifiers contiene mandatory/flexible/priority
+literales. qualifies enlaza un modifier con UNA clause concreta.
+relations crea una instancia por relación explícita: id, kind near/in, clause, subject, object y
+Una relación debe cubrir literalmente subject y object. Si no puedes asignar alcance sin inventar,
+usa unresolved. Mantén contradicciones como cláusulas separadas.
+"""
+
+
 def graph_examples():
     """Ejemplos de desarrollo del prompt, separados de los casos de evaluación."""
     def node(id, kind, text, evidence=None):
@@ -178,3 +194,10 @@ def build_graph_messages(query: str) -> list[dict[str, str]]:
     for text, graph in graph_examples():
         messages.extend([user(text), {"role": "assistant", "content": json.dumps(graph, ensure_ascii=False)}])
     return messages + [user(query)]
+
+
+def build_clause_graph_messages(query: str) -> list[dict[str, str]]:
+    from backend.interpretation.text import comparison_key
+    return [{"role": "system", "content": CLAUSE_GRAPH_SYSTEM_PROMPT}, {
+        "role": "user", "content": json.dumps({"original_query": query,
+            "comparison_key": comparison_key(query)}, ensure_ascii=False)}]

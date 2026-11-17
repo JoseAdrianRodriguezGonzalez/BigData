@@ -128,7 +128,7 @@ def clause_graph_to_v1(graph):
     nodes = {item["id"]: item for item in graph["nodes"]}
     modifiers = {item["id"]: item for item in graph["modifiers"]}
     result = {"nodes": [], "edges": []}
-    target_ids = {}
+    target_ids, modifier_ids = {}, {}
     def add_target(node, kind):
         key = (node["id"], kind)
         if key not in target_ids:
@@ -136,9 +136,12 @@ def clause_graph_to_v1(graph):
             result["nodes"].append({"id": target_ids[key], "kind": kind, "text": node["text"], "occurrence": node["occurrence"], "evidence": node["evidence"]})
         return target_ids[key]
     clauses = {item["id"]: item for item in graph["clauses"]}
+    for node in graph["nodes"]:
+        if node["kind"] == "unresolved":
+            add_target(node, "unresolved")
     for clause in graph["clauses"]:
         root, target = roots[clause["root"]], nodes[clause["target"]]
-        kind = root["kind"] if target["kind"] != "location" else "location"
+        kind = "exclude" if root["kind"] == "exclude" else ("location" if target["kind"] == "location" else root["kind"])
         add_target(target, kind)
     for relation in graph["relations"]:
         clause, subject, object_ = clauses[relation["clause"]], nodes[relation["subject"]], nodes[relation["object"]]
@@ -149,8 +152,11 @@ def clause_graph_to_v1(graph):
     for link in graph["qualifies"]:
         modifier, clause = modifiers[link["modifier"]], clauses[link["clause"]]
         root, target = roots[clause["root"]], nodes[clause["target"]]
-        target_id = add_target(target, root["kind"] if target["kind"] != "location" else "location")
-        source_id = f"n{len(result['nodes'])}"
-        result["nodes"].append({"id": source_id, "kind": modifier["kind"], "text": modifier["text"], "occurrence": modifier["occurrence"], "evidence": modifier["evidence"]})
+        target_id = add_target(target, "exclude" if root["kind"] == "exclude" else (root["kind"] if target["kind"] != "location" else "location"))
+        source_id = modifier_ids.get(modifier["id"])
+        if source_id is None:
+            source_id = f"n{len(result['nodes'])}"
+            modifier_ids[modifier["id"]] = source_id
+            result["nodes"].append({"id": source_id, "kind": modifier["kind"], "text": modifier["text"], "occurrence": modifier["occurrence"], "evidence": modifier["evidence"]})
         result["edges"].append({"source": source_id, "target": target_id, "relation": "modifies", "evidence": link["evidence"]})
     return result
