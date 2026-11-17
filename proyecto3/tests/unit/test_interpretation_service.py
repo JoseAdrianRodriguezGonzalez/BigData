@@ -117,6 +117,14 @@ def test_v0_service_builds_the_rec_contract_from_minimal_literals(monkeypatch):
     assert result["contract"]["preferences"][0]["attribute"] == "playa"
 
 
+def test_v0_discards_an_unrecognized_signal_without_losing_a_valid_claim(monkeypatch):
+    body = json.dumps({"message": {"content": json.dumps({"claims": [{"kind": "want", "quote": "playa"}], "signals": [{"kind": "flexible", "quote": "Quiero"}]})},
+                       "done_reason": "stop"}).encode()
+    install_transport(monkeypatch, [body])
+    result = InterpretationService(max_attempts=1, graph_version="v0").interpret("Quiero playa")
+    assert result["status"] == "ready"
+
+
 def test_two_failures_do_not_make_up_preferences(monkeypatch):
     requests = install_transport(monkeypatch, [TimeoutError("timeout"), response(graph={})])
     result = InterpretationService().interpret(CASE["query"])

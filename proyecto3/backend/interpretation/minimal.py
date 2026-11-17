@@ -27,7 +27,7 @@ MINIMAL_SCHEMA = _object({
 
 
 def validate_minimal(data, query):
-    errors = []
+    errors, warnings = [], []
     if not isinstance(data, dict) or set(data) != {"claims", "signals"} or any(not isinstance(data[key], list) for key in ("claims", "signals")):
         return {"valid": False, "errors": [{"dimension": "structure", "message": "Se requieren claims y signals"}], "data": None}
     seen = set()
@@ -48,10 +48,11 @@ def validate_minimal(data, query):
         try:
             locate_span(query, signal["quote"])
         except ValueError as exc:
-            errors.append({"dimension": "literalness", "message": f"Señal inválida: {exc}"})
+            warnings.append({"dimension": "literalness", "message": f"Señal descartada: {exc}"})
+            continue
         if comparison_key(signal["quote"], accent_insensitive=True) not in SIGNALS[signal["kind"]]:
-            errors.append({"dimension": "signal", "message": "Señal no permitida"})
-    return {"valid": not errors, "errors": errors, "data": data if not errors else None}
+            warnings.append({"dimension": "signal", "message": "Señal no permitida descartada"})
+    return {"valid": not errors, "errors": errors, "warnings": warnings, "data": data if not errors else None}
 
 
 def minimal_to_v1(data, query):
@@ -76,7 +77,12 @@ def minimal_to_v1(data, query):
             target_ids.append(add(kind, quote, quote))
     # A signal applies only when exactly one claim begins after it before punctuation.
     for signal in data["signals"]:
-        signal_span = locate_span(query, signal["quote"])
+        if comparison_key(signal["quote"], accent_insensitive=True) not in SIGNALS[signal["kind"]]:
+            continue
+        try:
+            signal_span = locate_span(query, signal["quote"])
+        except ValueError:
+            continue
         end = min((index for index in (query.find(".", signal_span["end"]), query.find(";", signal_span["end"]), query.find(",", signal_span["end"])) if index >= 0), default=len(query))
         candidates = [node_id for node_id in target_ids if nodes[int(node_id[1:])]["kind"] in {"want", "avoid", "location"} and signal_span["end"] <= spans[node_id]["start"] < end]
         if len(candidates) != 1:

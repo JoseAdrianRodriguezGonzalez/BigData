@@ -266,7 +266,8 @@ def scoped_graph_examples():
 MINIMAL_SYSTEM_PROMPT = """Extrae SOLO JSON con claims y signals de una consulta turística.
 Cada claim tiene kind (want, avoid, exclude, location o unresolved) y quote. Cada signal tiene
 kind (mandatory, flexible o priority) y quote. quote debe ser un fragmento literal, único y
-copiado exactamente de original_query. No generes IDs, posiciones, evidencia, aristas, destinos,
+copiado exactamente de original_query. Quiero, busco y prefiero por sí solos NUNCA son signals.
+No generes IDs, posiciones, evidencia, aristas, destinos,
 features de ontología, pesos ni referencias entre elementos. Si un fragmento se repite y no puedes
 copiar una cita única, usa una cita literal más amplia que siga siendo solo esa petición.
 """
