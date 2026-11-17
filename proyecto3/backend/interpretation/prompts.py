@@ -261,3 +261,25 @@ def scoped_graph_examples():
             edges.append(dict(edge, id=f"r{index}", clause_id=clause_id))
         examples.append((text, {"nodes": nodes, "edges": edges}))
     return examples
+
+
+MINIMAL_SYSTEM_PROMPT = """Extrae SOLO JSON con claims y signals de una consulta turística.
+Cada claim tiene kind (want, avoid, exclude, location o unresolved) y quote. Cada signal tiene
+kind (mandatory, flexible o priority) y quote. quote debe ser un fragmento literal, único y
+copiado exactamente de original_query. No generes IDs, posiciones, evidencia, aristas, destinos,
+features de ontología, pesos ni referencias entre elementos. Si un fragmento se repite y no puedes
+copiar una cita única, usa una cita literal más amplia que siga siendo solo esa petición.
+"""
+
+
+def build_minimal_messages(query: str) -> list[dict[str, str]]:
+    from backend.interpretation.text import comparison_key
+    examples = [
+        ("Quiero playa y evito fiesta", {"claims": [{"kind": "want", "quote": "playa"}, {"kind": "avoid", "quote": "evito fiesta"}], "signals": []}),
+        ("Necesito bosque", {"claims": [{"kind": "want", "quote": "bosque"}], "signals": [{"kind": "mandatory", "quote": "Necesito"}]}),
+        ("Excluye Tulum", {"claims": [{"kind": "exclude", "quote": "Tulum"}], "signals": []}),
+    ]
+    messages = [{"role": "system", "content": MINIMAL_SYSTEM_PROMPT}]
+    for text, result in examples:
+        messages.extend([{"role": "user", "content": json.dumps({"original_query": text, "comparison_key": comparison_key(text)}, ensure_ascii=False)}, {"role": "assistant", "content": json.dumps(result, ensure_ascii=False)}])
+    return messages + [{"role": "user", "content": json.dumps({"original_query": query, "comparison_key": comparison_key(query)}, ensure_ascii=False)}]

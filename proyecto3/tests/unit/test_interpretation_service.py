@@ -108,6 +108,15 @@ def test_v11_service_accepts_a_valid_scoped_graph(monkeypatch):
     assert result["scoped_graph"] is not None
 
 
+def test_v0_service_builds_the_rec_contract_from_minimal_literals(monkeypatch):
+    body = json.dumps({"message": {"content": json.dumps({"claims": [{"kind": "want", "quote": "playa"}], "signals": []})},
+                       "done_reason": "stop"}).encode()
+    install_transport(monkeypatch, [body])
+    result = InterpretationService(max_attempts=1, graph_version="v0").interpret("Quiero playa")
+    assert result["status"] == "ready"
+    assert result["contract"]["preferences"][0]["attribute"] == "playa"
+
+
 def test_two_failures_do_not_make_up_preferences(monkeypatch):
     requests = install_transport(monkeypatch, [TimeoutError("timeout"), response(graph={})])
     result = InterpretationService().interpret(CASE["query"])

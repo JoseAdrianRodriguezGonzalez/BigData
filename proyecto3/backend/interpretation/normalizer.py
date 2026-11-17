@@ -4,6 +4,7 @@ import re
 from backend.interpretation.query_graph import validate_graph
 from backend.interpretation.clause_graph import clause_graph_to_v1, validate_clause_graph
 from backend.interpretation.scoped_graph import scoped_graph_to_v1, validate_scoped_graph
+from backend.interpretation.minimal import minimal_to_v1, validate_minimal
 from backend.interpretation.text import comparison_key
 from backend.recommendation.preferences import SCHEMA_VERSION, validate_preferences
 from pipeline.feature_extraction.ontology_loader import load_ontology
@@ -175,4 +176,13 @@ class PreferenceNormalizer:
                     "errors": checked["errors"], "warnings": [], "trace": []}
         result = self.normalize(query, scoped_graph_to_v1(checked["graph"]))
         result["scoped_graph"] = checked["graph"]
+        return result
+
+    def normalize_minimal(self, query: str, data) -> dict:
+        graph, errors = minimal_to_v1(data, query)
+        if graph is None:
+            return {"status": "invalid", "contract": None, "validation": None,
+                    "errors": errors, "warnings": [], "trace": []}
+        result = self.normalize(query, graph)
+        result["minimal"] = data
         return result

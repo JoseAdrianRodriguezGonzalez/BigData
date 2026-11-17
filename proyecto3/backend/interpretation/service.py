@@ -6,10 +6,11 @@ import urllib.error
 import urllib.request
 
 from backend.interpretation.normalizer import PreferenceNormalizer
-from backend.interpretation.prompts import build_clause_graph_messages, build_graph_messages, build_scoped_graph_messages
+from backend.interpretation.prompts import build_clause_graph_messages, build_graph_messages, build_minimal_messages, build_scoped_graph_messages
 from backend.interpretation.query_graph import GRAPH_SCHEMA, validate_graph
 from backend.interpretation.clause_graph import CLAUSE_GRAPH_SCHEMA, validate_clause_graph
 from backend.interpretation.scoped_graph import SCOPED_GRAPH_SCHEMA, validate_scoped_graph
+from backend.interpretation.minimal import MINIMAL_SCHEMA, validate_minimal
 
 
 class InferenceFailure(Exception):
@@ -52,8 +53,8 @@ class InterpretationService:
     def __init__(self, client=None, normalizer=None, max_attempts=2, graph_version="v1"):
         if type(max_attempts) is not int or max_attempts not in (1, 2):
             raise ValueError("Se permite un intento y, como máximo, un reintento")
-        if graph_version not in {"v1", "v1.1", "v2"}:
-            raise ValueError("graph_version debe ser v1, v1.1 o v2")
+        if graph_version not in {"v0", "v1", "v1.1", "v2"}:
+            raise ValueError("graph_version debe ser v0, v1, v1.1 o v2")
         self.client = client or OllamaClient()
         self.normalizer = normalizer or PreferenceNormalizer()
         self.max_attempts = max_attempts
@@ -67,8 +68,8 @@ class InterpretationService:
         for index in range(1, self.max_attempts + 1):
             retryable, graph, normalized = True, None, None
             try:
-                messages = build_clause_graph_messages(query) if self.graph_version == "v2" else (build_scoped_graph_messages(query) if self.graph_version == "v1.1" else build_graph_messages(query))
-                schema = CLAUSE_GRAPH_SCHEMA if self.graph_version == "v2" else (SCOPED_GRAPH_SCHEMA if self.graph_version == "v1.1" else GRAPH_SCHEMA)
+                messages = build_clause_graph_messages(query) if self.graph_version == "v2" else (build_scoped_graph_messages(query) if self.graph_version == "v1.1" else (build_minimal_messages(query) if self.graph_version == "v0" else build_graph_messages(query)))
+                schema = CLAUSE_GRAPH_SCHEMA if self.graph_version == "v2" else (SCOPED_GRAPH_SCHEMA if self.graph_version == "v1.1" else (MINIMAL_SCHEMA if self.graph_version == "v0" else GRAPH_SCHEMA))
                 attempt = self.client.generate(messages, schema)
                 try:
                     response = json.loads(attempt["raw_body"])
@@ -95,11 +96,11 @@ class InterpretationService:
                         except ValueError:
                             errors = [{"dimension": "parse", "message": "Contenido no es JSON válido"}]
                         else:
-                            checked = validate_clause_graph(graph, query) if self.graph_version == "v2" else (validate_scoped_graph(graph, query) if self.graph_version == "v1.1" else validate_graph(graph, query))
+                            checked = validate_clause_graph(graph, query) if self.graph_version == "v2" else (validate_scoped_graph(graph, query) if self.graph_version == "v1.1" else (validate_minimal(graph, query) if self.graph_version == "v0" else validate_graph(graph, query)))
                             errors = checked["errors"]
                             if not errors:
                                 try:
-                                    normalized = self.normalizer.normalize_clause_graph(query, graph) if self.graph_version == "v2" else (self.normalizer.normalize_scoped_graph(query, graph) if self.graph_version == "v1.1" else self.normalizer.normalize(query, graph))
+                                    normalized = self.normalizer.normalize_clause_graph(query, graph) if self.graph_version == "v2" else (self.normalizer.normalize_scoped_graph(query, graph) if self.graph_version == "v1.1" else (self.normalizer.normalize_minimal(query, graph) if self.graph_version == "v0" else self.normalizer.normalize(query, graph)))
                                 except (OSError, ValueError) as exc:
                                     errors = [{"dimension": "normalization", "message": str(exc)}]
                                     retryable = False
