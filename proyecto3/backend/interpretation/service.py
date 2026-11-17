@@ -6,7 +6,7 @@ import urllib.error
 import urllib.request
 
 from backend.interpretation.normalizer import PreferenceNormalizer
-from backend.interpretation.prompts import build_clause_graph_messages, build_graph_messages, build_minimal_messages, build_scoped_graph_messages
+from backend.interpretation.prompts import build_clause_graph_messages, build_graph_messages, build_graph_repair_messages, build_minimal_messages, build_scoped_graph_messages
 from backend.interpretation.query_graph import GRAPH_SCHEMA, validate_graph
 from backend.interpretation.clause_graph import CLAUSE_GRAPH_SCHEMA, validate_clause_graph
 from backend.interpretation.scoped_graph import SCOPED_GRAPH_SCHEMA, validate_scoped_graph
@@ -65,10 +65,12 @@ class InterpretationService:
             return {"status": "invalid", "contract": None, "attempts": [], "errors": [
                 {"dimension": "input", "message": "Consulta vacía o no textual"}]}
         attempts = []
+        repair = None
         for index in range(1, self.max_attempts + 1):
             retryable, graph, normalized = True, None, None
             try:
-                messages = build_clause_graph_messages(query) if self.graph_version == "v2" else (build_scoped_graph_messages(query) if self.graph_version == "v1.1" else (build_minimal_messages(query) if self.graph_version == "v0" else build_graph_messages(query)))
+                repairing = self.graph_version == "v1" and repair is not None
+                messages = build_graph_repair_messages(query, repair["graph"], repair["errors"]) if repairing else (build_clause_graph_messages(query) if self.graph_version == "v2" else (build_scoped_graph_messages(query) if self.graph_version == "v1.1" else (build_minimal_messages(query) if self.graph_version == "v0" else build_graph_messages(query))))
                 schema = CLAUSE_GRAPH_SCHEMA if self.graph_version == "v2" else (SCOPED_GRAPH_SCHEMA if self.graph_version == "v1.1" else (MINIMAL_SCHEMA if self.graph_version == "v0" else GRAPH_SCHEMA))
                 attempt = self.client.generate(messages, schema)
                 try:
@@ -110,7 +112,9 @@ class InterpretationService:
             except InferenceFailure as exc:
                 attempt, retryable = exc.record, exc.retryable
                 errors = [{"dimension": "transport", "message": str(exc)}]
-            attempt.update(index=index, graph=graph, errors=errors, normalized=normalized)
+            attempt.update(index=index, attempt_type="repair" if self.graph_version == "v1" and repair is not None else "initial", graph=graph, errors=errors, normalized=normalized)
+            if attempt["attempt_type"] == "repair":
+                attempt["repair_of"] = repair["index"]
             # El callback debe persistir antes de reintentar. Un error al persistir
             # se propaga: no se continúa fingiendo haber auditado la respuesta.
             if record_attempt:
@@ -120,5 +124,7 @@ class InterpretationService:
                 return {**normalized, "attempts": attempts, "graph": graph}
             if not retryable:
                 break
+            if self.graph_version == "v1" and isinstance(graph, dict):
+                repair = {"index": index, "graph": graph, "errors": errors}
         return {"status": "invalid", "contract": None, "graph": None, "attempts": attempts,
                 "errors": attempts[-1]["errors"], "warnings": ["No se obtuvo interpretación válida; no se entregan preferencias puntuables"]}

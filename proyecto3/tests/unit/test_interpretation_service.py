@@ -79,6 +79,19 @@ def test_retry_keeps_first_failure_and_second_success(monkeypatch):
     assert saved[0]["errors"] and not saved[1]["errors"]
 
 
+def test_v1_retries_with_a_repair_prompt_after_a_parseable_invalid_graph(monkeypatch):
+    invalid = deepcopy(GRAPH)
+    invalid["edges"] = [{"source": "missing", "target": "n0", "relation": "near", "evidence": "playa"}]
+    requests = install_transport(monkeypatch, [response(invalid), response()])
+    result = InterpretationService().interpret(CASE["query"])
+    assert result["status"] == "ready"
+    assert result["attempts"][0]["attempt_type"] == "initial"
+    assert result["attempts"][1]["attempt_type"] == "repair"
+    assert result["attempts"][1]["repair_of"] == 1
+    repair_payload = json.loads(requests[1]["messages"][1]["content"])
+    assert repair_payload["candidate_graph"] == invalid
+
+
 def test_thinking_channel_is_used_when_content_is_empty(monkeypatch):
     body = json.dumps({
         "message": {"content": "", "thinking": json.dumps(GRAPH)},

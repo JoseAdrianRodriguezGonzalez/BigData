@@ -196,6 +196,18 @@ def build_graph_messages(query: str) -> list[dict[str, str]]:
     return messages + [user(query)]
 
 
+def build_graph_repair_messages(query: str, graph: dict, errors: list[dict]) -> list[dict[str, str]]:
+    """Pide una única reparación auditada del contrato V1 ya parseado."""
+    return [
+        {"role": "system", "content": """Corrige un grafo V1 turístico y devuelve SOLO JSON con nodes y edges.
+La consulta original no cambia. Corrige únicamente IDs, kind, occurrence, evidence o aristas
+indicados por los errores. No inventes texto, destinos, pesos ni conceptos fuera de la consulta.
+Conserva los elementos válidos. Toda evidencia debe ser literal."""},
+        {"role": "user", "content": json.dumps({"original_query": query, "candidate_graph": graph,
+            "validation_errors": errors}, ensure_ascii=False)},
+    ]
+
+
 def build_clause_graph_messages(query: str) -> list[dict[str, str]]:
     from backend.interpretation.text import comparison_key
     def user(text):

@@ -125,6 +125,9 @@ def main():
             totals["common_passed"] += not common_errors
             totals["relations_passed"] += not relation_errors
             totals["contract_passed"] += not contract_errors
+            if any(attempt.get("attempt_type") == "repair" for attempt in result.get("attempts", [])):
+                totals["repair_attempted"] += 1
+                totals["repair_succeeded"] += not result.get("errors")
             dimensions.update({e["dimension"] for e in errors})
             print(f"[{'PASS' if not errors else 'FAIL'}] {prefix}: common={not common_errors}, relations={not relation_errors}, contract={not contract_errors}", flush=True)
             for error in errors:
