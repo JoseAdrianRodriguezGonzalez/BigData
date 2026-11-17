@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 import json
-from typing import Any
+from typing import Any, Protocol
 
 
 EXPLANATION_SCHEMA: dict[str, Any] = {
@@ -57,6 +58,14 @@ Ejemplo de salida válida:
 {"destination_id":"dest_001","ranking":"top","status":"grounded","explanation":"El destino aparece en Top porque la evidencia respalda la preferencia por playa.","claims":[{"text":"La evidencia respalda la preferencia por playa.","preference_id":"p1","evidence_ids":["ev_1"],"status":"supported"}]}"""
 
 
+class ExplanationContractError(ValueError):
+    """La respuesta del modelo no conserva el contrato trazable de RAG-02."""
+
+
+class ExplanationClient(Protocol):
+    def complete(self, messages: list[dict[str, str]], schema: dict[str, Any]) -> str: ...
+
+
 def build_explanation_messages(
     destination: dict[str, Any],
     original_query: str | None,
@@ -97,3 +106,110 @@ def build_explanation_messages(
             + json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
         },
     ]
+
+
+class ExplanationGenerator:
+    """Genera y valida una explicación para un único contexto de destino."""
+
+    def __init__(self, client: ExplanationClient) -> None:
+        self.client = client
+
+    def generate(
+        self,
+        destination: dict[str, Any],
+        original_query: str | None,
+    ) -> dict[str, Any]:
+        messages = build_explanation_messages(destination, original_query)
+        content = self.client.complete(messages, EXPLANATION_SCHEMA)
+        return parse_and_validate_explanation(content, destination)
+
+
+def parse_and_validate_explanation(content: str, destination: Mapping[str, Any]) -> dict[str, Any]:
+    """Parsea JSON del modelo y comprueba que no cite datos fuera del contexto."""
+    try:
+        output = json.loads(content)
+    except (TypeError, json.JSONDecodeError) as error:
+        raise ExplanationContractError("La explicación no es JSON válido.") from error
+    if not isinstance(output, Mapping):
+        raise ExplanationContractError("La explicación debe ser un objeto JSON.")
+
+    required = set(EXPLANATION_SCHEMA["required"])
+    actual = set(output)
+    if actual != required:
+        missing = sorted(required - actual)
+        extra = sorted(actual - required)
+        raise ExplanationContractError(
+            f"Campos de explicación inválidos: faltan={missing}, extras={extra}."
+        )
+
+    destination_id = destination.get("destination_id")
+    ranking = destination.get("ranking")
+    if output["destination_id"] != destination_id:
+        raise ExplanationContractError("La explicación cambió destination_id.")
+    if output["ranking"] != ranking:
+        raise ExplanationContractError("La explicación cambió ranking.")
+    if output["status"] not in {"grounded", "insufficient_evidence", "conflicting_evidence"}:
+        raise ExplanationContractError("La explicación tiene un status inválido.")
+    if not isinstance(output["explanation"], str) or not output["explanation"].strip():
+        raise ExplanationContractError("La explicación debe contener texto no vacío.")
+    if not isinstance(output["claims"], list):
+        raise ExplanationContractError("claims debe ser una lista.")
+
+    allowed_preferences = {
+        item.get("preference_id") for item in destination.get("preferences", [])
+    }
+    allowed_evidence = set(destination.get("included_evidence_ids", []))
+    if not all(isinstance(item, str) and item for item in allowed_preferences):
+        raise ExplanationContractError("El contexto contiene preference_ids inválidos.")
+    if not all(isinstance(item, str) and item for item in allowed_evidence):
+        raise ExplanationContractError("El contexto contiene evidence_ids inválidos.")
+
+    validated_claims = [
+        _validate_claim(claim, allowed_preferences, allowed_evidence)
+        for claim in output["claims"]
+    ]
+    return {
+        "destination_id": output["destination_id"],
+        "ranking": output["ranking"],
+        "status": output["status"],
+        "explanation": output["explanation"].strip(),
+        "claims": validated_claims,
+    }
+
+
+def _validate_claim(
+    claim: Any,
+    allowed_preferences: set[str],
+    allowed_evidence: set[str],
+) -> dict[str, Any]:
+    if not isinstance(claim, Mapping):
+        raise ExplanationContractError("Cada claim debe ser un objeto.")
+    required = {"text", "preference_id", "evidence_ids", "status"}
+    if set(claim) != required:
+        raise ExplanationContractError("Un claim tiene campos faltantes o no permitidos.")
+    text = claim["text"]
+    preference_id = claim["preference_id"]
+    evidence_ids = claim["evidence_ids"]
+    status = claim["status"]
+    if not isinstance(text, str) or not text.strip():
+        raise ExplanationContractError("El texto de un claim no puede estar vacío.")
+    if preference_id not in allowed_preferences:
+        raise ExplanationContractError(f"El claim cita preference_id desconocido: {preference_id!r}.")
+    if status not in {"supported", "contradicted", "insufficient_evidence"}:
+        raise ExplanationContractError("El status de un claim es inválido.")
+    if not isinstance(evidence_ids, list) or not all(isinstance(item, str) and item for item in evidence_ids):
+        raise ExplanationContractError("evidence_ids de un claim debe ser una lista de texto.")
+    if len(set(evidence_ids)) != len(evidence_ids):
+        raise ExplanationContractError("Un claim no puede repetir evidence_ids.")
+    if not set(evidence_ids).issubset(allowed_evidence):
+        raise ExplanationContractError("El claim cita evidencia fuera del contexto permitido.")
+    if status in {"supported", "contradicted"} and not evidence_ids:
+        raise ExplanationContractError("Un claim respaldado o contradicho debe citar evidencia.")
+    if status == "insufficient_evidence" and evidence_ids:
+        raise ExplanationContractError("Un claim sin evidencia no puede citar una fuente como respaldo.")
+    return {
+        "text": text.strip(),
+        "preference_id": preference_id,
+        "evidence_ids": list(evidence_ids),
+        "status": status,
+    }
