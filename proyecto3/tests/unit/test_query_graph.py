@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 
 from backend.interpretation.query_graph import validate_graph
+from backend.interpretation.clause_graph import validate_clause_graph
 from backend.interpretation.text import comparison_key, locate_span
-from experiments.llm02_graph_evaluation import materialize_graph, compare_graph
+from experiments.llm02_graph_evaluation import materialize_clause_graph, materialize_graph, compare_graph
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 CASES = json.loads((FIXTURES / "llm02_graph_cases.json").read_text())["cases"]
@@ -76,3 +77,17 @@ def test_graph_validation_does_not_claim_to_solve_semantic_scope():
 
 def test_malformed_id_never_crashes_validator():
     assert not validate_graph({"nodes": [{"id": []}], "edges": []}, "bosque")["valid"]
+
+
+@pytest.mark.parametrize("case", CASES, ids=lambda c: c["id"])
+def test_controlled_v2_clause_graphs_preserve_the_v1_queries(case):
+    assert validate_clause_graph(materialize_clause_graph(case), case["query"])["errors"] == []
+
+
+def test_v2_rejects_relation_from_another_clause():
+    case = next(c for c in CASES if c["id"] == "g16")
+    graph = materialize_clause_graph(case)
+    relation = graph["relations"][0]
+    graph["clauses"].append({"id": "other", "root": "root_want", "target": relation["object"], "evidence": "playa"})
+    relation["clause"] = "other"
+    assert "scope" in {error["dimension"] for error in validate_clause_graph(graph, case["query"])["errors"]}

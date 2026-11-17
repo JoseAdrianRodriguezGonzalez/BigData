@@ -3,6 +3,7 @@ from collections import Counter
 import re
 
 from backend.interpretation.query_graph import validate_graph
+from backend.interpretation.clause_graph import validate_clause_graph
 from pipeline.preprocessing.documents.town_map import OFFICIAL_TOWN_NAMES
 from backend.interpretation.text import locate_span
 from backend.interpretation.segmentation import validate_segmentation
@@ -16,6 +17,43 @@ def materialize_graph(case):
     return {"nodes": nodes, "edges": [
         {"relation": e[0], "source": f"n{e[1]}", "target": f"n{e[2]}", "evidence": e[3]}
         for e in case["edges"]]}
+
+
+def materialize_clause_graph(case):
+    """Proyección controlada V1 -> V2 para evaluar las mismas consultas sin cambiar su oráculo."""
+    graph = materialize_graph(case)
+    roots, modifiers, clauses, nodes, relations, qualifies = [], [], [], [], [], []
+    root_ids, target_clause, target_ids = {}, {}, {}
+    for node in graph["nodes"]:
+        if node["kind"] in {"want", "avoid", "exclude", "location", "unresolved"}:
+            root_kind = "want" if node["kind"] == "location" else node["kind"]
+            if root_kind != "unresolved" and root_kind not in root_ids:
+                root_ids[root_kind] = f"root_{root_kind}"
+                roots.append({"id": root_ids[root_kind], "kind": root_kind})
+            target_ids[node["id"]] = f"target_{node['id']}"
+            nodes.append({"id": target_ids[node["id"]],
+                          "kind": "location" if node["kind"] in {"location", "exclude"} else ("unresolved" if node["kind"] == "unresolved" else "feature"),
+                          "text": node["text"], "occurrence": node["occurrence"], "evidence": node["evidence"]})
+            if root_kind != "unresolved":
+                clause_id = f"clause_{node['id']}"
+                target_clause[node["id"]] = clause_id
+                clauses.append({"id": clause_id, "root": root_ids[root_kind], "target": target_ids[node["id"]], "evidence": node["evidence"]})
+        elif node["kind"] in {"mandatory", "flexible", "priority"}:
+            modifiers.append({"id": f"modifier_{node['id']}", "kind": node["kind"], "text": node["text"], "occurrence": node["occurrence"], "evidence": node["evidence"]})
+        elif node["kind"] == "entity":
+            target_ids[node["id"]] = f"target_{node['id']}"
+            nodes.append({"id": target_ids[node["id"]], "kind": "entity", "text": node["text"], "occurrence": node["occurrence"], "evidence": node["evidence"]})
+    for edge in graph["edges"]:
+        if edge["relation"] == "modifies":
+            qualifies.append({"modifier": f"modifier_{edge['source']}", "clause": target_clause[edge["target"]], "evidence": edge["evidence"]})
+        else:
+            relations.append({"id": f"relation_{len(relations) + 1}", "kind": edge["relation"],
+                              "clause": target_clause[edge["source"]], "subject": target_ids[edge["source"]],
+                              "object": target_ids[edge["target"]], "evidence": edge["evidence"]})
+    result = {"roots": roots, "modifiers": modifiers, "clauses": clauses, "nodes": nodes,
+              "relations": relations, "qualifies": qualifies}
+    assert validate_clause_graph(result, case["query"])["valid"]
+    return result
 
 
 def compare_graph(case, graph):
