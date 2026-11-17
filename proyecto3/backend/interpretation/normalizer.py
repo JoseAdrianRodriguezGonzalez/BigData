@@ -3,6 +3,7 @@ import re
 
 from backend.interpretation.query_graph import validate_graph
 from backend.interpretation.clause_graph import clause_graph_to_v1, validate_clause_graph
+from backend.interpretation.scoped_graph import scoped_graph_to_v1, validate_scoped_graph
 from backend.interpretation.text import comparison_key
 from backend.recommendation.preferences import SCHEMA_VERSION, validate_preferences
 from pipeline.feature_extraction.ontology_loader import load_ontology
@@ -164,4 +165,14 @@ class PreferenceNormalizer:
                     "errors": checked["errors"], "warnings": [], "trace": []}
         result = self.normalize(query, clause_graph_to_v1(checked["graph"]))
         result["clause_graph"] = checked["graph"]
+        return result
+
+    def normalize_scoped_graph(self, query: str, graph) -> dict:
+        """Normaliza V1.1 tras comprobar que no se mezclaron cláusulas."""
+        checked = validate_scoped_graph(graph, query)
+        if not checked["valid"]:
+            return {"status": "invalid", "contract": None, "validation": None,
+                    "errors": checked["errors"], "warnings": [], "trace": []}
+        result = self.normalize(query, scoped_graph_to_v1(checked["graph"]))
+        result["scoped_graph"] = checked["graph"]
         return result

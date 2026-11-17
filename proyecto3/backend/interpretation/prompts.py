@@ -218,3 +218,39 @@ def build_clause_graph_messages(query: str) -> list[dict[str, str]]:
     for text, graph in examples:
         messages.extend([user(text), {"role": "assistant", "content": json.dumps(graph, ensure_ascii=False)}])
     return messages + [user(query)]
+
+
+SCOPED_GRAPH_SYSTEM_PROMPT = """Extrae un grafo V1.1 de una consulta turística, SOLO JSON con nodes y edges.
+Cada node requiere id, kind, text, occurrence, evidence y clause_id. Cada edge requiere
+id, source, target, relation, evidence y clause_id. Copia texto y evidencia literalmente
+de original_query; no inventes categorías, destinos, pesos ni IDs de ontología.
+
+Cada petición independiente usa un clause_id distinto (c1, c2...). want, avoid, exclude,
+location, entity y unresolved usan su clause_id. mandatory, flexible y priority usan siempre
+clause_id "shared" y se enlazan mediante modifies a una petición concreta. En modifies, el
+clause_id de la arista debe ser el del destino. En near/in, source, target y arista deben tener
+el mismo clause_id. Cada arista tiene un ID único. No mezcles nodos de cláusulas distintas.
+"""
+
+
+def build_scoped_graph_messages(query: str) -> list[dict[str, str]]:
+    from backend.interpretation.text import comparison_key
+    def user(text):
+        return {"role": "user", "content": json.dumps({"original_query": text,
+            "comparison_key": comparison_key(text)}, ensure_ascii=False)}
+    examples = [
+        ("Quiero playa y bosque", {"nodes": [
+            {"id": "a", "kind": "want", "text": "playa", "occurrence": 0, "evidence": "playa", "clause_id": "c1"},
+            {"id": "b", "kind": "want", "text": "bosque", "occurrence": 0, "evidence": "bosque", "clause_id": "c2"}], "edges": []}),
+        ("Necesito hotel cerca de playa", {"nodes": [
+            {"id": "a", "kind": "want", "text": "hotel", "occurrence": 0, "evidence": "hotel cerca de playa", "clause_id": "c1"},
+            {"id": "b", "kind": "entity", "text": "playa", "occurrence": 0, "evidence": "playa", "clause_id": "c1"},
+            {"id": "m", "kind": "mandatory", "text": "Necesito", "occurrence": 0, "evidence": "Necesito", "clause_id": "shared"}],
+            "edges": [
+                {"id": "r1", "source": "a", "target": "b", "relation": "near", "evidence": "hotel cerca de playa", "clause_id": "c1"},
+                {"id": "r2", "source": "m", "target": "a", "relation": "modifies", "evidence": "Necesito hotel cerca de playa", "clause_id": "c1"}]}),
+    ]
+    messages = [{"role": "system", "content": SCOPED_GRAPH_SYSTEM_PROMPT}]
+    for text, graph in examples:
+        messages.extend([user(text), {"role": "assistant", "content": json.dumps(graph, ensure_ascii=False)}])
+    return messages + [user(query)]

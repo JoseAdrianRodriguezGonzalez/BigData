@@ -4,6 +4,7 @@ import re
 
 from backend.interpretation.query_graph import validate_graph
 from backend.interpretation.clause_graph import clause_graph_to_v1, validate_clause_graph
+from backend.interpretation.scoped_graph import scoped_graph_to_v1, validate_scoped_graph
 from pipeline.preprocessing.documents.town_map import OFFICIAL_TOWN_NAMES
 from backend.interpretation.text import locate_span
 from backend.interpretation.segmentation import validate_segmentation
@@ -56,6 +57,24 @@ def materialize_clause_graph(case):
     return result
 
 
+def materialize_scoped_graph(case):
+    """Añade alcance V1.1 determinista al mismo oráculo de V1."""
+    graph = materialize_graph(case)
+    nodes = [dict(node, clause_id="shared" if node["kind"] in {"mandatory", "flexible", "priority"} else f"c{index + 1}")
+             for index, node in enumerate(graph["nodes"])]
+    by_id = {node["id"]: node for node in nodes}
+    edges = []
+    for index, edge in enumerate(graph["edges"], 1):
+        source, target = by_id[edge["source"]], by_id[edge["target"]]
+        clause_id = target["clause_id"] if edge["relation"] == "modifies" else source["clause_id"]
+        if edge["relation"] in {"near", "in"}:
+            target["clause_id"] = clause_id
+        edges.append(dict(edge, id=f"r{index}", clause_id=clause_id))
+    result = {"nodes": nodes, "edges": edges}
+    assert validate_scoped_graph(result, case["query"])["valid"]
+    return result
+
+
 def compare_graph(case, graph):
     checked = validate_graph(graph, case["query"])
     if not checked["valid"]:
@@ -80,6 +99,13 @@ def compare_clause_graph(case, graph):
     if not checked["valid"]:
         return checked["errors"]
     return compare_graph(case, clause_graph_to_v1(checked["graph"]))
+
+
+def compare_scoped_graph(case, graph):
+    checked = validate_scoped_graph(graph, case["query"])
+    if not checked["valid"]:
+        return checked["errors"]
+    return compare_graph(case, scoped_graph_to_v1(checked["graph"]))
 
 
 def compare_contract(case, result):

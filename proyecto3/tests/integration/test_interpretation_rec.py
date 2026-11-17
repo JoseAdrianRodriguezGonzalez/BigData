@@ -5,7 +5,7 @@ import pytest
 
 from backend.interpretation.normalizer import PreferenceNormalizer
 from backend.recommendation.preferences import validate_preferences
-from experiments.llm02_graph_evaluation import materialize_clause_graph, materialize_graph, compare_contract
+from experiments.llm02_graph_evaluation import materialize_clause_graph, materialize_graph, materialize_scoped_graph, compare_contract
 
 CASES = json.loads((Path(__file__).parents[1] / "fixtures/llm02_graph_cases.json").read_text())["cases"]
 
@@ -34,6 +34,13 @@ def test_controlled_v2_clause_graph_converts_to_the_same_rec_contract(case, norm
     result = normalizer.normalize_clause_graph(case["query"], materialize_clause_graph(case))
     assert compare_contract(case, result) == []
     assert result["clause_graph"] is not None
+
+
+@pytest.mark.parametrize("case", CASES, ids=lambda c: c["id"])
+def test_controlled_v11_scoped_graph_converts_to_the_same_rec_contract(case, normalizer):
+    result = normalizer.normalize_scoped_graph(case["query"], materialize_scoped_graph(case))
+    assert compare_contract(case, result) == []
+    assert result["scoped_graph"] is not None
 
 
 def test_tulum_id_uses_rec_catalog_and_original_spelling(normalizer):
