@@ -42,11 +42,16 @@ ML-03 aporta el contrato ya existente `RetrievedItem`:
 }
 ```
 
-Para usar una evidencia, `metadata.destination_id` debe ser igual al destino
-REC y `metadata.feature_id` debe coincidir con la característica de la
-preferencia. Un cruce es un error de contrato: nunca se reutiliza una evidencia
-de otro destino. Si ML no devolvió un `doc_id` citado por REC, RAG-01 registra
-`missing_evidence`; no usa un fragmento parcial de REC como sustituto.
+ML-03 usa como `id` una clave compuesta
+`destination_id::feature_id::doc_id`; REC conserva solo `doc_id`. RAG-01
+resuelve una referencia REC con la terna
+`metadata.doc_id + metadata.destination_id + metadata.feature_id`, y conserva
+el ID compuesto de ML como `source_id` trazable. Para usar una evidencia,
+`metadata.destination_id` debe ser igual al destino REC y `metadata.feature_id`
+debe coincidir con la característica de la preferencia. Un cruce es un error de
+contrato: nunca se reutiliza una evidencia de otro destino. Si ML no devolvió
+un `doc_id` citado por REC, RAG-01 registra `missing_evidence`; no usa un
+fragmento parcial de REC como sustituto.
 
 ## Salida
 

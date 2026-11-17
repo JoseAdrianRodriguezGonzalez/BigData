@@ -40,6 +40,7 @@ class EvidenceCatalog:
 
     def __init__(self, items: Iterable[Mapping[str, Any]]) -> None:
         self._items: dict[str, RecoveredEvidence] = {}
+        self._rec_references: dict[tuple[str, str, str], RecoveredEvidence] = {}
         for item in items:
             evidence = _as_recovered(item)
             current = self._items.get(evidence.source_id)
@@ -48,6 +49,7 @@ class EvidenceCatalog:
                     f"La evidencia '{evidence.source_id}' aparece con contenido incompatible."
                 )
             self._items[evidence.source_id] = evidence
+            self._index_rec_reference(evidence)
 
     @classmethod
     def from_ml_response(cls, response: Mapping[str, Any]) -> "EvidenceCatalog":
@@ -76,8 +78,18 @@ class EvidenceCatalog:
 
         return cls(items)
 
-    def resolve(self, reference: str | Mapping[str, Any]) -> RecoveredEvidence | None:
-        """Devuelve la evidencia por ``doc_id``/``id`` o ``None`` si no fue recuperada."""
+    def resolve(
+        self,
+        reference: str | Mapping[str, Any],
+        destination_id: str | None = None,
+        feature_id: str | None = None,
+    ) -> RecoveredEvidence | None:
+        """Resuelve un ID de ML o un ``doc_id`` de REC sin ampliar su alcance.
+
+        ML-03 identifica evidencia con una clave compuesta, mientras que REC
+        conserva su ``doc_id`` original. El segundo índice evita asociar un
+        documento homónimo a otro destino o característica.
+        """
         if isinstance(reference, str):
             source_id = reference
         elif isinstance(reference, Mapping):
@@ -86,7 +98,27 @@ class EvidenceCatalog:
             raise EvidenceContractError("Una referencia de evidencia debe ser texto u objeto.")
         if not isinstance(source_id, str) or not source_id:
             raise EvidenceContractError("La referencia de evidencia no contiene doc_id ni id.")
-        return self._items.get(source_id)
+        direct = self._items.get(source_id)
+        if direct is not None:
+            return direct
+        if destination_id is None or feature_id is None:
+            return None
+        return self._rec_references.get((source_id, destination_id, feature_id))
+
+    def _index_rec_reference(self, evidence: RecoveredEvidence) -> None:
+        doc_id = evidence.metadata.get("doc_id")
+        destination_id = evidence.metadata.get("destination_id")
+        feature_id = evidence.metadata.get("feature_id")
+        if not all(isinstance(value, str) and value for value in (doc_id, destination_id, feature_id)):
+            return
+        key = (doc_id, destination_id, feature_id)
+        current = self._rec_references.get(key)
+        if current is not None and current != evidence:
+            raise EvidenceContractError(
+                "La referencia REC "
+                f"'{doc_id}' para '{destination_id}/{feature_id}' es ambigua."
+            )
+        self._rec_references[key] = evidence
 
 
 def _add_items(target: list[Mapping[str, Any]], values: Any) -> None:
