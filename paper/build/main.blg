@@ -5,45 +5,45 @@ The style file: splncs04.bst
 Database file #1: references.bib
 Warning--empty journal in CarmonaPacheco
 Warning--empty booktitle in mahmoudian2023
-You've used 21 entries,
+You've used 22 entries,
             2850 wiz_defined-function locations,
-            752 strings with 9251 characters,
-and the built_in function-call counts, 11273 in all, are:
-= -- 913
-> -- 322
+            757 strings with 9477 characters,
+and the built_in function-call counts, 11587 in all, are:
+= -- 935
+> -- 329
 < -- 21
-+ -- 139
-- -- 112
-* -- 746
-:= -- 1435
++ -- 142
+- -- 114
+* -- 763
+:= -- 1476
 add.period$ -- 32
-call.type$ -- 21
-change.case$ -- 121
+call.type$ -- 22
+change.case$ -- 125
 chr.to.int$ -- 0
-cite$ -- 23
-duplicate$ -- 1036
-empty$ -- 1030
-format.name$ -- 126
-if$ -- 2457
+cite$ -- 24
+duplicate$ -- 1064
+empty$ -- 1068
+format.name$ -- 128
+if$ -- 2526
 int.to.chr$ -- 0
-int.to.str$ -- 21
-missing$ -- 202
-newline$ -- 69
-num.names$ -- 42
-pop$ -- 362
+int.to.str$ -- 22
+missing$ -- 207
+newline$ -- 72
+num.names$ -- 44
+pop$ -- 378
 preamble$ -- 1
-purify$ -- 98
+purify$ -- 101
 quote$ -- 0
-skip$ -- 297
+skip$ -- 306
 stack$ -- 0
-substring$ -- 617
-swap$ -- 583
+substring$ -- 630
+swap$ -- 594
 text.length$ -- 21
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 80
+type$ -- 84
 warning$ -- 2
-while$ -- 78
-width$ -- 23
-write$ -- 243
+while$ -- 81
+width$ -- 24
+write$ -- 251
 (There were 2 warnings)

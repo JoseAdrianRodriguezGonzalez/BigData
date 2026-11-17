@@ -99,21 +99,46 @@ There were 3 different challenges that may inquire into solve our indicator's hy
 
 For the second challenge, the dataset used was Rest-mex 2025 \cite{CarmonaPacheco}. It contains $208,051$ reviews from $Magic Towns$ in Mexico.
 And for the third challenge, the same Rest-Mex Dataset was used but with a different perspective.
-\subsection{Methods}
+\section{Methods}
+\subsection{First challenge}
 \begin{figure}[ht]
  \centering 
   \includegraphics[width=\linewidth]{figures/BigData-1.png}
   \caption{The pipeline's diagram used in the first challenge with the 4 different datasets}
   \label{diagram}
 \end{figure}
-The methods used in the first challenge, it can be seen in the figure \ref{diagram}, and the first part is ingesting the data to the workflow, as it show, the first thing it is to make an auditage, looking for null values, repeated values, wrong data, normalizing the formats to a common standard, therefore as some data can not be storaged in RAM, the datasets can not be processed fully, so it requires a sampling techinque. The techniques proposed were from \textit{random sampling},\textit{balanced sampling},\textit{pattern based sampling} and \textit{hard negative sampling}
+The methods used in the first challenge, it can be seen in the figure \ref{diagram}, and the first part is ingesting the data to the workflow, as it show, the first thing it is to make an auditage, looking for null values, repeated values, wrong data, normalizing the formats to a common standard, therefore as some data can not be storaged in RAM, the datasets can not be processed fully, so it requires a sampling techinque. The techniques proposed were from \textit{random sampling},\textit{balanced sampling},\textit{pattern based sampling} and \textit{hard negative sampling}. Random, balanced and hard negative sampling could be applied to KDD, Epsilon and Higgs and RLCP due to the nature of the dataset, the most accurate for it was pattern based sampling.
+If it was required, the next step was to apply a dimensionality reduction, using techniques such as \textit{PCA},\textit{SVD},\textit{t-SNE} and \textit{UMAP}. The dataset Epsilon required to be reduced due to its huge proportion of features a difference from the other 3 datasets, and PCA was applied to this in particular. 
+Lastly, the data is auditated to supervise if everything went right. And with the data like this can walk through the \textbf{selection model} process. 
+First, the framework Optuna will supervise the experiments, here it implements a bayesian based model for hyperparameter search Tree-Strucuterd Parzen estimator  \cite{watanabe2026treestructuredparzenestimatorunderstanding}. The advantage at using this algorithm instead of the classic grid search, it is the complexity time from it is $O(\log n)$, however, the limitation from the algortihm is that it is widely use to make precision with the hyperparameters, instead of exploting de optimization surface. 
+With these models registered, the process start and it will test the following models
+\begin{itemize}
+  \item Adaboost 
+  \item GradientBoost 
+  \item XGBoost Model 
+  \item CatBoost Model 
+  \item LightGBM model
+  \item Decision Tree 
+  \item Random Forest 
+  \item SVM lineal 
+  \item SVM non-lineal kernel
+  \item Bayes-Gauss
+  \item Bayes Multi model 
+  \item Logistic Regression model 
+  \item Knn model 
+\end{itemize}
+Once that the model is chosen, a last test set were applied to verify the generalization from the model.
+The dataset KDD had to be changed the target due to the difficulty of classifying 22 labels and mostly, that all of them were strongly unbalanced. So the problem it simplified into splitting the labels between \textit{Normal activity} and \textit{Intrussive activity}.
+In this challenge were used several platforms to run the experiment ... but it used python 
+\subsection{Second challenge}.
+For the second challenge, it as used the Spark technology and MapReduce technologies seen in the book  \cite{white2009hadoop}. However the limitation was using the Scala language, where it can not be used embedding models or Deep learning models, due to the self architechture of Spark. TO address this problem was approached by different paths, from using classic techinques in the state of the art such as using One Hot encoding vector based models, such as TfIDF, and using the unqieu embedding model available in scala-spark, Word2Vec. With the proper vectorial representation it could be passed into a Machine Learning model, however, the problem that has the dataset is that it requires to predict the polarity and the type of destination that is reviewed. For the $y_{type}$ target, the unbalanced were pretty neat and it does not require to make someting different for it, but for the polariy, most of the comments were positive. 
 \section{Results}
 \section{Discussion}
 \section{Conclusion}
 
 %
 %
-%
+
 %\begin{table}
 %\caption{Table captions should be placed above the
 %tables.}\label{tab1}

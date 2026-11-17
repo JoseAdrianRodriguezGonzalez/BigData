@@ -107,6 +107,11 @@ Ward, J.S., Barker, A.: Undefined by data: {A} survey of big data definitions.
   CoRR  \textbf{abs/1309.5821} (2013). \doi{10.48550/ARXIV.1309.5821},
   \url{https://doi.org/10.48550/arXiv.1309.5821}
 
+\bibitem{watanabe2026treestructuredparzenestimatorunderstanding}
+Watanabe, S.: Tree-structured parzen estimator: Understanding its algorithm
+  components and their roles for better empirical performance (2026),
+  \url{https://arxiv.org/abs/2304.11127}
+
 \bibitem{white2009hadoop}
 White, T.: Hadoop: The Definitive Guide. O'Reilly Media, Inc., Sebastopol, CA,
   USA, 1st edn. (Jun 2009),
