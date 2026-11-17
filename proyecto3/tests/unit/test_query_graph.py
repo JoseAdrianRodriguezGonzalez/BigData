@@ -6,6 +6,7 @@ import pytest
 
 from backend.interpretation.query_graph import validate_graph
 from backend.interpretation.clause_graph import validate_clause_graph
+from backend.interpretation.scoped_graph import validate_scoped_graph
 from backend.interpretation.text import comparison_key, locate_span
 from experiments.llm02_graph_evaluation import materialize_clause_graph, materialize_graph, compare_graph
 
@@ -91,3 +92,12 @@ def test_v2_rejects_relation_from_another_clause():
     graph["clauses"].append({"id": "other", "root": "root_want", "target": relation["object"], "evidence": "playa"})
     relation["clause"] = "other"
     assert "scope" in {error["dimension"] for error in validate_clause_graph(graph, case["query"])["errors"]}
+
+
+def test_v11_rejects_relation_that_crosses_clauses():
+    graph = {"nodes": [
+        {"id": "a", "kind": "want", "text": "hotel", "occurrence": 0, "evidence": "hotel cerca de playa", "clause_id": "c1"},
+        {"id": "b", "kind": "entity", "text": "playa", "occurrence": 0, "evidence": "playa", "clause_id": "c2"},
+    ], "edges": [{"id": "r1", "source": "a", "target": "b", "relation": "near", "evidence": "hotel cerca de playa", "clause_id": "c1"}]}
+    errors = validate_scoped_graph(graph, "Quiero hotel cerca de playa")["errors"]
+    assert "scope" in {error["dimension"] for error in errors}
