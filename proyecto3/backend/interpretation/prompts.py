@@ -198,6 +198,23 @@ def build_graph_messages(query: str) -> list[dict[str, str]]:
 
 def build_clause_graph_messages(query: str) -> list[dict[str, str]]:
     from backend.interpretation.text import comparison_key
-    return [{"role": "system", "content": CLAUSE_GRAPH_SYSTEM_PROMPT}, {
-        "role": "user", "content": json.dumps({"original_query": query,
-            "comparison_key": comparison_key(query)}, ensure_ascii=False)}]
+    def user(text):
+        return {"role": "user", "content": json.dumps({"original_query": text,
+            "comparison_key": comparison_key(text)}, ensure_ascii=False)}
+    examples = [
+        ("Quiero playa", {"roots": [{"id": "want", "kind": "want"}], "modifiers": [],
+         "clauses": [{"id": "c1", "root": "want", "target": "f1", "evidence": "Quiero playa"}],
+         "nodes": [{"id": "f1", "kind": "feature", "text": "playa", "occurrence": 0, "evidence": "playa"}],
+         "relations": [], "qualifies": []}),
+        ("Necesito hotel cerca de playa", {"roots": [{"id": "want", "kind": "want"}],
+         "modifiers": [{"id": "m1", "kind": "mandatory", "text": "Necesito", "occurrence": 0, "evidence": "Necesito"}],
+         "clauses": [{"id": "c1", "root": "want", "target": "f1", "evidence": "Necesito hotel cerca de playa"}],
+         "nodes": [{"id": "f1", "kind": "feature", "text": "hotel", "occurrence": 0, "evidence": "hotel cerca de playa"},
+                   {"id": "e1", "kind": "entity", "text": "playa", "occurrence": 0, "evidence": "playa"}],
+         "relations": [{"id": "r1", "kind": "near", "clause": "c1", "subject": "f1", "object": "e1", "evidence": "hotel cerca de playa"}],
+         "qualifies": [{"modifier": "m1", "clause": "c1", "evidence": "Necesito hotel cerca de playa"}]}),
+    ]
+    messages = [{"role": "system", "content": CLAUSE_GRAPH_SYSTEM_PROMPT}]
+    for text, graph in examples:
+        messages.extend([user(text), {"role": "assistant", "content": json.dumps(graph, ensure_ascii=False)}])
+    return messages + [user(query)]

@@ -16,7 +16,7 @@ from backend.interpretation.query_graph import validate_graph
 from backend.interpretation.segmentation import SEGMENTATION_SCHEMA
 from backend.interpretation.service import InferenceFailure, InterpretationService, OllamaClient
 from experiments.llm02_graph_evaluation import (
-    compare_contract, compare_graph, compare_relations, expected_lists, graph_as_lists, lists_as_graph,
+    compare_clause_graph, compare_contract, compare_graph, compare_relations, expected_lists, graph_as_lists, lists_as_graph,
 )
 from experiments.llm02_prompt_check import evaluar, limpiar
 
@@ -26,6 +26,7 @@ CASES_PATH = ROOT / "tests/fixtures/llm02_graph_cases.json"
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=("graph", "lists"), default="graph")
+    parser.add_argument("--graph-version", choices=("v1", "v2"), default="v1")
     parser.add_argument("--group", choices=("development", "reserved"), default="development")
     parser.add_argument("--model", default="qwen2.5:1.5b")
     parser.add_argument("--url", default="http://localhost:11434/api/chat")
@@ -34,7 +35,7 @@ def main():
     parser.add_argument("--label", default="comparison")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "experiments/llm02_graph_outputs")
     args = parser.parse_args()
-    if args.repetitions < 1 or (args.mode == "lists" and args.attempts != 1):
+    if args.repetitions < 1 or (args.mode == "lists" and args.attempts != 1) or (args.mode == "lists" and args.graph_version != "v1"):
         parser.error("repetitions debe ser positivo; la referencia lists usa un intento")
     fixture_bytes = CASES_PATH.read_bytes()
     cases = [c for c in json.loads(fixture_bytes)["cases"]
@@ -50,7 +51,7 @@ def main():
                "backend/recommendation/preferences.py", "pipeline/feature_extraction/destination_ontology.json",
                "pipeline/preprocessing/documents/town_map.py", "experiments/llm02_graph_evaluation.py",
                "experiments/llm02_prompt_check.py", "experiments/llm02_graph_check.py"]
-    metadata = {"mode": args.mode, "group": args.group, "model": args.model, "attempts": args.attempts,
+    metadata = {"mode": args.mode, "graph_version": args.graph_version, "group": args.group, "model": args.model, "attempts": args.attempts,
                 "repetitions": args.repetitions, "cases": cases, "max_tokens": 1536,
                 "fixture_sha256": hashlib.sha256(fixture_bytes).hexdigest(),
                 "git_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
@@ -64,7 +65,7 @@ def main():
         metadata["runtime_models_error"] = str(exc)
     write("metadata.json", metadata)
     normalizer = PreferenceNormalizer()
-    service = InterpretationService(client=client, normalizer=normalizer, max_attempts=args.attempts)
+    service = InterpretationService(client=client, normalizer=normalizer, max_attempts=args.attempts, graph_version=args.graph_version)
     totals, dimensions = Counter(), Counter()
     for repetition in range(1, args.repetitions + 1):
         for case in cases:
@@ -73,9 +74,9 @@ def main():
             if args.mode == "graph":
                 result = service.interpret(case["query"], record_attempt=lambda a: write(f"{prefix}-attempt{a['index']}.json", a))
                 graph = result.get("graph")
-                extraction_errors = compare_graph(case, graph) if graph is not None else result["errors"]
+                extraction_errors = (compare_clause_graph(case, graph) if args.graph_version == "v2" else compare_graph(case, graph)) if graph is not None else result["errors"]
                 if graph is not None:
-                    common_errors = evaluar(graph_as_lists(graph), case["query"], expected_lists(case))
+                    common_errors = [] if args.graph_version == "v2" else evaluar(graph_as_lists(graph), case["query"], expected_lists(case))
                     normalized = {k: v for k, v in result.items() if k != "attempts"}
                 else:
                     common_errors = extraction_errors
@@ -105,8 +106,9 @@ def main():
                 extraction_errors = common_errors
                 if graph is not None and validate_graph(graph, case["query"])["valid"]:
                     normalized = normalizer.normalize(case["query"], graph)
-            relation_errors = compare_relations(case, graph) if graph is not None and validate_graph(graph, case["query"])["valid"] else [
+            relation_errors = compare_relations(case, graph) if args.graph_version == "v1" and graph is not None and validate_graph(graph, case["query"])["valid"] else ([] if args.graph_version == "v2" and graph is not None and not extraction_errors else [
                 {"dimension": "relations", "message": "Sin grafo validado para comprobar relaciones"}]
+            )
             contract_errors = compare_contract(case, normalized) if normalized is not None else [
                 {"dimension": "contract", "message": "Sin contrato validado"}]
             # Extraer bien, representar relaciones y convertir son criterios separados.

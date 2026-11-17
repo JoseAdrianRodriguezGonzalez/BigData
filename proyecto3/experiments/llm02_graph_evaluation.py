@@ -3,7 +3,7 @@ from collections import Counter
 import re
 
 from backend.interpretation.query_graph import validate_graph
-from backend.interpretation.clause_graph import validate_clause_graph
+from backend.interpretation.clause_graph import clause_graph_to_v1, validate_clause_graph
 from pipeline.preprocessing.documents.town_map import OFFICIAL_TOWN_NAMES
 from backend.interpretation.text import locate_span
 from backend.interpretation.segmentation import validate_segmentation
@@ -72,6 +72,14 @@ def compare_graph(case, graph):
     if actual_edges != expected_edges:
         errors.append({"dimension": "scope", "message": "Relaciones o alcance distintos del grafo esperado"})
     return errors
+
+
+def compare_clause_graph(case, graph):
+    """Evalúa V2 contra el mismo oráculo V1 mediante su proyección segura."""
+    checked = validate_clause_graph(graph, case["query"])
+    if not checked["valid"]:
+        return checked["errors"]
+    return compare_graph(case, clause_graph_to_v1(checked["graph"]))
 
 
 def compare_contract(case, result):
