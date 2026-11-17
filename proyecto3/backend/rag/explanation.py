@@ -119,6 +119,11 @@ class ExplanationGenerator:
         destination: dict[str, Any],
         original_query: str | None,
     ) -> dict[str, Any]:
+        missing_preferences, conflicting_preferences = _evidence_gaps(destination)
+        if not _has_usable_evidence(destination) or conflicting_preferences:
+            return controlled_explanation(
+                destination, missing_preferences, conflicting_preferences
+            )
         messages = build_explanation_messages(destination, original_query)
         content = self.client.complete(messages, EXPLANATION_SCHEMA)
         return parse_and_validate_explanation(content, destination)
@@ -168,6 +173,7 @@ def parse_and_validate_explanation(content: str, destination: Mapping[str, Any])
         _validate_claim(claim, allowed_preferences, allowed_evidence)
         for claim in output["claims"]
     ]
+    _validate_required_disclosures(output, validated_claims, destination)
     return {
         "destination_id": output["destination_id"],
         "ranking": output["ranking"],
@@ -213,3 +219,121 @@ def _validate_claim(
         "evidence_ids": list(evidence_ids),
         "status": status,
     }
+
+
+def controlled_explanation(
+    destination: Mapping[str, Any],
+    missing_preferences: set[str] | None = None,
+    conflicting_preferences: set[str] | None = None,
+) -> dict[str, Any]:
+    """Declara falta o conflicto de evidencia sin pedir al LLM que complete vacíos."""
+    missing_preferences = missing_preferences if missing_preferences is not None else _evidence_gaps(destination)[0]
+    conflicting_preferences = (
+        conflicting_preferences if conflicting_preferences is not None else _evidence_gaps(destination)[1]
+    )
+    preferences = {
+        item.get("preference_id"): item for item in destination.get("preferences", [])
+    }
+    claims: list[dict[str, Any]] = []
+    sentences: list[str] = []
+
+    for preference_id in sorted(conflicting_preferences):
+        preference = preferences[preference_id]
+        source_ids = list(preference.get("evidence_ids", []))
+        text = str(preference.get("original_text") or preference_id)
+        sentences.append(
+            f"La evidencia recuperada sobre '{text}' es contradictoria; no permite confirmarlo."
+        )
+        claims.append({
+            "text": f"La evidencia sobre '{text}' es contradictoria.",
+            "preference_id": preference_id,
+            "evidence_ids": source_ids,
+            "status": "contradicted",
+        })
+
+    for preference_id in sorted(missing_preferences - conflicting_preferences):
+        preference = preferences[preference_id]
+        text = str(preference.get("original_text") or preference_id)
+        sentences.append(
+            f"No hay evidencia recuperada suficiente para evaluar '{text}'."
+        )
+        claims.append({
+            "text": f"No hay evidencia recuperada suficiente para evaluar '{text}'.",
+            "preference_id": preference_id,
+            "evidence_ids": [],
+            "status": "insufficient_evidence",
+        })
+
+    if not sentences:
+        sentences.append("No hay evidencia recuperada suficiente para elaborar una explicación confiable.")
+    status = "conflicting_evidence" if conflicting_preferences else "insufficient_evidence"
+    return {
+        "destination_id": destination.get("destination_id"),
+        "ranking": destination.get("ranking"),
+        "status": status,
+        "explanation": " ".join(sentences),
+        "claims": claims,
+    }
+
+
+def _has_usable_evidence(destination: Mapping[str, Any]) -> bool:
+    return any(
+        isinstance(item.get("evidence_ids"), list) and item["evidence_ids"]
+        for item in destination.get("preferences", [])
+        if isinstance(item, Mapping)
+    )
+
+
+def _evidence_gaps(destination: Mapping[str, Any]) -> tuple[set[str], set[str]]:
+    missing: set[str] = set()
+    conflicting: set[str] = set()
+    evidence_by_id = {
+        item.get("source_id"): item for item in destination.get("evidences", [])
+        if isinstance(item, Mapping)
+    }
+    for preference in destination.get("preferences", []):
+        if not isinstance(preference, Mapping):
+            continue
+        preference_id = preference.get("preference_id")
+        if not isinstance(preference_id, str) or not preference_id:
+            continue
+        evidence_ids = preference.get("evidence_ids", [])
+        if not isinstance(evidence_ids, list) or not evidence_ids:
+            missing.add(preference_id)
+            continue
+        assertions = {
+            assertion
+            for source_id in evidence_ids
+            for assertion in evidence_by_id.get(source_id, {}).get("assertions", [])
+            if isinstance(assertion, str)
+        }
+        if preference.get("rec_status") == "conflicting_evidence" or {
+            "affirmed", "negated"
+        }.issubset(assertions):
+            conflicting.add(preference_id)
+    return missing, conflicting
+
+
+def _validate_required_disclosures(
+    output: Mapping[str, Any],
+    claims: list[dict[str, Any]],
+    destination: Mapping[str, Any],
+) -> None:
+    missing_preferences, conflicting_preferences = _evidence_gaps(destination)
+    insufficient_claims = {
+        claim["preference_id"] for claim in claims if claim["status"] == "insufficient_evidence"
+    }
+    contradicted_claims = {
+        claim["preference_id"] for claim in claims if claim["status"] == "contradicted"
+    }
+    if not missing_preferences.issubset(insufficient_claims):
+        raise ExplanationContractError(
+            "La explicación omitió declarar preferencias sin evidencia suficiente."
+        )
+    if conflicting_preferences:
+        if output["status"] != "conflicting_evidence":
+            raise ExplanationContractError("La explicación debe declarar evidencia contradictoria.")
+        if not conflicting_preferences.issubset(contradicted_claims):
+            raise ExplanationContractError(
+                "La explicación omitió declarar preferencias con evidencia contradictoria."
+            )
