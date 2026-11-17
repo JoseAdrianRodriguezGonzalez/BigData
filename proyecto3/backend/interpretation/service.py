@@ -69,7 +69,13 @@ class InterpretationService:
                     errors = [{"dimension": "protocol", "message": "Respuesta HTTP no es JSON"}]
                 else:
                     attempt["response"] = response
-                    content = response.get("message", {}).get("content") if isinstance(response, dict) and isinstance(response.get("message"), dict) else None
+                    message = response.get("message") if isinstance(response, dict) else None
+                    content = message.get("content") if isinstance(message, dict) else None
+                    if (not isinstance(content, str) or not content.strip()) and isinstance(message, dict):
+                        thinking = message.get("thinking")
+                        if isinstance(thinking, str) and thinking.strip():
+                            content = thinking
+                            attempt["content_source"] = "thinking"
                     if not isinstance(content, str):
                         errors = [{"dimension": "protocol", "message": "Falta message.content textual"}]
                     elif not content.strip():

@@ -79,6 +79,17 @@ def test_retry_keeps_first_failure_and_second_success(monkeypatch):
     assert saved[0]["errors"] and not saved[1]["errors"]
 
 
+def test_thinking_channel_is_used_when_content_is_empty(monkeypatch):
+    body = json.dumps({
+        "message": {"content": "", "thinking": json.dumps(GRAPH)},
+        "done_reason": "stop",
+    }).encode()
+    install_transport(monkeypatch, [body])
+    result = InterpretationService(max_attempts=1).interpret(CASE["query"])
+    assert result["status"] == "ready"
+    assert result["attempts"][0]["content_source"] == "thinking"
+
+
 def test_two_failures_do_not_make_up_preferences(monkeypatch):
     requests = install_transport(monkeypatch, [TimeoutError("timeout"), response(graph={})])
     result = InterpretationService().interpret(CASE["query"])
