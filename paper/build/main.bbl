@@ -68,10 +68,27 @@ Mayer-Sch{\"o}nberger, V., Cukier, K.: Big Data: A Revolution That Will
   Transform How We Live, Work, and Think. Houghton Mifflin Harcourt, Boston,
   MA, USA (2013)
 
+\bibitem{10.1145/382912.382923}
+McHugh, J.: Testing intrusion detection systems: a critique of the 1998 and
+  1999 darpa intrusion detection system evaluations as performed by lincoln
+  laboratory. ACM Trans. Inf. Syst. Secur.  \textbf{3}(4),  262–294 (Nov
+  2000). \doi{10.1145/382912.382923},
+  \url{https://doi.org/10.1145/382912.382923}
+
 \bibitem{nist2019bigdata}
 {NIST Big Data Public Working Group}: {NIST} big data interoperability
   framework: Volume 1, definitions. NIST Special Publication 1500-1r2, National
   Institute of Standards and Technology (2019). \doi{10.6028/NIST.SP.1500-1r2}
+
+\bibitem{schmidtmann2009record}
+Schmidtmann, I., Hammer, G., Sariyar, M., Gerhold-Ay, A.: Record linkage
+  comparison patterns (2009). \doi{10.24432/C51K6B},
+  \url{https://doi.org/10.24432/C51K6B}
+
+\bibitem{kdd_cup_1999_data_130}
+Stolfo, S., Fan, W., Lee, W., Prodromidis, A., Chan, P.: {KDD Cup 1999 Data}.
+  UCI Machine Learning Repository (1999),
+  \url{https://archive.ics.uci.edu/dataset/130/kdd+cup+1999+data}
 
 \bibitem{DBLP:journals/corr/WardB13a}
 Ward, J.S., Barker, A.: Undefined by data: {A} survey of big data definitions.

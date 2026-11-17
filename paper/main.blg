@@ -1,0 +1,53 @@
+This is BibTeX, Version 0.99d (TeX Live 2025/dev/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: splncs04.bst
+Database file #1: references.bib
+I was expecting a `,' or a `}'---line 219 of file references.bib
+ :   
+ :   title        = {{KDD Cup 1999 Data}},
+(Error may have been on previous line)
+I'm skipping whatever remains of this entry
+Warning--empty booktitle in mahmoudian2023
+You've used 18 entries,
+            2850 wiz_defined-function locations,
+            731 strings with 8510 characters,
+and the built_in function-call counts, 9605 in all, are:
+= -- 780
+> -- 256
+< -- 19
++ -- 112
+- -- 88
+* -- 633
+:= -- 1219
+add.period$ -- 28
+call.type$ -- 18
+change.case$ -- 98
+chr.to.int$ -- 0
+cite$ -- 19
+duplicate$ -- 896
+empty$ -- 884
+format.name$ -- 100
+if$ -- 2096
+int.to.chr$ -- 0
+int.to.str$ -- 18
+missing$ -- 172
+newline$ -- 60
+num.names$ -- 36
+pop$ -- 298
+preamble$ -- 1
+purify$ -- 80
+quote$ -- 0
+skip$ -- 268
+stack$ -- 0
+substring$ -- 540
+swap$ -- 502
+text.length$ -- 19
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 68
+warning$ -- 1
+while$ -- 67
+width$ -- 20
+write$ -- 209
+(There was 1 error message)
