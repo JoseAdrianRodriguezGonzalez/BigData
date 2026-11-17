@@ -41,6 +41,26 @@ def test_catalog_reads_evidence_nested_in_ml03_per_destination_response():
     assert recovered.text == "Fragmento original"
 
 
+def test_catalog_resolves_rec_doc_id_against_real_ml_compound_identifier():
+    catalog = EvidenceCatalog([{
+        "id": "dest_001::paisaje:playa::review_42",
+        "entity_type": "evidence",
+        "score": 0.9,
+        "content": "Fragmento original de reseña.",
+        "metadata": {
+            "destination_id": "dest_001",
+            "feature_id": "paisaje:playa",
+            "doc_id": "review_42",
+        },
+    }])
+
+    recovered = catalog.resolve("review_42", "dest_001", "paisaje:playa")
+
+    assert recovered is not None
+    assert recovered.source_id == "dest_001::paisaje:playa::review_42"
+    assert catalog.resolve("review_42", "dest_002", "paisaje:playa") is None
+
+
 def test_catalog_rejects_conflicting_records_for_same_source_id():
     with pytest.raises(EvidenceContractError, match="contenido incompatible"):
         EvidenceCatalog([_item(), _item(text="Otro texto")])

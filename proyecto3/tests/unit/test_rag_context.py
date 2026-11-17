@@ -112,6 +112,30 @@ def test_context_rejects_evidence_from_another_destination():
         EvidenceContextBuilder().build(recommendation, _catalog())
 
 
+def test_context_resolves_rec_doc_id_to_ml_compound_source_id():
+    recommendation = _recommendation()
+    recommendation["top"][0]["preference_results"][0]["evidence"] = [
+        {"doc_id": "review_42", "assertion": "affirmed"}
+    ]
+    catalog = EvidenceCatalog([{
+        "id": "dest_001::paisaje:playa::review_42",
+        "entity_type": "evidence",
+        "score": 0.9,
+        "content": "Texto de la reseña.",
+        "metadata": {
+            "destination_id": "dest_001",
+            "feature_id": "paisaje:playa",
+            "doc_id": "review_42",
+        },
+    }])
+
+    result = EvidenceContextBuilder().build(recommendation, catalog)
+
+    assert result["destinations"][0]["preferences"][0]["evidence_ids"] == [
+        "dest_001::paisaje:playa::review_42"
+    ]
+
+
 def test_context_stops_when_rec_is_not_ready():
     result = EvidenceContextBuilder().build({
         "status": "needs_clarification", "original_query": "No sé", "warnings": ["Aclarar"],

@@ -98,7 +98,11 @@ class EvidenceContextBuilder:
 
             evidence_ids: list[str] = []
             for reference in references:
-                recovered = catalog.resolve(reference)
+                recovered = catalog.resolve(
+                    reference,
+                    destination_id=destination_id,
+                    feature_id=preference.get("feature_id"),
+                )
                 source_id = _reference_id(reference)
                 if recovered is None:
                     missing.append({
