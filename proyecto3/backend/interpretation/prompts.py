@@ -238,19 +238,26 @@ def build_scoped_graph_messages(query: str) -> list[dict[str, str]]:
     def user(text):
         return {"role": "user", "content": json.dumps({"original_query": text,
             "comparison_key": comparison_key(text)}, ensure_ascii=False)}
-    examples = [
-        ("Quiero playa y bosque", {"nodes": [
-            {"id": "a", "kind": "want", "text": "playa", "occurrence": 0, "evidence": "playa", "clause_id": "c1"},
-            {"id": "b", "kind": "want", "text": "bosque", "occurrence": 0, "evidence": "bosque", "clause_id": "c2"}], "edges": []}),
-        ("Necesito hotel cerca de playa", {"nodes": [
-            {"id": "a", "kind": "want", "text": "hotel", "occurrence": 0, "evidence": "hotel cerca de playa", "clause_id": "c1"},
-            {"id": "b", "kind": "entity", "text": "playa", "occurrence": 0, "evidence": "playa", "clause_id": "c1"},
-            {"id": "m", "kind": "mandatory", "text": "Necesito", "occurrence": 0, "evidence": "Necesito", "clause_id": "shared"}],
-            "edges": [
-                {"id": "r1", "source": "a", "target": "b", "relation": "near", "evidence": "hotel cerca de playa", "clause_id": "c1"},
-                {"id": "r2", "source": "m", "target": "a", "relation": "modifies", "evidence": "Necesito hotel cerca de playa", "clause_id": "c1"}]}),
-    ]
+    examples = scoped_graph_examples()
     messages = [{"role": "system", "content": SCOPED_GRAPH_SYSTEM_PROMPT}]
     for text, graph in examples:
         messages.extend([user(text), {"role": "assistant", "content": json.dumps(graph, ensure_ascii=False)}])
     return messages + [user(query)]
+
+
+def scoped_graph_examples():
+    """Deriva ejemplos V1.1 de los ejemplos de desarrollo V1, no de fixtures."""
+    examples = []
+    for text, graph in graph_examples():
+        nodes = [dict(node, clause_id="shared" if node["kind"] in {"mandatory", "flexible", "priority"} else f"c{index + 1}")
+                 for index, node in enumerate(graph["nodes"], 1)]
+        by_id = {node["id"]: node for node in nodes}
+        edges = []
+        for index, edge in enumerate(graph["edges"], 1):
+            source, target = by_id[edge["source"]], by_id[edge["target"]]
+            clause_id = target["clause_id"] if edge["relation"] == "modifies" else source["clause_id"]
+            if edge["relation"] in {"near", "in"}:
+                target["clause_id"] = clause_id
+            edges.append(dict(edge, id=f"r{index}", clause_id=clause_id))
+        examples.append((text, {"nodes": nodes, "edges": edges}))
+    return examples
