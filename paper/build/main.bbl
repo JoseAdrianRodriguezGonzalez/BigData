@@ -29,6 +29,12 @@ Beyer, M.A., Laney, D.: The importance of `{B}ig {D}ata': {A} definition.
   Research Report G00235055, Gartner, Stamford, CT, USA (Jun 2012),
   \url{https://www.gartner.com/en/documents/2057415}
 
+\bibitem{CarmonaPacheco}
+Carmona, M.A., Díaz-Pacheco, A., Aranda, R., Rodríguez~González, A.,
+  Bustio-Martínez, L., Herrera-Semenets, V.: Overview of rest-mex at iberlef
+  2025: Researching sentiment evaluation in text for mexican magical towns
+  \textbf{79},  499--511 (09 2025). \doi{10.26342/2025-75-37}
+
 \bibitem{Dayalan2018}
 Dayalan, M.: Mapreduce: Simplified data processing on large cluster.
   International Journal of Research and Engineering  \textbf{5},  399--403 (04
@@ -38,6 +44,12 @@ Dayalan, M.: Mapreduce: Simplified data processing on large cluster.
 De~Mauro, A., Greco, M., Grimaldi, M.: A formal definition of big data based on
   its essential features. Library Review  \textbf{65},  122--135 (04 2016).
   \doi{10.1108/LR-06-2015-0061}
+
+\bibitem{libsvm_epsilon}
+Fan, R.E., Chang, K.W., Hsieh, C.J., Wang, X.R., Lin, C.J.: {LIBSVM} data:
+  Classification (binary class).
+  \url{https://www.csie.ntu.edu.tw/~cjlin/libsvmtools/datasets/binary.html},
+  dataset repository. Epsilon: PASCAL Challenge 2008
 
 \bibitem{10.3389/fdata.2024.1441869}
 Han, X., Gstrein, O.J., Andrikopoulos, V.: When we talk about big data, what do
@@ -99,5 +111,9 @@ Ward, J.S., Barker, A.: Undefined by data: {A} survey of big data definitions.
 White, T.: Hadoop: The Definitive Guide. O'Reilly Media, Inc., Sebastopol, CA,
   USA, 1st edn. (Jun 2009),
   \url{https://web.cs.dal.ca/~allen/HadoopDefinitiveGuide.pdf}
+
+\bibitem{higgs_280}
+Whiteson, D.: {HIGGS}. UCI Machine Learning Repository (2014), {DOI}:
+  https://doi.org/10.24432/C5V312
 
 \end{thebibliography}

@@ -3,46 +3,47 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: main.aux
 The style file: splncs04.bst
 Database file #1: references.bib
+Warning--empty journal in CarmonaPacheco
 Warning--empty booktitle in mahmoudian2023
-You've used 18 entries,
+You've used 21 entries,
             2850 wiz_defined-function locations,
-            733 strings with 8586 characters,
-and the built_in function-call counts, 9691 in all, are:
-= -- 795
-> -- 256
-< -- 19
-+ -- 112
-- -- 88
-* -- 642
-:= -- 1233
-add.period$ -- 29
-call.type$ -- 18
-change.case$ -- 99
+            752 strings with 9251 characters,
+and the built_in function-call counts, 11273 in all, are:
+= -- 913
+> -- 322
+< -- 21
++ -- 139
+- -- 112
+* -- 746
+:= -- 1435
+add.period$ -- 32
+call.type$ -- 21
+change.case$ -- 121
 chr.to.int$ -- 0
-cite$ -- 19
-duplicate$ -- 903
-empty$ -- 892
-format.name$ -- 100
-if$ -- 2119
+cite$ -- 23
+duplicate$ -- 1036
+empty$ -- 1030
+format.name$ -- 126
+if$ -- 2457
 int.to.chr$ -- 0
-int.to.str$ -- 18
-missing$ -- 172
-newline$ -- 60
-num.names$ -- 36
-pop$ -- 294
+int.to.str$ -- 21
+missing$ -- 202
+newline$ -- 69
+num.names$ -- 42
+pop$ -- 362
 preamble$ -- 1
-purify$ -- 80
+purify$ -- 98
 quote$ -- 0
-skip$ -- 262
+skip$ -- 297
 stack$ -- 0
-substring$ -- 548
-swap$ -- 506
-text.length$ -- 19
+substring$ -- 617
+swap$ -- 583
+text.length$ -- 21
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 68
-warning$ -- 1
-while$ -- 68
-width$ -- 20
-write$ -- 214
-(There was 1 warning)
+type$ -- 80
+warning$ -- 2
+while$ -- 78
+width$ -- 23
+write$ -- 243
+(There were 2 warnings)
