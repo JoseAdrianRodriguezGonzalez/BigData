@@ -16,7 +16,11 @@ Esta guía se dividirá en las 7 capas OSI, el objeto final es que un modelo se 
 Para la capa 1 fisica , consiste en la etapa física de la conexión, es decir, tener un cable ethernet, una ponchadora, conectores RJ45, probadores de cables y finalmente tener un cable ethernet.
 
 ### Como ponchar un cable?
+<<<<<<< HEAD
 ![Tutorial](./network/how-to-crimp-rj45-connector.jpg)
+=======
+![Tutorial](./how-to-crimp-rj45-connector.jpg)
+>>>>>>> 2293dca1678ff5ea5673c39efa051a64bd6a2358
 
 La imagen que se muestra es el mejor tutorial, solamente que se necesita otra imaggen pare describir el paso 4 
 
@@ -29,7 +33,11 @@ La imagen que se muestra es el mejor tutorial, solamente que se necesita otra im
 
 
 > [!WARNING]
+<<<<<<< HEAD
 > Después, para el paso 3, la recomendación es que antes tomes de referencia la imagen ![conexion](./network/rj45.png), esto indica como debes de colocar los cables en los conectores del RJ45, asegurate que los dientes de metal esten mirando hacia arriba. Dependiendo de lo que vayas a conectar debes de seguir uno u otro patrón, aunque en hardware moderno, ya no hay problema con eso, y por lo general maneja el estándar T-568B
+=======
+> Después, para el paso 3, la recomendación es que antes tomes de referencia la imagen ![conexion](./rj45.png), esto indica como debes de colocar los cables en los conectores del RJ45, asegurate que los dientes de metal esten mirando hacia arriba. Dependiendo de lo que vayas a conectar debes de seguir uno u otro patrón, aunque en hardware moderno, ya no hay problema con eso, y por lo general maneja el estándar T-568B
+>>>>>>> 2293dca1678ff5ea5673c39efa051a64bd6a2358
 
 4. Ya que te aseguraste de ordenar y emparejarlos, recorta los cables al punto que queden nivelados todos, ya que si un cables es más grande que otro, puede hacer que no empaten bien con los dientes.
 
@@ -267,6 +275,7 @@ Después verifica el puerto de escucha:
 ```bash
 sudo ss -lntp | grep ':22'
 ```
+<<<<<<< HEAD
 
 Obtenemos las direcciones ip, ya sea con el bash script de `netdiag.sh`.
 Para mandar algo, o hacer una conexion, uno hace lo siguiente
@@ -600,3 +609,5 @@ El ultmo comando que se necesita si todo sale bien, es el siguiente
 ```bash 
 spark-submit   --class Main   --master spark://192.168.1.102:7077   --deploy-mode client   --driver-memory 6G   --executor-memory 4G   --executor-cores 2   --total-executor-cores 12   --conf spark.driver.host=192.168.1.102   --conf spark.driver.bindAddress=0.0.0.0   --conf spark.sql.parquet.columnarReaderBatchSize=512   --conf spark.sql.inMemoryColumnarStorage.batchSize=1000   --conf spark.sql.files.maxPartitionBytes=67108864  --conf spark.blockManager.port=41000 --conf spark.port.maxRetries=31 target/out/jvm/scala-2.12.18/training/training_2.12-0.1.0.jar 
 ```
+=======
+>>>>>>> 2293dca1678ff5ea5673c39efa051a64bd6a2358
