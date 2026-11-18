@@ -1,0 +1,10 @@
+{
+  "total": 7,
+  "passed": 6,
+  "failed": 1,
+  "cases_with_error_dimension": {
+    "signal_scope": 1,
+    "extraction": 1
+  },
+  "run_dir": "/home/laviria/Documentos/temporal/Uni_Jorge/BigData/proyecto3/experiments/llm02_outputs/20261112T182859.741721Z-examples"
+}

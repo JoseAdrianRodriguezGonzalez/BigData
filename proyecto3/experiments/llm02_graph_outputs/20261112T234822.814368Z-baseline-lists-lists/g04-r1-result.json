@@ -1,0 +1,155 @@
+{
+  "case": {
+    "id": "g04",
+    "group": "regression",
+    "query": "No quiero playas",
+    "nodes": [
+      [
+        "avoid",
+        "playas",
+        "No quiero playas"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:playa",
+          "negative",
+          "flexible",
+          "No quiero playas"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'No quiero playas'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'No quiero playas'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'No quiero playas'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'No quiero playas'"
+    }
+  ],
+  "relation_errors": [],
+  "contract_errors": [
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: [('paisaje:playa', 'negative', 'flexible', 'playas')]"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['No quiero playas']"
+    }
+  ],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "No quiero playas",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "playa",
+          "polarity": "negative",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "playas"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "No quiero playas",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ]
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "playa",
+          "polarity": "negative",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "playas"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "No quiero playas",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ],
+      "original_query": "No quiero playas",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "n0",
+        "kind": "avoid",
+        "span": {
+          "start": 10,
+          "end": 16,
+          "text": "playas"
+        },
+        "feature_id": "paisaje:playa"
+      },
+      {
+        "node_id": "n1",
+        "kind": "unresolved",
+        "span": {
+          "start": 0,
+          "end": 16,
+          "text": "No quiero playas"
+        }
+      }
+    ]
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'No quiero playas'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'No quiero playas'"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: [('paisaje:playa', 'negative', 'flexible', 'playas')]"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['No quiero playas']"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.6538047380017815
+}

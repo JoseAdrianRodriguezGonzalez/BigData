@@ -1,0 +1,88 @@
+{
+  "case": {
+    "id": "g22",
+    "group": "development",
+    "query": "Excluye Coatepec",
+    "nodes": [
+      [
+        "exclude",
+        "Coatepec",
+        "Excluye Coatepec"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "excluded": [
+        "Coatepec"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Excluye Coatepec",
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [
+        {
+          "destination_id": "dest_007",
+          "original_text": "Coatepec"
+        }
+      ],
+      "unresolved": []
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [
+        {
+          "destination_id": "dest_007",
+          "original_text": "Coatepec"
+        }
+      ],
+      "unresolved": [],
+      "original_query": "Excluye Coatepec",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "exclude",
+        "span": {
+          "start": 8,
+          "end": 16,
+          "text": "Coatepec"
+        }
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "exclude",
+          "text": "Coatepec",
+          "occurrence": 0,
+          "evidence": "Excluye Coatepec"
+        }
+      ],
+      "edges": []
+    }
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.44948580599884735
+}

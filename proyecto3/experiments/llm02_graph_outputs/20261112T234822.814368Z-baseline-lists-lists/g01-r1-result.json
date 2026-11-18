@@ -1,0 +1,81 @@
+{
+  "case": {
+    "id": "g01",
+    "group": "development",
+    "query": "Quiero playa",
+    "nodes": [
+      [
+        "want",
+        "playa"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:playa",
+          "positive",
+          "flexible",
+          "playa"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'playa'"
+    },
+    {
+      "dimension": "classification",
+      "message": "ubicaciones: inesperado 'playa'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'playa'"
+    },
+    {
+      "dimension": "classification",
+      "message": "ubicaciones: inesperado 'playa'"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'playa'"
+    },
+    {
+      "dimension": "classification",
+      "message": "ubicaciones: inesperado 'playa'"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.8442946640025184
+}

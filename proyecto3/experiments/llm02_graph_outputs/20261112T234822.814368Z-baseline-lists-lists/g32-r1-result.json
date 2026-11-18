@@ -1,0 +1,91 @@
+{
+  "case": {
+    "id": "g32",
+    "group": "development",
+    "query": "Quiero cenotes",
+    "nodes": [
+      [
+        "want",
+        "cenotes"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:cenotes",
+          "positive",
+          "flexible",
+          "cenotes"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Quiero cenotes",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "cenotes",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "cenotes"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": []
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "cenotes",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "cenotes"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [],
+      "original_query": "Quiero cenotes",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "n0",
+        "kind": "want",
+        "span": {
+          "start": 7,
+          "end": 14,
+          "text": "cenotes"
+        },
+        "feature_id": "paisaje:cenotes"
+      }
+    ]
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.3599466380001104
+}

@@ -1,0 +1,64 @@
+{
+  "case": {
+    "id": "h06",
+    "group": "reserved",
+    "query": "Quiero algo padre",
+    "nodes": [
+      [
+        "unresolved",
+        "padre"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "unresolved": [
+        "padre"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 3,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Evidencia no literal o no cubre la aparición seleccionada"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Evidencia no literal o no cubre la aparición seleccionada"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Evidencia no literal o no cubre la aparición seleccionada"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.40433717299674754
+}

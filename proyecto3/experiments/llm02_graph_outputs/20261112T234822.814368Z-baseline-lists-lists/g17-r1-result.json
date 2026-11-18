@@ -1,0 +1,100 @@
+{
+  "case": {
+    "id": "g17",
+    "group": "development",
+    "query": "No quiero suciedad en las playas",
+    "nodes": [
+      [
+        "avoid",
+        "suciedad",
+        "No quiero suciedad en las playas"
+      ],
+      [
+        "entity",
+        "playas"
+      ]
+    ],
+    "edges": [
+      [
+        "in",
+        0,
+        1,
+        "No quiero suciedad en las playas"
+      ]
+    ],
+    "expected": {
+      "unresolved": [
+        "No quiero suciedad en las playas"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'No quiero suciedad en las playas'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'No quiero suciedad en las playas'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No quiero', 'preferencia': 'suciedad', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'No quiero suciedad en las playas'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'No quiero suciedad en las playas'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No quiero', 'preferencia': 'suciedad', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'No quiero suciedad en las playas'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'No quiero suciedad en las playas'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No quiero', 'preferencia': 'suciedad', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.8642749419996107
+}

@@ -1,0 +1,126 @@
+{
+  "case": {
+    "id": "h07",
+    "group": "reserved",
+    "query": "Quiero hostal cerca del bosque",
+    "nodes": [
+      [
+        "want",
+        "hostal",
+        "hostal cerca del bosque"
+      ],
+      [
+        "entity",
+        "bosque"
+      ]
+    ],
+    "edges": [
+      [
+        "near",
+        0,
+        1,
+        "hostal cerca del bosque"
+      ]
+    ],
+    "expected": {
+      "unresolved": [
+        "hostal cerca del bosque"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 3,
+  "mode": "graph",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "needs_clarification",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Quiero hostal cerca del bosque",
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "hostal cerca del bosque",
+          "reason": "Relación near no representable en REC-01 v1.0"
+        }
+      ]
+    },
+    "validation": {
+      "status": "needs_clarification",
+      "errors": [],
+      "warnings": [
+        "No hay preferencias reconocidas ni filtros suficientes"
+      ],
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "hostal cerca del bosque",
+          "reason": "Relación near no representable en REC-01 v1.0"
+        }
+      ],
+      "original_query": "Quiero hostal cerca del bosque",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [
+      "No hay preferencias reconocidas ni filtros suficientes"
+    ],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "want",
+        "span": {
+          "start": 7,
+          "end": 13,
+          "text": "hostal"
+        }
+      },
+      {
+        "node_id": "b",
+        "kind": "entity",
+        "span": {
+          "start": 24,
+          "end": 30,
+          "text": "bosque"
+        }
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "want",
+          "text": "hostal",
+          "occurrence": 0,
+          "evidence": "hostal cerca del bosque"
+        },
+        {
+          "id": "b",
+          "kind": "entity",
+          "text": "bosque",
+          "occurrence": 0,
+          "evidence": "bosque"
+        }
+      ],
+      "edges": [
+        {
+          "source": "a",
+          "target": "b",
+          "relation": "near",
+          "evidence": "hostal cerca del bosque"
+        }
+      ]
+    }
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.9488312649991713
+}

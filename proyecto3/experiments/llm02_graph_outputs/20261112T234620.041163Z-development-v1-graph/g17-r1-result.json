@@ -1,0 +1,141 @@
+{
+  "case": {
+    "id": "g17",
+    "group": "development",
+    "query": "No quiero suciedad en las playas",
+    "nodes": [
+      [
+        "avoid",
+        "suciedad",
+        "No quiero suciedad en las playas"
+      ],
+      [
+        "entity",
+        "playas"
+      ]
+    ],
+    "edges": [
+      [
+        "in",
+        0,
+        1,
+        "No quiero suciedad en las playas"
+      ]
+    ],
+    "expected": {
+      "unresolved": [
+        "No quiero suciedad en las playas"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'No quiero suciedad en las playas'"
+    }
+  ],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['suciedad en las playas']"
+    }
+  ],
+  "normalized": {
+    "status": "needs_clarification",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "No quiero suciedad en las playas",
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "suciedad en las playas",
+          "reason": "Relación in no representable en REC-01 v1.0"
+        }
+      ]
+    },
+    "validation": {
+      "status": "needs_clarification",
+      "errors": [],
+      "warnings": [
+        "No hay preferencias reconocidas ni filtros suficientes"
+      ],
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "suciedad en las playas",
+          "reason": "Relación in no representable en REC-01 v1.0"
+        }
+      ],
+      "original_query": "No quiero suciedad en las playas",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [
+      "No hay preferencias reconocidas ni filtros suficientes"
+    ],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "avoid",
+        "span": {
+          "start": 10,
+          "end": 18,
+          "text": "suciedad"
+        }
+      },
+      {
+        "node_id": "b",
+        "kind": "entity",
+        "span": {
+          "start": 26,
+          "end": 32,
+          "text": "playas"
+        }
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "avoid",
+          "text": "suciedad",
+          "occurrence": 0,
+          "evidence": "suciedad en las playas"
+        },
+        {
+          "id": "b",
+          "kind": "entity",
+          "text": "playas",
+          "occurrence": 0,
+          "evidence": "playas"
+        }
+      ],
+      "edges": [
+        {
+          "source": "a",
+          "target": "b",
+          "relation": "in",
+          "evidence": "suciedad en las playas"
+        }
+      ]
+    }
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['suciedad en las playas']"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.9434523089985305
+}

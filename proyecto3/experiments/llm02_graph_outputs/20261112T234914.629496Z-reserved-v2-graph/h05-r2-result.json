@@ -1,0 +1,107 @@
+{
+  "case": {
+    "id": "h05",
+    "group": "reserved",
+    "query": "Mi prioridad es el clima tropical",
+    "nodes": [
+      [
+        "want",
+        "clima tropical"
+      ],
+      [
+        "priority",
+        "Mi prioridad"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        1,
+        0,
+        "Mi prioridad es el clima tropical"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "clima:tropical",
+          "positive",
+          "flexible",
+          "clima tropical"
+        ]
+      ],
+      "unresolved": [
+        "Mi prioridad es el clima tropical"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 2,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Evidencia no literal o no cubre la aparición seleccionada"
+    },
+    {
+      "dimension": "signal",
+      "message": "Señal no cubierta por las reglas explícitas: clima tropical"
+    },
+    {
+      "dimension": "references",
+      "message": "Nodo dependiente sin enlace: a"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Evidencia no literal o no cubre la aparición seleccionada"
+    },
+    {
+      "dimension": "signal",
+      "message": "Señal no cubierta por las reglas explícitas: clima tropical"
+    },
+    {
+      "dimension": "references",
+      "message": "Nodo dependiente sin enlace: a"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Evidencia no literal o no cubre la aparición seleccionada"
+    },
+    {
+      "dimension": "signal",
+      "message": "Señal no cubierta por las reglas explícitas: clima tropical"
+    },
+    {
+      "dimension": "references",
+      "message": "Nodo dependiente sin enlace: a"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.447246930001711
+}

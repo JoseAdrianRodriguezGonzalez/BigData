@@ -1,0 +1,117 @@
+{
+  "case": {
+    "id": "g23",
+    "group": "development",
+    "query": "Quiero algo chido con bosque",
+    "nodes": [
+      [
+        "unresolved",
+        "chido"
+      ],
+      [
+        "want",
+        "bosque"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ]
+      ],
+      "unresolved": [
+        "chido"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Quiero algo chido con bosque",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "bosque",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "bosque"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "chido",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ]
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "bosque",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "bosque"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "chido",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ],
+      "original_query": "Quiero algo chido con bosque",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "n0",
+        "kind": "want",
+        "span": {
+          "start": 22,
+          "end": 28,
+          "text": "bosque"
+        },
+        "feature_id": "paisaje:bosque"
+      },
+      {
+        "node_id": "n1",
+        "kind": "unresolved",
+        "span": {
+          "start": 12,
+          "end": 17,
+          "text": "chido"
+        }
+      }
+    ]
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.6266701779968571
+}

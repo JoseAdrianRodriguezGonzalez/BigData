@@ -1,0 +1,125 @@
+{
+  "case": {
+    "id": "g09",
+    "group": "regression",
+    "query": "Quiero PLAYAS y excluye tulum",
+    "nodes": [
+      [
+        "want",
+        "PLAYAS"
+      ],
+      [
+        "exclude",
+        "tulum",
+        "excluye tulum"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:playa",
+          "positive",
+          "flexible",
+          "PLAYAS"
+        ]
+      ],
+      "excluded": [
+        "Tulum"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "literalness",
+      "message": "busca: fragmento no literal 'playas'"
+    },
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'tulum'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'PLAYAS'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'playas'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'tulum'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "literalness",
+      "message": "busca: fragmento no literal 'playas'"
+    },
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'tulum'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'PLAYAS'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'playas'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'tulum'"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "literalness",
+      "message": "busca: fragmento no literal 'playas'"
+    },
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'tulum'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'PLAYAS'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'playas'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'tulum'"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.3800796280011127
+}

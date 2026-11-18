@@ -1,0 +1,146 @@
+{
+  "case": {
+    "id": "g08",
+    "group": "development",
+    "query": "preferiria clima frio",
+    "nodes": [
+      [
+        "want",
+        "clima frio"
+      ],
+      [
+        "flexible",
+        "preferiria"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        1,
+        0,
+        "preferiria clima frio"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "clima:frio",
+          "positive",
+          "flexible",
+          "clima frio"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'preferiria', 'preferencia': 'clima frio', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    },
+    {
+      "dimension": "scope",
+      "message": "Relaciones o alcance distintos del grafo esperado"
+    }
+  ],
+  "relation_errors": [],
+  "contract_errors": [
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: [('clima:frio', 'positive', 'flexible', 'preferiria clima frio')]"
+    }
+  ],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "preferiria clima frio",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "clima",
+          "attribute": "frio",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "preferiria clima frio"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": []
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "clima",
+          "attribute": "frio",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "preferiria clima frio"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [],
+      "original_query": "preferiria clima frio",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "want",
+        "span": {
+          "start": 11,
+          "end": 21,
+          "text": "clima frio"
+        },
+        "feature_id": "clima:frio"
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "want",
+          "text": "clima frio",
+          "occurrence": 0,
+          "evidence": "preferiria clima frio"
+        }
+      ],
+      "edges": []
+    }
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    },
+    {
+      "dimension": "scope",
+      "message": "Relaciones o alcance distintos del grafo esperado"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: [('clima:frio', 'positive', 'flexible', 'preferiria clima frio')]"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.46024444899740047
+}

@@ -1,0 +1,88 @@
+{
+  "case": {
+    "id": "h08",
+    "group": "reserved",
+    "query": "Evita suciedad en los cenotes",
+    "nodes": [
+      [
+        "avoid",
+        "suciedad",
+        "Evita suciedad en los cenotes"
+      ],
+      [
+        "entity",
+        "cenotes"
+      ]
+    ],
+    "edges": [
+      [
+        "in",
+        0,
+        1,
+        "Evita suciedad en los cenotes"
+      ]
+    ],
+    "expected": {
+      "unresolved": [
+        "Evita suciedad en los cenotes"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 3,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'Evita suciedad en los cenotes'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Evita', 'preferencia': 'suciedad', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'Evita suciedad en los cenotes'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Evita', 'preferencia': 'suciedad', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'Evita suciedad en los cenotes'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Evita', 'preferencia': 'suciedad', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.5705666130015743
+}

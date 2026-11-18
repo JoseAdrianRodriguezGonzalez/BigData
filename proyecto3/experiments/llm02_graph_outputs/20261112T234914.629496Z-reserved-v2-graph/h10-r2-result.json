@@ -1,0 +1,104 @@
+{
+  "case": {
+    "id": "h10",
+    "group": "reserved",
+    "query": "No quiero clima cálido",
+    "nodes": [
+      [
+        "avoid",
+        "clima cálido",
+        "No quiero clima cálido"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "clima:calido",
+          "negative",
+          "flexible",
+          "No quiero clima cálido"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 2,
+  "mode": "graph",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "No quiero clima cálido",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "clima",
+          "attribute": "calido",
+          "polarity": "negative",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "No quiero clima cálido"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": []
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "clima",
+          "attribute": "calido",
+          "polarity": "negative",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "No quiero clima cálido"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [],
+      "original_query": "No quiero clima cálido",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "avoid",
+        "span": {
+          "start": 10,
+          "end": 22,
+          "text": "clima cálido"
+        },
+        "feature_id": "clima:calido"
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "avoid",
+          "text": "clima cálido",
+          "occurrence": 0,
+          "evidence": "No quiero clima cálido"
+        }
+      ],
+      "edges": []
+    }
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.48189910699875327
+}

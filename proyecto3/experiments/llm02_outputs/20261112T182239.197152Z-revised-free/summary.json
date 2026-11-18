@@ -1,0 +1,15 @@
+{
+  "total": 18,
+  "passed": 5,
+  "failed": 13,
+  "cases_with_error_dimension": {
+    "literalness": 6,
+    "extraction": 6,
+    "classification": 8,
+    "signal_scope": 7,
+    "duplicates": 5,
+    "structure": 3,
+    "signal_link": 2
+  },
+  "run_dir": "/home/laviria/Documentos/temporal/Uni_Jorge/BigData/proyecto3/experiments/llm02_outputs/20261112T182239.197152Z-revised-free"
+}

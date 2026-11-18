@@ -1,0 +1,69 @@
+{
+  "case": {
+    "id": "g03",
+    "group": "development",
+    "query": "Quiero clima frío",
+    "nodes": [
+      [
+        "want",
+        "clima frío"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "clima:frio",
+          "positive",
+          "flexible",
+          "clima frío"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'clima frío', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'clima frío', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'clima frío', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.5812953640015621
+}
