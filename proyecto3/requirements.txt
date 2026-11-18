@@ -1,0 +1,19 @@
+# Instalar dentro del venv: python -m pip install -r requirements.txt
+# Mantener sincronizado con pyproject.toml; uv.lock sigue siendo la opción reproducible.
+matplotlib>=3.10.9
+numpy>=2.2.6
+pandas>=2.3.3
+scikit-learn>=1.7.2
+seaborn>=0.13.2
+ftfy==6.3.1
+pyarrow
+
+# Dependencias utilizadas por los repositorios, índices y pruebas existentes.
+faiss-cpu
+chromadb
+psutil
+joblib
+pymongo
+pytest
+
+# La traducción offline es opcional: pip install torch transformers sentencepiece sacremoses

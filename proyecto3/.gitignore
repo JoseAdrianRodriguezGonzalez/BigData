@@ -1,6 +1,8 @@
 # Datos y datasets
 data/
 
+# Cache files
+*.cache
 # Artefactos generados
 artifacts/
 

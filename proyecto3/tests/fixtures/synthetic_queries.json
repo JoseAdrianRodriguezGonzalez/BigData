@@ -1,0 +1,3253 @@
+{
+  "dataset_version": "1.2",
+  "description": "110 consultas sintéticas de referencia con contrato esperado; no son reseñas ni forman parte del corpus REST-MEX.",
+  "review_status": "proposed_needs_human_review",
+  "cases": [
+    {
+      "case_id": "q001",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero playas y clima cálido.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playas"
+          },
+          {
+            "id": "p2",
+            "category": "clima",
+            "attribute": "calido",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "cálido"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q002",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Busco un lugar con bosques y clima frío.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "bosque",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bosques"
+          },
+          {
+            "id": "p2",
+            "category": "clima",
+            "attribute": "frio",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "clima frío"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q003",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Me gustaría visitar un pueblo con arquitectura colonial.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "arquitectura",
+            "attribute": "colonial",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "arquitectura colonial"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q004",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero hacer senderismo por la montaña.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "ecoturismo",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "senderismo"
+          },
+          {
+            "id": "p2",
+            "category": "paisaje",
+            "attribute": "montana",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "montaña"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q005",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Busco comida tradicional y bebidas típicas.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "gastronomia",
+            "attribute": "comida_tradicional",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "comida tradicional"
+          },
+          {
+            "id": "p2",
+            "category": "gastronomia",
+            "attribute": "bebidas",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bebidas típicas"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q006",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero conocer zonas arqueológicas.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "arqueologia",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "zonas arqueológicas"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q007",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Me interesa un destino con cafetales y café local.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "gastronomia",
+            "attribute": "cafe",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "cafetales"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "café local",
+            "reason": "La expresión podría referirse a cultivo, producción o establecimientos; revisar equivalencia antes de mapear."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q008",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un lugar para descansar y desconectarme.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "descanso",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "descansar"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "desconectarme",
+            "reason": "Expresión subjetiva; no añade un atributo distinto sin contexto."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q009",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Busco un destino con actividades de aventura.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "aventura",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "actividades de aventura"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q010",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Me interesan los cenotes.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "cenotes",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "cenotes"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q011",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "No quiero destinos concurridos.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "tranquilidad",
+            "attribute": "concurrido",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "concurridos"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q012",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Prefiero evitar el frío.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "clima",
+            "attribute": "frio",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "frío"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q013",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "No me interesan los lugares con vida nocturna.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "vida_nocturna",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "vida nocturna"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q014",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero evitar zonas desérticas.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "desierto",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "desérticas"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q015",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "No busco playas; prefiero bosque.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playas"
+          },
+          {
+            "id": "p2",
+            "category": "paisaje",
+            "attribute": "bosque",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bosque"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q016",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Sin fiestas, por favor.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "tranquilidad",
+            "attribute": "fiesta",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "fiestas"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q017",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "No quiero hacer actividades de aventura.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "aventura",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "actividades de aventura"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q018",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Me gustaría evitar el calor y las playas.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "clima",
+            "attribute": "calido",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "calor"
+          },
+          {
+            "id": "p2",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playas"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q019",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "No me interesa la arquitectura colonial.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "arquitectura",
+            "attribute": "colonial",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "arquitectura colonial"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q020",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Evita los sitios de arqueología.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "arqueologia",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "arqueología"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q021",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Tiene que estar en Jalisco.",
+        "preferences": [],
+        "locations": [
+          {
+            "region": "Jalisco",
+            "requirement": "mandatory",
+            "original_text": "Jalisco"
+          }
+        ],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q022",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "De preferencia que sea en Puebla.",
+        "preferences": [],
+        "locations": [
+          {
+            "region": "Puebla",
+            "requirement": "flexible",
+            "original_text": "Puebla"
+          }
+        ],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q023",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Solo quiero opciones de Chiapas.",
+        "preferences": [],
+        "locations": [
+          {
+            "region": "Chiapas",
+            "requirement": "mandatory",
+            "original_text": "Chiapas"
+          }
+        ],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q024",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Si se puede, que sea de Oaxaca.",
+        "preferences": [],
+        "locations": [
+          {
+            "region": "Oaxaca",
+            "requirement": "flexible",
+            "original_text": "Oaxaca"
+          }
+        ],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q025",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Busco algo en Quintana Roo con cenotes.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "cenotes",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "cenotes"
+          }
+        ],
+        "locations": [
+          {
+            "region": "QuintanaRoo",
+            "requirement": "flexible",
+            "original_text": "Quintana Roo"
+          }
+        ],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q026",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un lugar en Hidalgo, obligatorio.",
+        "preferences": [],
+        "locations": [
+          {
+            "region": "Hidalgo",
+            "requirement": "mandatory",
+            "original_text": "Hidalgo"
+          }
+        ],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q027",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Me gustaría que fuera en Nayarit.",
+        "preferences": [],
+        "locations": [
+          {
+            "region": "Nayarit",
+            "requirement": "flexible",
+            "original_text": "Nayarit"
+          }
+        ],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q028",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Que sea en San Luis Potosí y tenga arquitectura minera.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "arquitectura",
+            "attribute": "minera",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "arquitectura minera"
+          }
+        ],
+        "locations": [
+          {
+            "region": "San_Luis_Potosi",
+            "requirement": "flexible",
+            "original_text": "San Luis Potosí"
+          }
+        ],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q029",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "No me recomiendes Tulum.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [
+          {
+            "destination_id": "dest_036",
+            "original_text": "Tulum"
+          }
+        ],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q030",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Excluye Ajijic de las opciones.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [
+          {
+            "destination_id": "dest_001",
+            "original_text": "Ajijic"
+          }
+        ],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q031",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero playa y bosque, pero nada concurrido.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playa"
+          },
+          {
+            "id": "p2",
+            "category": "paisaje",
+            "attribute": "bosque",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bosque"
+          },
+          {
+            "id": "p3",
+            "category": "tranquilidad",
+            "attribute": "concurrido",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "concurrido"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q032",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Busco comida tradicional, arquitectura colonial y clima templado.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "gastronomia",
+            "attribute": "comida_tradicional",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "comida tradicional"
+          },
+          {
+            "id": "p2",
+            "category": "arquitectura",
+            "attribute": "colonial",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "arquitectura colonial"
+          },
+          {
+            "id": "p3",
+            "category": "clima",
+            "attribute": "templado",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "clima templado"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q033",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero cenotes y comida tradicional, pero evita el calor.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "cenotes",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "cenotes"
+          },
+          {
+            "id": "p2",
+            "category": "gastronomia",
+            "attribute": "comida_tradicional",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "comida tradicional"
+          },
+          {
+            "id": "p3",
+            "category": "clima",
+            "attribute": "calido",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "calor"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q034",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Me interesa la historia, la arquitectura prehispánica y las bebidas tradicionales.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "historia",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "historia"
+          },
+          {
+            "id": "p2",
+            "category": "arquitectura",
+            "attribute": "prehispanica",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "arquitectura prehispánica"
+          },
+          {
+            "id": "p3",
+            "category": "gastronomia",
+            "attribute": "bebidas",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bebidas tradicionales"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q035",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero costa, mariscos y algo de aventura.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "costa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "costa"
+          },
+          {
+            "id": "p2",
+            "category": "gastronomia",
+            "attribute": "mariscos",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "mariscos"
+          },
+          {
+            "id": "p3",
+            "category": "actividades",
+            "attribute": "aventura",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "aventura"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q036",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero clima tropical, selva y ecoturismo.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "clima",
+            "attribute": "tropical",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "clima tropical"
+          },
+          {
+            "id": "p2",
+            "category": "paisaje",
+            "attribute": "selva",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "selva"
+          },
+          {
+            "id": "p3",
+            "category": "actividades",
+            "attribute": "ecoturismo",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "ecoturismo"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q037",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Que tenga playa y que sea obligatorio que el clima esté cálido.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playa"
+          },
+          {
+            "id": "p2",
+            "category": "clima",
+            "attribute": "calido",
+            "polarity": "positive",
+            "requirement": "mandatory",
+            "weight": 1.0,
+            "original_text": "clima esté cálido"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q038",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Es indispensable que sea caminable y prefiero arquitectura colonial.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "accesibilidad",
+            "attribute": "caminable",
+            "polarity": "positive",
+            "requirement": "mandatory",
+            "weight": 1.0,
+            "original_text": "caminable"
+          },
+          {
+            "id": "p2",
+            "category": "arquitectura",
+            "attribute": "colonial",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "arquitectura colonial"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q039",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Tiene que haber ferry; si hay bosque, mejor.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "accesibilidad",
+            "attribute": "ferry",
+            "polarity": "positive",
+            "requirement": "mandatory",
+            "weight": 1.0,
+            "original_text": "ferry"
+          },
+          {
+            "id": "p2",
+            "category": "paisaje",
+            "attribute": "bosque",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bosque"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q040",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Solo acepto clima frío; las actividades de aventura son opcionales.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "clima",
+            "attribute": "frio",
+            "polarity": "positive",
+            "requirement": "mandatory",
+            "weight": 1.0,
+            "original_text": "clima frío"
+          },
+          {
+            "id": "p2",
+            "category": "actividades",
+            "attribute": "aventura",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "actividades de aventura"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q041",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero playas cálidas chidas.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playas"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "cálidas",
+            "reason": "Puede referirse al clima o al agua; no asignar categoría sin contexto."
+          },
+          {
+            "original_text": "chidas",
+            "reason": "Coloquial y subjetiva; no se puede asociar con seguridad a un atributo."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q042",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un lugar bien chido para ir con mi pareja.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "bien chido",
+            "reason": "Expresión subjetiva sin característica turística concreta."
+          },
+          {
+            "original_text": "con mi pareja",
+            "reason": "No implica por sí sola una preferencia romántica."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q043",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Algo padre, bonito y a gusto.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "padre",
+            "reason": "Expresión subjetiva."
+          },
+          {
+            "original_text": "bonito",
+            "reason": "Valoración subjetiva sin aspecto especificado."
+          },
+          {
+            "original_text": "a gusto",
+            "reason": "Expresión ambigua sin criterio concreto."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q044",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero una playa tranquila, sin tanta gente.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playa"
+          },
+          {
+            "id": "p2",
+            "category": "tranquilidad",
+            "attribute": "concurrido",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "sin tanta gente"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "tranquila",
+            "reason": "Puede referirse a concurrencia, ruido u ambiente; conservar como ambigua."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q045",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero que esté fresco, no caliente.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "clima",
+            "attribute": "templado",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "fresco"
+          },
+          {
+            "id": "p2",
+            "category": "clima",
+            "attribute": "calido",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "caliente"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": []
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q046",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Me gustaría un sitio romántico y mágico.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "romántico",
+            "reason": "No existe atributo activo equivalente; no inferir ambiente apacible."
+          },
+          {
+            "original_text": "mágico",
+            "reason": "Valoración subjetiva y parte del nombre del programa; no define una característica turística."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q047",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Necesito clima frío, es obligatorio, pero también quiero clima cálido.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "clima",
+            "attribute": "frio",
+            "polarity": "positive",
+            "requirement": "mandatory",
+            "weight": 1.0,
+            "original_text": "clima frío"
+          },
+          {
+            "id": "p2",
+            "category": "clima",
+            "attribute": "calido",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "clima cálido"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "clima frío",
+            "reason": "Contradicción potencial con clima cálido; aclarar si son temporadas distintas."
+          },
+          {
+            "original_text": "clima cálido",
+            "reason": "Contradicción potencial con la restricción obligatoria de frío."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q048",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "No quiero playa, pero sí busco playa.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playa"
+          },
+          {
+            "id": "p2",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playa"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "playa",
+            "reason": "Aparece con polaridades opuestas; solicitar aclaración."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q049",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero clima rico y lugares instagrameables.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "clima rico",
+            "reason": "No especifica una condición climática concreta."
+          },
+          {
+            "original_text": "instagrameables",
+            "reason": "No existe un atributo activo equivalente; no inferir paisaje bonito."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q050",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Un lugar padre, pero que no sea caro y tenga buena vibra.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "padre",
+            "reason": "Expresión subjetiva."
+          },
+          {
+            "original_text": "no sea caro",
+            "reason": "Presupuesto/costo no existe en la taxonomía activa."
+          },
+          {
+            "original_text": "buena vibra",
+            "reason": "Expresión subjetiva que podría significar ambiente, seguridad u otra cosa; no adivinar."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q051",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero una playa bien chingona para descansar.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playa"
+          },
+          {
+            "id": "p2",
+            "category": "actividades",
+            "attribute": "descanso",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "descansar"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "bien chingona",
+            "reason": "La valoración no precisa un atributo adicional."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q052",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Busco un bosque chingón para caminar.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "bosque",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bosque"
+          },
+          {
+            "id": "p2",
+            "category": "actividades",
+            "attribute": "ecoturismo",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "caminar"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "chingón",
+            "reason": "Valoración coloquial, no implica por sí sola belleza o seguridad."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q053",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero comida bien fregona y arquitectura colonial.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "gastronomia",
+            "attribute": "comida_tradicional",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "comida"
+          },
+          {
+            "id": "p2",
+            "category": "arquitectura",
+            "attribute": "colonial",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "arquitectura colonial"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "bien fregona",
+            "reason": "No especifica platillo, calidad ni criterio."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q054",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Un lugar mamalón con cenotes, porfa.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "cenotes",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "cenotes"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "mamalón",
+            "reason": "Valoración coloquial sin atributo turístico concreto."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q055",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "No quiero un destino culero.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "culero",
+            "reason": "Rechazo valorativo sin característica identificable."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q056",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero playa, pero que el servicio no esté de la verga.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playa"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "servicio no esté de la verga",
+            "reason": "Servicio no está modelado como atributo del destino; conservar alcance y polaridad sin inferir."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q057",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "La playa estuvo muy verga, quiero otra así.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playa"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "muy verga",
+            "reason": "Puede ser elogio coloquial, pero no concreta qué rasgo de la playa quiere repetir."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q058",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "La playa estuvo de la verga; prefiero bosque.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "bosque",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bosque"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "de la verga",
+            "reason": "Valoración negativa cuyo alcance parece la experiencia de playa, no necesariamente ausencia de playa."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q059",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un destino cabrón para la aventura.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "aventura",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "aventura"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "cabrón",
+            "reason": "Intensificador ambiguo; no se traduce a dificultad, riesgo o calidad."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q060",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Nada de lugares ojetes, quiero clima templado.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "clima",
+            "attribute": "templado",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "clima templado"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "ojetes",
+            "reason": "Juicio negativo sin objeto/aspecto turístico claramente especificado."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q061",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un pueblo bien perro con arquitectura minera.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "arquitectura",
+            "attribute": "minera",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "arquitectura minera"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "bien perro",
+            "reason": "Elogio coloquial sin característica adicional definida."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q062",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Algo poca madre con playa y mariscos.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playa"
+          },
+          {
+            "id": "p2",
+            "category": "gastronomia",
+            "attribute": "mariscos",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "mariscos"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "poca madre",
+            "reason": "Elogio subjetivo, no asignar otra característica."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q063",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Busco un bosque chido y que no esté hasta la madre de gente.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "bosque",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bosque"
+          },
+          {
+            "id": "p2",
+            "category": "tranquilidad",
+            "attribute": "concurrido",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "hasta la madre de gente"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "chido",
+            "reason": "Valoración subjetiva."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q064",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un lugar de la verga para tomar fotos.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "de la verga",
+            "reason": "Polaridad e intención ambiguas: podría ser elogio irónico o crítica."
+          },
+          {
+            "original_text": "tomar fotos",
+            "reason": "Actividad no representada como concepto activo."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q065",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "No quiero que la comida esté culera; sí quiero comida tradicional.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "gastronomia",
+            "attribute": "comida_tradicional",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "comida tradicional"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "comida esté culera",
+            "reason": "Rechazo a calidad/comida mala; la calidad por aspecto no está modelada."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q066",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero clima chingón, no sé, algo que esté rico.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "clima chingón",
+            "reason": "No determina frío, templado o cálido."
+          },
+          {
+            "original_text": "esté rico",
+            "reason": "Valoración ambigua; puede referirse al clima o a la experiencia."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q067",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Un pueblito mamalón, tranquilo y sin tanta fiesta.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "tranquilidad",
+            "attribute": "fiesta",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "sin tanta fiesta"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "mamalón",
+            "reason": "Subjetivo."
+          },
+          {
+            "original_text": "tranquilo",
+            "reason": "Puede referirse a concurrencia, ruido o ambiente; pedir precisión si es importante."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q068",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero playa chingona, pero no una playa de la verga.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playa chingona"
+          },
+          {
+            "id": "p2",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playa de la verga"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "chingona",
+            "reason": "Valoración positiva sin atributo concreto."
+          },
+          {
+            "original_text": "de la verga",
+            "reason": "Valoración negativa; no define qué característica se quiere evitar."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q069",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Me late un bosque fregón y clima frío.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "bosque",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bosque"
+          },
+          {
+            "id": "p2",
+            "category": "clima",
+            "attribute": "frio",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "clima frío"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "fregón",
+            "reason": "Elogio sin atributo adicional."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q070",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero cenotes, pero que el acceso no esté ojete.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "cenotes",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "cenotes"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "acceso no esté ojete",
+            "reason": "Accesibilidad no especificada; puede significar camino, transporte o accesibilidad física."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q071",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Busco un lugar chingón para el fin, con clima cálido.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "clima",
+            "attribute": "calido",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "clima cálido"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "chingón",
+            "reason": "Valoración subjetiva."
+          },
+          {
+            "original_text": "para el fin",
+            "reason": "No se especifica fecha/temporada."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q072",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un lugar culero de frío, o sea, bien frío.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "clima",
+            "attribute": "frio",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bien frío"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "culero",
+            "reason": "En esta construcción puede ser intensificador o evaluación negativa; no asignar polaridad adicional."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q073",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "No quiero un clima de la verga; prefiero algo templado.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "clima",
+            "attribute": "templado",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "templado"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "clima de la verga",
+            "reason": "La crítica no indica si quiere evitar frío, calor, lluvia u otra condición."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q074",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un sitio bien verga, con historia y museos.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "historia",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "historia y museos"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "bien verga",
+            "reason": "Elogio coloquial, sin característica concreta."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q075",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Busco un lugar de la verga, pero en el buen sentido, con bosque.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "bosque",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bosque"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "de la verga",
+            "reason": "El hablante aclara intención positiva, pero la palabra no especifica un atributo."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q076",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero algo bien cabrón para escalar.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "aventura",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "escalar"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "bien cabrón",
+            "reason": "Puede describir dificultad o elogio; el nivel de dificultad no se infiere."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q077",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Un lugar mamalón para descansar, sin ruido.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "descanso",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "descansar"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "mamalón",
+            "reason": "Subjetivo."
+          },
+          {
+            "original_text": "sin ruido",
+            "reason": "Ruido no está en la taxonomía activa; no equiparar automáticamente con baja concurrencia."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q078",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un destino chingón para ir con niños.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "chingón",
+            "reason": "Subjetivo."
+          },
+          {
+            "original_text": "para ir con niños",
+            "reason": "Perfil familiar no forma parte de la taxonomía activa."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q079",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "La fiesta estuvo de la verga, quiero evitar fiestas.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "tranquilidad",
+            "attribute": "fiesta",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "evitar fiestas"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "de la verga",
+            "reason": "La polaridad apunta a una experiencia mala, pero el motivo no está especificado."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q080",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "La fiesta estuvo bien verga, quiero encontrar fiestas así.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "tranquilidad",
+            "attribute": "fiesta",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "fiestas"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "bien verga",
+            "reason": "Elogio subjetivo; no indica qué aspecto de la fiesta le gustó."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q081",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "No quiero un pueblo ojete, pero sí uno con arquitectura colonial.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "arquitectura",
+            "attribute": "colonial",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "arquitectura colonial"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "pueblo ojete",
+            "reason": "Rechazo amplio sin característica concreta."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q082",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero mariscos mamalones, no comida culera.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "gastronomia",
+            "attribute": "mariscos",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "mariscos"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "mamalones",
+            "reason": "Valoración de calidad no modelada."
+          },
+          {
+            "original_text": "comida culera",
+            "reason": "Preferencia negativa sobre calidad culinaria, no definida por la taxonomía."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q083",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Que tenga senderismo, y no esté de la verga para llegar.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "ecoturismo",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "senderismo"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "de la verga para llegar",
+            "reason": "Acceso es ambiguo: distancia, carretera, transporte o accesibilidad física."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q084",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero una playa mamalona y sin sargazo.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playa"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "mamalona",
+            "reason": "Elogio subjetivo."
+          },
+          {
+            "original_text": "sin sargazo",
+            "reason": "Atributo no representado y variable por fecha; requerir fuente temporal."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q085",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Un bosque chingón, pero sin que esté frío de la verga.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "bosque",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bosque"
+          },
+          {
+            "id": "p2",
+            "category": "clima",
+            "attribute": "frio",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "frío"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "chingón",
+            "reason": "Subjetivo."
+          },
+          {
+            "original_text": "de la verga",
+            "reason": "Intensificador/valoración; no añade una preferencia distinta."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q086",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "¿Qué pueblo está más culero para visitar?",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "más culero",
+            "reason": "No define criterio, polaridad o aspecto; requiere aclaración y evidencia para comparar."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q087",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Recomiéndame algo fregón con arquitectura prehispánica.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "arquitectura",
+            "attribute": "prehispanica",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "arquitectura prehispánica"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "fregón",
+            "reason": "Elogio subjetivo."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q088",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un clima chingón: ¿frío o calor? Me da igual.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "clima chingón",
+            "reason": "No expresa una preferencia climática definida; además declara indiferencia."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q089",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Me gustaría un lugar poca madre, pero obligatorio que tenga playa.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "mandatory",
+            "weight": 1.0,
+            "original_text": "tenga playa"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "poca madre",
+            "reason": "Elogio subjetivo no interpretable."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q090",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "No quiero nada de la verga: ni frío ni lugares concurridos.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "clima",
+            "attribute": "frio",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "frío"
+          },
+          {
+            "id": "p2",
+            "category": "tranquilidad",
+            "attribute": "concurrido",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "lugares concurridos"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "de la verga",
+            "reason": "Generalización coloquial; las dos características explícitas sí se pueden conservar."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q091",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Busco ambiente chingón, con vida nocturna.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "vida_nocturna",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "vida nocturna"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "ambiente chingón",
+            "reason": "Valoración subjetiva sin criterio adicional."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q092",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un sitio sin vida nocturna, porque eso está de la verga.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "vida_nocturna",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "sin vida nocturna"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "de la verga",
+            "reason": "La expresión enfatiza una opinión negativa; no añade un atributo distinto."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q093",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Un lugar cabrón de bonito, con cascadas.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "cabrón de bonito",
+            "reason": "Elogio subjetivo."
+          },
+          {
+            "original_text": "cascadas",
+            "reason": "No existe un feature_id activo específico para cascadas."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q094",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un destino bien perro para hacer ecoturismo, no algo culero.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "actividades",
+            "attribute": "ecoturismo",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "ecoturismo"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "bien perro",
+            "reason": "Elogio subjetivo."
+          },
+          {
+            "original_text": "algo culero",
+            "reason": "Rechazo amplio sin característica concreta."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q095",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "La comida estuvo de la verga, pero el café estaba chingón; busco buen café.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "gastronomia",
+            "attribute": "cafe",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "café"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "comida estuvo de la verga",
+            "reason": "La crítica no identifica qué característica culinaria evitar."
+          },
+          {
+            "original_text": "chingón",
+            "reason": "Elogio sin dimensión de calidad especificada."
+          },
+          {
+            "original_text": "buen café",
+            "reason": "Calidad de producto no está calibrada en la taxonomía."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q096",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un lugar muy verga, muy chingón, muy fregón.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "muy verga",
+            "reason": "Elogio coloquial sin atributo."
+          },
+          {
+            "original_text": "muy chingón",
+            "reason": "Elogio coloquial sin atributo."
+          },
+          {
+            "original_text": "muy fregón",
+            "reason": "Elogio coloquial sin atributo."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q097",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Nada de playas de la verga; mejor cenotes.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "cenotes",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "cenotes"
+          },
+          {
+            "id": "p2",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playas de la verga"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "de la verga",
+            "reason": "No aclara qué rasgo negativo de la playa se debe evitar."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q098",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un lugar chingón, con clima templado y que sea caminable.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "clima",
+            "attribute": "templado",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "clima templado"
+          },
+          {
+            "id": "p2",
+            "category": "accesibilidad",
+            "attribute": "caminable",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "caminable"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "chingón",
+            "reason": "Subjetivo; las preferencias explícitas son suficientes para continuar."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q099",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Busco un destino ojete pero barato, ¿cuál recomiendas?",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "ojete",
+            "reason": "Juicio subjetivo sin característica concreta."
+          },
+          {
+            "original_text": "barato",
+            "reason": "Presupuesto no está en la taxonomía activa."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q100",
+      "purpose": "Caso de referencia; revisar la interpretación propuesta.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero arquitectura colonial bien mamalona, no prehispánica.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "arquitectura",
+            "attribute": "colonial",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "arquitectura colonial"
+          },
+          {
+            "id": "p2",
+            "category": "arquitectura",
+            "attribute": "prehispanica",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "prehispánica"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "bien mamalona",
+            "reason": "Valoración subjetiva."
+          }
+        ]
+      },
+      "review_notes": "Propuesta de etiqueta, pendiente de revisión humana."
+    },
+    {
+      "case_id": "q101",
+      "purpose": "Valoración general sin criterio.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "¿Qué destino vale la pena?",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "vale la pena",
+            "reason": "Solicita una evaluación subjetiva sin criterios de compatibilidad; preguntar qué busca."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana; no convertir la expresión en un atributo turístico."
+    },
+    {
+      "case_id": "q102",
+      "purpose": "Petición de valor con playa explícita.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero una playa que valga la pena visitar.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "playa",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "playa"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "valga la pena",
+            "reason": "No indica qué criterios harán que la visita merezca la pena."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana; valga la pena no define calidad o tranquilidad."
+    },
+    {
+      "case_id": "q103",
+      "purpose": "Criterios de interés explícitos con una valoración general.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "¿Qué lugar vale la pena si busco bosque y clima frío?",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "bosque",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "bosque"
+          },
+          {
+            "id": "p2",
+            "category": "clima",
+            "attribute": "frio",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "clima frío"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "vale la pena",
+            "reason": "La conveniencia general debe valorarse con las preferencias y evidencia disponible, sin garantía universal."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana."
+    },
+    {
+      "case_id": "q104",
+      "purpose": "Negación sobre una experiencia, no sobre el atributo.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "La playa no vale la pena; recomiéndame algo diferente.",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "La playa no vale la pena",
+            "reason": "Crítica a una experiencia sin indicar la razón ni si desea evitar todas las playas."
+          },
+          {
+            "original_text": "algo diferente",
+            "reason": "No especifica qué característica busca."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana; no inferir una exclusión general de playas."
+    },
+    {
+      "case_id": "q105",
+      "purpose": "Preferencia negativa explícita y juicio general.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Quiero un destino que valga la pena, pero sin lugares concurridos.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "tranquilidad",
+            "attribute": "concurrido",
+            "polarity": "negative",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "sin lugares concurridos"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "valga la pena",
+            "reason": "Juicio general sin criterios adicionales; no inferir precio ni calidad."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana."
+    },
+    {
+      "case_id": "q106",
+      "purpose": "Pregunta sobre destino concreto no modelada como preferencia o exclusión.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "¿Vale la pena ir a Tulum?",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "Vale la pena ir a Tulum",
+            "reason": "Consulta por un destino específico y su conveniencia; el contrato actual no representa destino objetivo ni criterios para evaluarlo."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana; Tulum no es una exclusión ni una región solicitada."
+    },
+    {
+      "case_id": "q107",
+      "purpose": "Aspecto concreto con petición de evaluación.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "¿Vale la pena viajar por la comida tradicional?",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "gastronomia",
+            "attribute": "comida_tradicional",
+            "polarity": "positive",
+            "requirement": "flexible",
+            "weight": 1.0,
+            "original_text": "comida tradicional"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "Vale la pena",
+            "reason": "Pide valorar la conveniencia, no establece que la calidad gastronómica sea buena ni qué otras condiciones importan."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana; distinguir intención de búsqueda y juicio comprobado."
+    },
+    {
+      "case_id": "q108",
+      "purpose": "Restricción obligatoria explícita con valoración.",
+      "expected_status": "ready",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "Busco algo que valga la pena; es obligatorio que tenga cenotes.",
+        "preferences": [
+          {
+            "id": "p1",
+            "category": "paisaje",
+            "attribute": "cenotes",
+            "polarity": "positive",
+            "requirement": "mandatory",
+            "weight": 1.0,
+            "original_text": "tenga cenotes"
+          }
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "valga la pena",
+            "reason": "Valoración general no define atributos ni sustituye evidencia."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana."
+    },
+    {
+      "case_id": "q109",
+      "purpose": "Comparación de destinos que no debe tratarse como exclusión.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "¿Vale la pena Tulum o Bacalar?",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "Vale la pena Tulum o Bacalar",
+            "reason": "Es una comparación de dos destinos sin criterios; el contrato no modela candidatos solicitados y no se deben excluir."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana; coordinar soporte de consultas comparativas con LLM-02."
+    },
+    {
+      "case_id": "q110",
+      "purpose": "Precio explícito no modelado y valoración general.",
+      "expected_status": "needs_clarification",
+      "expected_contract": {
+        "schema_version": "1.0",
+        "original_query": "¿Vale la pena por el precio?",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [
+          {
+            "original_text": "Vale la pena",
+            "reason": "La conveniencia depende de evidencia y criterios del usuario; no es un atributo."
+          },
+          {
+            "original_text": "por el precio",
+            "reason": "Costo y relación calidad-precio no están representados en el contrato actual."
+          }
+        ]
+      },
+      "review_notes": "Pendiente de revisión humana; no suponer presupuesto ni que un destino es barato."
+    }
+  ]
+}
