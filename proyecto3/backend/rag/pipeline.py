@@ -80,12 +80,12 @@ class RagPipeline:
         }
 
 
-def _invalid(original_query: Any, code: str, detail: str) -> dict[str, Any]:
+def _invalid(original_query: Any, code: str, _detail: str) -> dict[str, Any]:
     return {
         "schema_version": "1.0",
         "status": "invalid",
         "original_query": original_query if isinstance(original_query, str) else None,
         "warnings": [],
-        "errors": [{"code": code, "detail": detail}],
+        "errors": [{"code": code}],
         "destinations": [],
     }
