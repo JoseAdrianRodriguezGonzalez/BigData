@@ -1,3 +1,5 @@
+from copy import deepcopy
+
 from backend.rag.budget import ContextBudget
 from backend.rag.pipeline import RagPipeline
 
@@ -51,6 +53,22 @@ def test_pipeline_isolates_generation_failure():
     assert result["status"] == "partial"
     assert result["destinations"][0]["context_status"] == "generation_failed"
     assert result["destinations"][0]["explanation"] is None
+
+
+def test_pipeline_processes_top_and_bottom_in_rec_order():
+    recommendation, ml_response = _rec(), _ml()
+    bottom = deepcopy(recommendation["top"][0])
+    bottom["destination_id"] = "dest_002"
+    bottom["preference_results"][0]["evidence"][0]["doc_id"] = "ev2"
+    recommendation["bottom"] = [bottom]
+    evidence = deepcopy(ml_response["results"]["destinations"][0]["features"][0]["evidence"][0])
+    evidence.update(id="dest_002::paisaje:playa::ev2")
+    evidence["metadata"].update(doc_id="ev2", destination_id="dest_002")
+    ml_response["results"]["destinations"].append({"features": [{"evidence": [evidence]}]})
+    result = _pipeline().run(recommendation, ml_response)
+    assert [(item["destination_id"], item["ranking"], item["rank"]) for item in result["destinations"]] == [
+        ("dest_001", "top", 1), ("dest_002", "bottom", 1)
+    ]
 
 
 def test_pipeline_returns_no_destinations_when_rec_is_not_ready():
