@@ -1,0 +1,129 @@
+{
+  "case": {
+    "id": "d12",
+    "group": "development",
+    "query": "Lo más importante es descansar, también quiero museos",
+    "expected": {
+      "busca": [
+        "descansar",
+        "museos"
+      ],
+      "senales": [
+        {
+          "texto": "Lo más importante",
+          "preferencia": "descansar",
+          "tipo": "importancia"
+        }
+      ]
+    }
+  },
+  "repetition": 1,
+  "request": {
+    "model": "qwen2.5:1.5b",
+    "stream": false,
+    "keep_alive": "15m",
+    "options": {
+      "temperature": 0.0,
+      "num_ctx": 8192,
+      "num_predict": 512
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "Tarea: leer la consulta del usuario y copiar sus fragmentos tal cual\nestán escritos en las listas correctas. No interpretes ni traduzcas: SOLO copias\nlos fragmentos literales. Eres conservador: ante la duda, va a no_resueltas.\n\nLas listas:\n- \"busca\": fragmentos concretos de lo que el usuario QUIERE (clima, paisaje,\n  actividades, comida, arquitectura, ambiente, servicios).\n- \"evita\": fragmentos concretos de lo que el usuario RECHAZA (frases como\n  \"nada de...\", \"sin...\", \"evito...\").\n- \"excluye_destinos\": nombres de lugares concretos (pueblos, ciudades) que el\n  usuario pide EXCLUIR (\"nada de Tulum\", \"excluye X\", \"excepto Y\").\n- \"ubicaciones\": nombres de lugares o estados que el usuario BUSCA como destino.\n- \"no_resueltas\": fragmentos subjetivos, coloquiales o vagos que no sabes\n  clasificar, cada uno con su \"razon\" en español.\n\nReglas:\n- Cada fragmento debe aparecer EXACTAMENTE como está en la consulta.\n- No repitas un fragmento en dos listas. Un lugar excluido va en\n  excluye_destinos, no en evita.\n- Si la consulta no menciona nada para una lista, déjala vacía [].\n- No agregues fragmentos que no estén en la consulta. No inventes nada.\n- Revisa cada rechazo: sin fiesta -> evita; nada de playas -> evita;\n  excepto un lugar -> excluye_destinos. No omitas negaciones ni palabras vagas.\n- Conserva mayúsculas, minúsculas y acentos del texto original.\n"
+      },
+      {
+        "role": "user",
+        "content": "Quiero playas cálidas chidas"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [\"playas\", \"cálidas\"], \"evita\": [], \"excluye_destinos\": [], \"ubicaciones\": [], \"no_resueltas\": [{\"texto\": \"chidas\", \"razon\": \"Expresión subjetiva; no se sabe qué atributo señala\"}]}"
+      },
+      {
+        "role": "user",
+        "content": "Deme algo bonito para vacacionar"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [], \"evita\": [], \"excluye_destinos\": [], \"ubicaciones\": [], \"no_resueltas\": [{\"texto\": \"bonito\", \"razon\": \"Expresión vaga; no se asocia con seguridad a un atributo\"}]}"
+      },
+      {
+        "role": "user",
+        "content": "Necesito clima frío con bosque, nada de playas y excluye Tulum"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [\"clima frío\", \"bosque\"], \"evita\": [\"nada de playas\"], \"excluye_destinos\": [\"Tulum\"], \"ubicaciones\": [], \"no_resueltas\": []}"
+      },
+      {
+        "role": "user",
+        "content": "Busco algo con cenotes en Bacalar, lo más importante es descansar"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [\"cenotes\", \"descansar\"], \"evita\": [], \"excluye_destinos\": [], \"ubicaciones\": [\"Bacalar\"], \"no_resueltas\": []}"
+      },
+      {
+        "role": "user",
+        "content": "Quiero bosque sin fiesta en Puebla, excepto Atlixco"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [\"bosque\"], \"evita\": [\"sin fiesta\"], \"excluye_destinos\": [\"Atlixco\"], \"ubicaciones\": [\"Puebla\"], \"no_resueltas\": []}"
+      },
+      {
+        "role": "user",
+        "content": "Lo más importante es descansar, también quiero museos"
+      }
+    ]
+  },
+  "raw_http_body": "{\"model\":\"qwen2.5:1.5b\",\"created_at\":\"2026-11-12T18:21:31.713647426Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"busca\\\": [\\\"descansar\\\"], \\\"evita\\\": [], \\\"excluye_destinos\\\": [], \\\"ubicaciones\\\": [], \\\"no_resueltas\\\": [{\\\"texto\\\": \\\"museos\\\", \\\"razon\\\": \\\"Expresión subjetiva; no se sabe qué atributo señala\\\"}]}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":559138417,\"load_duration\":1155467,\"prompt_eval_count\":819,\"prompt_eval_cached_count\":802,\"prompt_eval_duration\":13461000,\"eval_count\":64,\"eval_duration\":540491000}",
+  "response": {
+    "model": "qwen2.5:1.5b",
+    "created_at": "2026-11-12T18:21:31.713647426Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"busca\": [\"descansar\"], \"evita\": [], \"excluye_destinos\": [], \"ubicaciones\": [], \"no_resueltas\": [{\"texto\": \"museos\", \"razon\": \"Expresión subjetiva; no se sabe qué atributo señala\"}]}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 559138417,
+    "load_duration": 1155467,
+    "prompt_eval_count": 819,
+    "prompt_eval_cached_count": 802,
+    "prompt_eval_duration": 13461000,
+    "eval_count": 64,
+    "eval_duration": 540491000
+  },
+  "parsed": {
+    "busca": [
+      "descansar"
+    ],
+    "evita": [],
+    "excluye_destinos": [],
+    "ubicaciones": [],
+    "no_resueltas": [
+      {
+        "texto": "museos",
+        "razon": "Expresión subjetiva; no se sabe qué atributo señala"
+      }
+    ]
+  },
+  "elapsed_seconds": 0.5598493059997054,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'museos'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'museos'"
+    },
+    {
+      "dimension": "unsupported",
+      "message": "El prompt inicial no representa señales vinculadas"
+    }
+  ],
+  "passed": false
+}

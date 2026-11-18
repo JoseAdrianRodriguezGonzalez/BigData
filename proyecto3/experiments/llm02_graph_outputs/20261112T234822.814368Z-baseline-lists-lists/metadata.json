@@ -1,0 +1,1374 @@
+{
+  "mode": "lists",
+  "group": "development",
+  "model": "qwen2.5:1.5b",
+  "attempts": 1,
+  "repetitions": 1,
+  "cases": [
+    {
+      "id": "g01",
+      "group": "development",
+      "query": "Quiero playa",
+      "nodes": [
+        [
+          "want",
+          "playa"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:playa",
+            "positive",
+            "flexible",
+            "playa"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g02",
+      "group": "development",
+      "query": "Busco bosque",
+      "nodes": [
+        [
+          "want",
+          "bosque"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:bosque",
+            "positive",
+            "flexible",
+            "bosque"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g03",
+      "group": "development",
+      "query": "Quiero clima frío",
+      "nodes": [
+        [
+          "want",
+          "clima frío"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "clima:frio",
+            "positive",
+            "flexible",
+            "clima frío"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g04",
+      "group": "regression",
+      "query": "No quiero playas",
+      "nodes": [
+        [
+          "avoid",
+          "playas",
+          "No quiero playas"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:playa",
+            "negative",
+            "flexible",
+            "No quiero playas"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g05",
+      "group": "regression",
+      "query": "Quiero bosque, excepto Tulum",
+      "nodes": [
+        [
+          "want",
+          "bosque"
+        ],
+        [
+          "exclude",
+          "Tulum",
+          "excepto Tulum"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:bosque",
+            "positive",
+            "flexible",
+            "bosque"
+          ]
+        ],
+        "excluded": [
+          "Tulum"
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g06",
+      "group": "development",
+      "query": "Busco bosque en Jalisco",
+      "nodes": [
+        [
+          "want",
+          "bosque"
+        ],
+        [
+          "location",
+          "Jalisco",
+          "en Jalisco"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:bosque",
+            "positive",
+            "flexible",
+            "bosque"
+          ]
+        ],
+        "regions": [
+          [
+            "Jalisco",
+            "mandatory"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g07",
+      "group": "regression",
+      "query": "Necesito bosque",
+      "nodes": [
+        [
+          "want",
+          "bosque"
+        ],
+        [
+          "mandatory",
+          "Necesito"
+        ]
+      ],
+      "edges": [
+        [
+          "modifies",
+          1,
+          0,
+          "Necesito bosque"
+        ]
+      ],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:bosque",
+            "positive",
+            "mandatory",
+            "bosque"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g08",
+      "group": "development",
+      "query": "preferiria clima frio",
+      "nodes": [
+        [
+          "want",
+          "clima frio"
+        ],
+        [
+          "flexible",
+          "preferiria"
+        ]
+      ],
+      "edges": [
+        [
+          "modifies",
+          1,
+          0,
+          "preferiria clima frio"
+        ]
+      ],
+      "expected": {
+        "preferences": [
+          [
+            "clima:frio",
+            "positive",
+            "flexible",
+            "clima frio"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g09",
+      "group": "regression",
+      "query": "Quiero PLAYAS y excluye tulum",
+      "nodes": [
+        [
+          "want",
+          "PLAYAS"
+        ],
+        [
+          "exclude",
+          "tulum",
+          "excluye tulum"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:playa",
+            "positive",
+            "flexible",
+            "PLAYAS"
+          ]
+        ],
+        "excluded": [
+          "Tulum"
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g10",
+      "group": "development",
+      "query": "Excluye Patzcuaro",
+      "nodes": [
+        [
+          "exclude",
+          "Patzcuaro",
+          "Excluye Patzcuaro"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "excluded": [
+          "Patzcuaro"
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g11",
+      "group": "regression",
+      "query": "Necesito bosque y preferiría clima frío",
+      "nodes": [
+        [
+          "want",
+          "bosque"
+        ],
+        [
+          "want",
+          "clima frío"
+        ],
+        [
+          "mandatory",
+          "Necesito"
+        ],
+        [
+          "flexible",
+          "preferiría"
+        ]
+      ],
+      "edges": [
+        [
+          "modifies",
+          2,
+          0,
+          "Necesito bosque"
+        ],
+        [
+          "modifies",
+          3,
+          1,
+          "preferiría clima frío"
+        ]
+      ],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:bosque",
+            "positive",
+            "mandatory",
+            "bosque"
+          ],
+          [
+            "clima:frio",
+            "positive",
+            "flexible",
+            "clima frío"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g12",
+      "group": "development",
+      "query": "Quiero bosque y sin playas",
+      "nodes": [
+        [
+          "want",
+          "bosque"
+        ],
+        [
+          "avoid",
+          "playas",
+          "sin playas"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:bosque",
+            "positive",
+            "flexible",
+            "bosque"
+          ],
+          [
+            "paisaje:playa",
+            "negative",
+            "flexible",
+            "sin playas"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g13",
+      "group": "regression",
+      "query": "Quiero bosque y no quiero bosque",
+      "nodes": [
+        [
+          "want",
+          "bosque"
+        ],
+        [
+          "avoid",
+          "bosque",
+          "no quiero bosque",
+          1
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:bosque",
+            "positive",
+            "flexible",
+            "bosque"
+          ],
+          [
+            "paisaje:bosque",
+            "negative",
+            "flexible",
+            "no quiero bosque"
+          ]
+        ],
+        "status": "needs_clarification"
+      }
+    },
+    {
+      "id": "g14",
+      "group": "regression",
+      "query": "No sé si playa o bosque",
+      "nodes": [
+        [
+          "unresolved",
+          "No sé si playa o bosque"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "unresolved": [
+          "No sé si playa o bosque"
+        ],
+        "status": "needs_clarification"
+      }
+    },
+    {
+      "id": "g15",
+      "group": "development",
+      "query": "Quiero",
+      "nodes": [
+        [
+          "unresolved",
+          "Quiero"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "unresolved": [
+          "Quiero"
+        ],
+        "status": "needs_clarification"
+      }
+    },
+    {
+      "id": "g16",
+      "group": "development",
+      "query": "Quiero hotel cerca de la playa",
+      "nodes": [
+        [
+          "want",
+          "hotel",
+          "hotel cerca de la playa"
+        ],
+        [
+          "entity",
+          "playa"
+        ]
+      ],
+      "edges": [
+        [
+          "near",
+          0,
+          1,
+          "hotel cerca de la playa"
+        ]
+      ],
+      "expected": {
+        "unresolved": [
+          "hotel cerca de la playa"
+        ],
+        "status": "needs_clarification"
+      }
+    },
+    {
+      "id": "g17",
+      "group": "development",
+      "query": "No quiero suciedad en las playas",
+      "nodes": [
+        [
+          "avoid",
+          "suciedad",
+          "No quiero suciedad en las playas"
+        ],
+        [
+          "entity",
+          "playas"
+        ]
+      ],
+      "edges": [
+        [
+          "in",
+          0,
+          1,
+          "No quiero suciedad en las playas"
+        ]
+      ],
+      "expected": {
+        "unresolved": [
+          "No quiero suciedad en las playas"
+        ],
+        "status": "needs_clarification"
+      }
+    },
+    {
+      "id": "g18",
+      "group": "regression",
+      "query": "quiero ir a la playa, pero no quiero ir a tulum, preferiria un hotel cerca de la playa y me gustaria que no hubiera suciedad en las playas",
+      "nodes": [
+        [
+          "want",
+          "playa",
+          "ir a la playa"
+        ],
+        [
+          "exclude",
+          "tulum",
+          "no quiero ir a tulum"
+        ],
+        [
+          "want",
+          "hotel",
+          "un hotel cerca de la playa"
+        ],
+        [
+          "entity",
+          "playa",
+          "playa",
+          1
+        ],
+        [
+          "flexible",
+          "preferiria"
+        ],
+        [
+          "avoid",
+          "suciedad",
+          "no hubiera suciedad en las playas"
+        ],
+        [
+          "entity",
+          "playas"
+        ],
+        [
+          "flexible",
+          "me gustaria"
+        ]
+      ],
+      "edges": [
+        [
+          "near",
+          2,
+          3,
+          "un hotel cerca de la playa"
+        ],
+        [
+          "modifies",
+          4,
+          2,
+          "preferiria un hotel cerca de la playa"
+        ],
+        [
+          "in",
+          5,
+          6,
+          "no hubiera suciedad en las playas"
+        ],
+        [
+          "modifies",
+          7,
+          5,
+          "me gustaria que no hubiera suciedad en las playas"
+        ]
+      ],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:playa",
+            "positive",
+            "flexible",
+            "ir a la playa"
+          ]
+        ],
+        "excluded": [
+          "Tulum"
+        ],
+        "unresolved": [
+          "un hotel cerca de la playa",
+          "no hubiera suciedad en las playas"
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g19",
+      "group": "development",
+      "query": "Lo más importante es descansar",
+      "nodes": [
+        [
+          "want",
+          "descansar"
+        ],
+        [
+          "priority",
+          "Lo más importante"
+        ]
+      ],
+      "edges": [
+        [
+          "modifies",
+          1,
+          0,
+          "Lo más importante es descansar"
+        ]
+      ],
+      "expected": {
+        "preferences": [
+          [
+            "actividades:descanso",
+            "positive",
+            "flexible",
+            "descansar"
+          ]
+        ],
+        "unresolved": [
+          "Lo más importante es descansar"
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g20",
+      "group": "development",
+      "query": "Quiero teletransportación",
+      "nodes": [
+        [
+          "want",
+          "teletransportación"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "unresolved": [
+          "teletransportación"
+        ],
+        "status": "needs_clarification"
+      }
+    },
+    {
+      "id": "g21",
+      "group": "development",
+      "query": "Quiero bosque en Bacalar",
+      "nodes": [
+        [
+          "want",
+          "bosque"
+        ],
+        [
+          "location",
+          "Bacalar",
+          "en Bacalar"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:bosque",
+            "positive",
+            "flexible",
+            "bosque"
+          ]
+        ],
+        "unresolved": [
+          "en Bacalar"
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g22",
+      "group": "development",
+      "query": "Excluye Coatepec",
+      "nodes": [
+        [
+          "exclude",
+          "Coatepec",
+          "Excluye Coatepec"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "excluded": [
+          "Coatepec"
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g23",
+      "group": "development",
+      "query": "Quiero algo chido con bosque",
+      "nodes": [
+        [
+          "unresolved",
+          "chido"
+        ],
+        [
+          "want",
+          "bosque"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:bosque",
+            "positive",
+            "flexible",
+            "bosque"
+          ]
+        ],
+        "unresolved": [
+          "chido"
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g24",
+      "group": "development",
+      "query": "Quiero bosque y bosque",
+      "nodes": [
+        [
+          "want",
+          "bosque"
+        ],
+        [
+          "want",
+          "bosque",
+          "bosque",
+          1
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:bosque",
+            "positive",
+            "flexible",
+            "bosque"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g25",
+      "group": "development",
+      "query": "Necesito bosque, pero no es obligatorio",
+      "nodes": [
+        [
+          "want",
+          "bosque"
+        ],
+        [
+          "mandatory",
+          "Necesito"
+        ],
+        [
+          "flexible",
+          "no es obligatorio"
+        ]
+      ],
+      "edges": [
+        [
+          "modifies",
+          1,
+          0,
+          "Necesito bosque"
+        ],
+        [
+          "modifies",
+          2,
+          0,
+          "bosque, pero no es obligatorio"
+        ]
+      ],
+      "expected": {
+        "unresolved": [
+          "bosque"
+        ],
+        "status": "needs_clarification"
+      }
+    },
+    {
+      "id": "g26",
+      "group": "development",
+      "query": "Quiero mar",
+      "nodes": [
+        [
+          "want",
+          "mar"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "unresolved": [
+          "mar"
+        ],
+        "status": "needs_clarification"
+      }
+    },
+    {
+      "id": "g27",
+      "group": "development",
+      "query": "Quiero bebida fría",
+      "nodes": [
+        [
+          "want",
+          "bebida fría"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "unresolved": [
+          "bebida fría"
+        ],
+        "status": "needs_clarification"
+      }
+    },
+    {
+      "id": "g28",
+      "group": "development",
+      "query": "Quiero clima cálido",
+      "nodes": [
+        [
+          "want",
+          "clima cálido"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "clima:calido",
+            "positive",
+            "flexible",
+            "clima cálido"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g29",
+      "group": "development",
+      "query": "Busco cenotes en YUCATÁN",
+      "nodes": [
+        [
+          "want",
+          "cenotes"
+        ],
+        [
+          "location",
+          "YUCATÁN",
+          "en YUCATÁN"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:cenotes",
+            "positive",
+            "flexible",
+            "cenotes"
+          ]
+        ],
+        "regions": [
+          [
+            "Yucatan",
+            "mandatory"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g30",
+      "group": "development",
+      "query": "No me recomiendes Taxco",
+      "nodes": [
+        [
+          "exclude",
+          "Taxco",
+          "No me recomiendes Taxco"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "excluded": [
+          "Taxco"
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g31",
+      "group": "development",
+      "query": "Algo bonito",
+      "nodes": [
+        [
+          "unresolved",
+          "bonito"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "unresolved": [
+          "bonito"
+        ],
+        "status": "needs_clarification"
+      }
+    },
+    {
+      "id": "g32",
+      "group": "development",
+      "query": "Quiero cenotes",
+      "nodes": [
+        [
+          "want",
+          "cenotes"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:cenotes",
+            "positive",
+            "flexible",
+            "cenotes"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g33",
+      "group": "development",
+      "query": "me gustaria descansar",
+      "nodes": [
+        [
+          "want",
+          "descansar"
+        ],
+        [
+          "flexible",
+          "me gustaria"
+        ]
+      ],
+      "edges": [
+        [
+          "modifies",
+          1,
+          0,
+          "me gustaria descansar"
+        ]
+      ],
+      "expected": {
+        "preferences": [
+          [
+            "actividades:descanso",
+            "positive",
+            "flexible",
+            "descansar"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g34",
+      "group": "development",
+      "query": "Quiero bosque y excluye Cancún",
+      "nodes": [
+        [
+          "want",
+          "bosque"
+        ],
+        [
+          "exclude",
+          "Cancún",
+          "excluye Cancún"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:bosque",
+            "positive",
+            "flexible",
+            "bosque"
+          ]
+        ],
+        "unresolved": [
+          "excluye Cancún"
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g35",
+      "group": "development",
+      "query": "Quiero playa en Marte",
+      "nodes": [
+        [
+          "want",
+          "playa"
+        ],
+        [
+          "location",
+          "Marte",
+          "en Marte"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:playa",
+            "positive",
+            "flexible",
+            "playa"
+          ]
+        ],
+        "unresolved": [
+          "en Marte"
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g36",
+      "group": "development",
+      "query": "Necesito Puebla y preferiría Jalisco",
+      "nodes": [
+        [
+          "location",
+          "Puebla"
+        ],
+        [
+          "location",
+          "Jalisco"
+        ],
+        [
+          "mandatory",
+          "Necesito"
+        ],
+        [
+          "flexible",
+          "preferiría"
+        ]
+      ],
+      "edges": [
+        [
+          "modifies",
+          2,
+          0,
+          "Necesito Puebla"
+        ],
+        [
+          "modifies",
+          3,
+          1,
+          "preferiría Jalisco"
+        ]
+      ],
+      "expected": {
+        "regions": [
+          [
+            "Puebla",
+            "mandatory"
+          ],
+          [
+            "Jalisco",
+            "flexible"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g37",
+      "group": "development",
+      "query": "Quiero museos, pero no es obligatorio",
+      "nodes": [
+        [
+          "want",
+          "museos"
+        ],
+        [
+          "flexible",
+          "no es obligatorio"
+        ]
+      ],
+      "edges": [
+        [
+          "modifies",
+          1,
+          0,
+          "museos, pero no es obligatorio"
+        ]
+      ],
+      "expected": {
+        "preferences": [
+          [
+            "actividades:historia",
+            "positive",
+            "flexible",
+            "museos"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g38",
+      "group": "regression",
+      "query": "Necesito bosque y playas",
+      "nodes": [
+        [
+          "want",
+          "bosque"
+        ],
+        [
+          "want",
+          "playas"
+        ],
+        [
+          "mandatory",
+          "Necesito"
+        ]
+      ],
+      "edges": [
+        [
+          "modifies",
+          2,
+          0,
+          "Necesito bosque"
+        ],
+        [
+          "modifies",
+          2,
+          1,
+          "Necesito bosque y playas"
+        ]
+      ],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:bosque",
+            "positive",
+            "mandatory",
+            "bosque"
+          ],
+          [
+            "paisaje:playa",
+            "positive",
+            "mandatory",
+            "playas"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g39",
+      "group": "development",
+      "query": "playa no, bosque sí",
+      "nodes": [
+        [
+          "avoid",
+          "playa",
+          "playa no"
+        ],
+        [
+          "want",
+          "bosque"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "paisaje:playa",
+            "negative",
+            "flexible",
+            "playa no"
+          ],
+          [
+            "paisaje:bosque",
+            "positive",
+            "flexible",
+            "bosque"
+          ]
+        ],
+        "status": "ready"
+      }
+    },
+    {
+      "id": "g40",
+      "group": "development",
+      "query": "Quiero clima frío",
+      "nodes": [
+        [
+          "want",
+          "clima frío"
+        ]
+      ],
+      "edges": [],
+      "expected": {
+        "preferences": [
+          [
+            "clima:frio",
+            "positive",
+            "flexible",
+            "clima frío"
+          ]
+        ],
+        "status": "ready"
+      }
+    }
+  ],
+  "max_tokens": 1536,
+  "fixture_sha256": "7f895125605ef8a921423c80b67211c655f5d5d648b0847c90e6cdb28024c485",
+  "git_revision": "be264db973de392c10a1fa3ca7c75dc34ed96723",
+  "sources": {
+    "backend/interpretation/prompts.py": "\"\"\"Segmentación interna literal de #174; la conversión a REC-01 es #175.\"\"\"\nimport json\nfrom typing import Any\n\nSYSTEM_PROMPT = \"\"\"Eres un segmentador de consultas turísticas en español.\nDevuelve SOLO un objeto JSON con seis listas: busca, evita, excluye_destinos,\nubicaciones, no_resueltas y senales. Copia fragmentos EXACTOS de la consulta actual.\nNo elijas destinos, categorías, atributos de ontología, pesos ni puntuaciones.\n\nLas listas:\n- \"busca\": fragmentos concretos de lo que el usuario QUIERE (clima, paisaje,\n  actividades, comida, arquitectura, ambiente, servicios).\n- \"evita\": fragmentos concretos de lo que el usuario RECHAZA (frases como\n  \"nada de...\", \"sin...\", \"evito...\").\n- \"excluye_destinos\": nombres de lugares concretos (pueblos, ciudades) que el\n  usuario pide EXCLUIR (\"nada de Tulum\", \"excluye X\", \"excepto Y\").\n- \"ubicaciones\": nombres de lugares o estados que el usuario BUSCA como destino.\n- \"no_resueltas\": fragmentos subjetivos, coloquiales o vagos que no sabes\n  clasificar, cada uno con su \"razon\" en español.\n- \"senales\": objetos {\"texto\": frase literal de importancia u obligatoriedad,\n  \"preferencia\": fragmento EXACTO de busca, evita o ubicaciones al que se refiere,\n  \"tipo\": \"obligatoriedad\", \"flexibilidad\" o \"importancia\"}.\n\nReglas:\n- Cada fragmento debe aparecer EXACTAMENTE como está en la consulta.\n- No repitas fragmentos en las cinco listas de contenido. Las referencias en\n  senales sí repiten la preferencia para vincularla. No dupliques la misma señal.\n- Un lugar EXCLUIDO va únicamente en excluye_destinos: excepto Bacalar ->\n  excluye_destinos [\"Bacalar\"]. No es un atributo rechazado ni ubicación deseada.\n- Si la consulta no menciona nada para una lista, déjala vacía [].\n- No agregues fragmentos que no estén en la consulta. No inventes nada.\n- Rechazos de atributos van en evita CON su negación: \"sin fiesta\", \"No quiero\n  playas\". No son ubicaciones. Bosque, mar, montañas y playas no son nombres de lugar.\n- Extrae todas las preferencias concretas, aunque su concepto no esté en un catálogo.\n  Conserva en no_resueltas lo vago (chido, bonito), alternativas indecisas y peticiones\n  incompletas. No conviertas \"no sé si A o B\" en deseos confirmados de A y B.\n- Si se pide y rechaza una característica, conserva ambos fragmentos con su polaridad;\n  no resuelvas la contradicción ni borres una parte.\n- Conserva mayúsculas, minúsculas y acentos del texto original.\n- Señales: \"necesito\", \"es indispensable\", \"es obligatorio\" indican obligatoriedad;\n  \"preferiría\", \"si se puede\", \"no es obligatorio\" indican flexibilidad;\n  \"lo más importante\", \"mi prioridad\" indican importancia. Copia la grafía original.\n  \"quiero\", \"busco\" o \"prefiero\" por sí solos no añaden una señal explícita.\n- Vincula cada señal solo con las preferencias que modifica. Una señal compartida\n  por una enumeración requiere un objeto por preferencia; un cambio de verbo o\n  cláusula limita su alcance. Nunca asignes importancia numérica.\n- Antes de responder revisa: todos los fragmentos están literalmente en la consulta,\n  no faltan negaciones, cada exclusión está en su lista y las señales tienen enlace.\n\"\"\"\n\n\ndef _ejemplos() -> list[tuple[str, dict[str, Any]]]:\n    return [\n        (\"Quiero playas cálidas chidas\", {\n            \"busca\": [\"playas\", \"cálidas\"], \"evita\": [], \"excluye_destinos\": [],\n            \"ubicaciones\": [], \"no_resueltas\": [\n                {\"texto\": \"chidas\", \"razon\": \"Expresión subjetiva; no se sabe qué atributo señala\"}],\n            \"senales\": []}),\n        (\"Deme algo bonito para vacacionar\", {\n            \"busca\": [], \"evita\": [], \"excluye_destinos\": [], \"ubicaciones\": [],\n            \"no_resueltas\": [{\"texto\": \"bonito\", \"razon\": \"Expresión vaga; no se asocia con seguridad a un atributo\"}],\n            \"senales\": []}),\n        (\"Necesito clima frío con bosque, nada de playas y excluye Tulum\", {\n            \"busca\": [\"clima frío\", \"bosque\"], \"evita\": [\"nada de playas\"],\n            \"excluye_destinos\": [\"Tulum\"], \"ubicaciones\": [], \"no_resueltas\": [],\n            \"senales\": [\n                {\"texto\": \"Necesito\", \"preferencia\": \"clima frío\", \"tipo\": \"obligatoriedad\"},\n                {\"texto\": \"Necesito\", \"preferencia\": \"bosque\", \"tipo\": \"obligatoriedad\"}]}),\n        (\"Busco algo con cenotes en Bacalar, lo más importante es descansar\", {\n            \"busca\": [\"cenotes\", \"descansar\"], \"evita\": [], \"excluye_destinos\": [],\n            \"ubicaciones\": [\"Bacalar\"], \"no_resueltas\": [], \"senales\": [\n                {\"texto\": \"lo más importante\", \"preferencia\": \"descansar\", \"tipo\": \"importancia\"}]}),\n        (\"Quiero bosque sin fiesta en Puebla, excepto Atlixco\", {\n            \"busca\": [\"bosque\"], \"evita\": [\"sin fiesta\"], \"excluye_destinos\": [\"Atlixco\"],\n            \"ubicaciones\": [\"Puebla\"], \"no_resueltas\": [], \"senales\": []}),\n        (\"Es imprescindible tener laguna; si es posible, prefiero artesanías\", {\n            \"busca\": [\"laguna\", \"artesanías\"], \"evita\": [], \"excluye_destinos\": [],\n            \"ubicaciones\": [], \"no_resueltas\": [], \"senales\": [\n                {\"texto\": \"Es imprescindible\", \"preferencia\": \"laguna\", \"tipo\": \"obligatoriedad\"},\n                {\"texto\": \"si es posible\", \"preferencia\": \"artesanías\", \"tipo\": \"flexibilidad\"}]}),\n        (\"No sé si visitar ruinas o nadar\", {\n            \"busca\": [], \"evita\": [], \"excluye_destinos\": [], \"ubicaciones\": [],\n            \"no_resueltas\": [{\"texto\": \"No sé si visitar ruinas o nadar\", \"razon\": \"Alternativas sin decidir\"}],\n            \"senales\": []}),\n    ]\n\n\ndef ejemplos_del_prompt() -> list[tuple[str, dict[str, Any]]]:\n    return _ejemplos()\n\n\ndef build_interpretation_messages(consulta: str) -> list[dict[str, str]]:\n    messages = [{\"role\": \"system\", \"content\": SYSTEM_PROMPT}]\n    for text, result in _ejemplos():\n        messages.extend([{\"role\": \"user\", \"content\": text},\n                         {\"role\": \"assistant\", \"content\": json.dumps(result, ensure_ascii=False)}])\n    messages.append({\"role\": \"user\", \"content\": consulta})\n    return messages\n\n\ndef build_interpretation_prompt(consulta: str) -> str:\n    \"\"\"Vista de inspección; la invocación real utiliza mensajes separados por rol.\"\"\"\n    return \"\\n\\n\".join(f\"{m['role']}: {m['content']}\" for m in build_interpretation_messages(consulta))\n\n\nGRAPH_SYSTEM_PROMPT = \"\"\"Extrae un grafo de la petición turística, SOLO JSON con nodes y edges.\nLa entrada contiene original_query y comparison_key. Copia textos/evidencias SOLO\nde original_query; comparison_key ayuda a comparar, nunca reemplaza al original.\nNo inventes categorías, pesos, conceptos de ontología ni IDs de destinos.\n\nNodo: id, kind, text, occurrence, evidence. occurrence es la aparición literal\nbase cero del text en original_query. evidence es una frase literal que cubre\nesa aparición. Cada mención tiene una función:\nwant = característica buscada; avoid = característica rechazada;\nexclude = nombre propio de destino excluido; location = región/pueblo solicitado;\nentity = término dependiente de una relación, NO petición independiente;\nmandatory/flexible/priority = señal literal; unresolved = expresión vaga o indecisa.\nMar, playa y bosque no son nombres de destino. No quiero ir a X, excepto X,\nexcluye X, fuera de X -> exclude, no avoid. Rechazar suciedad no es rechazar playa.\nEn avoid y exclude, evidence incluye las palabras de rechazo/exclusión originales.\n\nArista: source, target, relation, evidence. evidence copia una frase que cubre\nambos extremos. modifies: señal -> want/avoid/location. near/in: want/avoid -> entity.\nHotel cerca de playa: want hotel, entity playa, arista near. No lo aplanes a dos deseos.\nSuciedad en playa rechazada: avoid suciedad, entity playa, arista in.\nConserva todas las peticiones, negaciones y relaciones, incluso contradicciones.\nUna señal compartida por una lista modifica cada petición; un nuevo verbo delimita alcance.\nSi no hay señal ni relación near/in, edges debe ser []. Nunca crees una arista\npara llenar la lista, nunca source=target. No enlaces entre sí deseos independientes\nni un deseo con un destino excluido o con una location: son peticiones separadas.\n\nSeñales permitidas (copiar grafía original):\nmandatory: necesito, es obligatorio, es indispensable, es imprescindible, obligatoriamente.\nflexible: preferiría/preferiria, me gustaría/me gustaria, si se puede, si es posible,\nno es obligatorio. priority: lo más importante, mi prioridad.\nQuiero, busco y prefiero por sí solos NO son señales. Sin señal, no la inventes.\nNo dupliques la misma aparición/función ni aristas. Señales y entity necesitan enlace.\nLas alternativas sin decidir y palabras subjetivas se conservan como unresolved.\n\"\"\"\n\n\ndef graph_examples():\n    \"\"\"Ejemplos de desarrollo del prompt, separados de los casos de evaluación.\"\"\"\n    def node(id, kind, text, evidence=None):\n        return {\"id\": id, \"kind\": kind, \"text\": text, \"occurrence\": 0, \"evidence\": evidence or text}\n    def edge(source, target, relation, evidence):\n        return {\"source\": source, \"target\": target, \"relation\": relation, \"evidence\": evidence}\n    return [\n        (\"Busco bosque; excluye Tequila\", {\"nodes\": [\n            node(\"a\", \"want\", \"bosque\"), node(\"b\", \"exclude\", \"Tequila\", \"excluye Tequila\")], \"edges\": []}),\n        (\"Necesito clima templado, preferiría playa\", {\"nodes\": [\n            node(\"a\", \"want\", \"clima templado\"), node(\"b\", \"want\", \"playa\"),\n            node(\"c\", \"mandatory\", \"Necesito\"), node(\"d\", \"flexible\", \"preferiría\")], \"edges\": [\n                edge(\"c\", \"a\", \"modifies\", \"Necesito clima templado\"),\n                edge(\"d\", \"b\", \"modifies\", \"preferiría playa\")]}),\n        (\"Quiero posada cerca del río\", {\"nodes\": [\n            node(\"a\", \"want\", \"posada\", \"posada cerca del río\"), node(\"b\", \"entity\", \"río\")],\n            \"edges\": [edge(\"a\", \"b\", \"near\", \"posada cerca del río\")]}),\n        (\"Sin basura en la laguna\", {\"nodes\": [\n            node(\"a\", \"avoid\", \"basura\", \"Sin basura en la laguna\"), node(\"b\", \"entity\", \"laguna\")],\n            \"edges\": [edge(\"a\", \"b\", \"in\", \"Sin basura en la laguna\")]}),\n        (\"Quiero algo bonito, no sé si mar o montaña\", {\"nodes\": [\n            node(\"a\", \"unresolved\", \"bonito\"), node(\"b\", \"unresolved\", \"no sé si mar o montaña\")], \"edges\": []}),\n        (\"No quiero bosque\", {\"nodes\": [\n            node(\"a\", \"avoid\", \"bosque\", \"No quiero bosque\")], \"edges\": []}),\n        (\"No quiero ir a Sayulita\", {\"nodes\": [\n            node(\"a\", \"exclude\", \"Sayulita\", \"No quiero ir a Sayulita\")], \"edges\": []}),\n        (\"Busco playa\", {\"nodes\": [node(\"a\", \"want\", \"playa\")], \"edges\": []}),\n    ]\n\n\ndef build_graph_messages(query: str) -> list[dict[str, str]]:\n    from backend.interpretation.text import comparison_key\n    def user(text):\n        return {\"role\": \"user\", \"content\": json.dumps({\"original_query\": text,\n                \"comparison_key\": comparison_key(text)}, ensure_ascii=False)}\n    messages = [{\"role\": \"system\", \"content\": GRAPH_SYSTEM_PROMPT}]\n    for text, graph in graph_examples():\n        messages.extend([user(text), {\"role\": \"assistant\", \"content\": json.dumps(graph, ensure_ascii=False)}])\n    return messages + [user(query)]\n",
+    "backend/interpretation/text.py": "\"\"\"Comparaciones normalizadas sin alterar las evidencias del usuario.\"\"\"\nimport re\nimport unicodedata\n\n\ndef comparison_key(text: str, *, accent_insensitive: bool = False) -> str:\n    value = unicodedata.normalize(\"NFC\", text).casefold()\n    if accent_insensitive:\n        value = \"\".join(c for c in unicodedata.normalize(\"NFD\", value)\n                        if unicodedata.category(c) != \"Mn\")\n    return \" \".join(value.replace(\"_\", \" \").split())\n\n\ndef locate_span(original: str, fragment: str, occurrence: int | None = None) -> dict:\n    \"\"\"Posiciones Python [start:end] del original, nunca de la vista normalizada.\n\n    Sin occurrence se exige una coincidencia única. No se corrige ni realinea\n    texto parafraseado, mayúsculas o acentos distintos.\n    \"\"\"\n    if not isinstance(fragment, str) or not fragment.strip():\n        raise ValueError(\"Fragmento vacío o no textual\")\n    matches = list(re.finditer(re.escape(fragment), original))\n    if occurrence is None:\n        if len(matches) != 1:\n            raise ValueError(\"Fragmento ausente o ambiguo; indicar su aparición\")\n        occurrence = 0\n    if type(occurrence) is not int or occurrence < 0 or occurrence >= len(matches):\n        raise ValueError(\"Aparición inexistente\")\n    match = matches[occurrence]\n    return {\"start\": match.start(), \"end\": match.end(), \"text\": original[match.start():match.end()]}\n",
+    "backend/interpretation/query_graph.py": "\"\"\"Grafo de la consulta (no de destinos). Validación estructural y de procedencia.\n\nNo demuestra corrección semántica ni detecta todas las omisiones del extractor.\n\"\"\"\nfrom copy import deepcopy\n\nfrom backend.interpretation.text import comparison_key, locate_span\n\nKINDS = (\"want\", \"avoid\", \"exclude\", \"location\", \"entity\", \"mandatory\", \"flexible\", \"priority\", \"unresolved\")\nMODIFIERS = {\"mandatory\", \"flexible\", \"priority\"}\nREQUESTS = {\"want\", \"avoid\", \"location\"}\nSIGNALS = {\n    \"mandatory\": {\"necesito\", \"es obligatorio\", \"es indispensable\", \"es imprescindible\", \"obligatoriamente\"},\n    \"flexible\": {\"preferiria\", \"me gustaria\", \"si se puede\", \"si es posible\", \"no es obligatorio\"},\n    \"priority\": {\"lo mas importante\", \"mi prioridad\"},\n}\n\n\ndef _object(properties):\n    return {\"type\": \"object\", \"properties\": properties,\n            \"required\": list(properties), \"additionalProperties\": False}\n\n\nGRAPH_SCHEMA = _object({\n    \"nodes\": {\"type\": \"array\", \"items\": _object({\n        \"id\": {\"type\": \"string\"}, \"kind\": {\"type\": \"string\", \"enum\": list(KINDS)},\n        \"text\": {\"type\": \"string\"}, \"occurrence\": {\"type\": \"integer\", \"minimum\": 0},\n        \"evidence\": {\"type\": \"string\"}})},\n    \"edges\": {\"type\": \"array\", \"items\": _object({\n        \"source\": {\"type\": \"string\"}, \"target\": {\"type\": \"string\"},\n        \"relation\": {\"type\": \"string\", \"enum\": [\"modifies\", \"near\", \"in\"]},\n        \"evidence\": {\"type\": \"string\"}})},\n})\n\n\ndef validate_graph(graph, query: str) -> dict:\n    errors = []\n    def error(dimension, message):\n        errors.append({\"dimension\": dimension, \"message\": message})\n\n    if not isinstance(query, str) or not query.strip():\n        return {\"valid\": False, \"errors\": [{\"dimension\": \"input\", \"message\": \"Consulta vacía\"}], \"graph\": None}\n    if (not isinstance(graph, dict) or set(graph) != {\"nodes\", \"edges\"}\n            or not isinstance(graph[\"nodes\"], list) or not isinstance(graph[\"edges\"], list)):\n        return {\"valid\": False, \"errors\": [{\"dimension\": \"structure\", \"message\": \"Se requieren nodes y edges\"}], \"graph\": None}\n    nodes, spans, mentions = {}, {}, set()\n    for node in graph[\"nodes\"]:\n        if (not isinstance(node, dict) or set(node) != {\"id\", \"kind\", \"text\", \"occurrence\", \"evidence\"}\n                or any(not isinstance(node[k], str) or not node[k].strip() for k in (\"id\", \"kind\", \"text\", \"evidence\"))\n                or type(node[\"occurrence\"]) is not int or node[\"occurrence\"] < 0\n                or node[\"kind\"] not in KINDS):\n            error(\"structure\", \"Nodo inválido\")\n            continue\n        if node[\"id\"] in nodes:\n            error(\"references\", f\"ID repetido: {node['id']}\")\n            continue\n        nodes[node[\"id\"]] = node\n        try:\n            span = locate_span(query, node[\"text\"], node[\"occurrence\"])\n            # La evidencia debe cubrir la aparición seleccionada, no otra repetición.\n            covered = any(query[start:start + len(node[\"evidence\"])] == node[\"evidence\"]\n                          and start <= span[\"start\"] and span[\"end\"] <= start + len(node[\"evidence\"])\n                          for start in range(len(query)))\n            if not covered:\n                raise ValueError(\"Evidencia no literal o no cubre la aparición seleccionada\")\n            spans[node[\"id\"]] = span\n            identity = (span[\"start\"], span[\"end\"], node[\"kind\"])\n            if identity in mentions:\n                error(\"duplicates\", \"Misma aparición y función repetidas\")\n            mentions.add(identity)\n        except ValueError as exc:\n            error(\"literalness\", f\"{node['id']}: {exc}\")\n        if node[\"kind\"] in MODIFIERS:\n            if comparison_key(node[\"text\"], accent_insensitive=True) not in SIGNALS[node[\"kind\"]]:\n                error(\"signal\", f\"Señal no cubierta por las reglas explícitas: {node['text']}\")\n    seen_edges, connected = set(), set()\n    for edge in graph[\"edges\"]:\n        if (not isinstance(edge, dict) or set(edge) != {\"source\", \"target\", \"relation\", \"evidence\"}\n                or any(not isinstance(edge[k], str) or not edge[k].strip() for k in edge)\n                or edge[\"relation\"] not in (\"modifies\", \"near\", \"in\")):\n            error(\"structure\", \"Arista inválida\")\n            continue\n        source, target = nodes.get(edge[\"source\"]), nodes.get(edge[\"target\"])\n        if source is None or target is None or source is target:\n            error(\"references\", \"Arista con nodo inexistente o autorreferencia\")\n            continue\n        if edge[\"relation\"] == \"modifies\":\n            typed = source[\"kind\"] in MODIFIERS and target[\"kind\"] in REQUESTS\n        else:\n            typed = source[\"kind\"] in {\"want\", \"avoid\"} and target[\"kind\"] == \"entity\"\n        if not typed:\n            error(\"relations\", \"Tipos incompatibles para la arista\")\n        identity = (edge[\"source\"], edge[\"target\"], edge[\"relation\"])\n        if identity in seen_edges:\n            error(\"duplicates\", \"Arista repetida\")\n        seen_edges.add(identity)\n        connected.update((edge[\"source\"], edge[\"target\"]))\n        a, b = spans.get(edge[\"source\"]), spans.get(edge[\"target\"])\n        covered = a is not None and b is not None and any(\n            query[start:start + len(edge[\"evidence\"])] == edge[\"evidence\"]\n            and start <= min(a[\"start\"], b[\"start\"])\n            and max(a[\"end\"], b[\"end\"]) <= start + len(edge[\"evidence\"])\n            for start in range(len(query)))\n        if not covered:\n            error(\"literalness\", \"Evidencia de arista no cubre ambas apariciones\")\n    for node in nodes.values():\n        if node[\"kind\"] in MODIFIERS | {\"entity\"} and node[\"id\"] not in connected:\n            error(\"references\", f\"Nodo dependiente sin enlace: {node['id']}\")\n    enriched = deepcopy(graph)\n    for node in enriched[\"nodes\"]:\n        if isinstance(node, dict) and isinstance(node.get(\"id\"), str) and node[\"id\"] in spans:\n            node[\"span\"] = spans[node[\"id\"]]\n    return {\"valid\": not errors, \"errors\": errors, \"graph\": enriched if not errors else None}\n",
+    "backend/interpretation/normalizer.py": "\"\"\"#175: grafo validado → REC-01 real, sin reinterpretar silenciosamente la consulta.\"\"\"\nimport re\n\nfrom backend.interpretation.query_graph import validate_graph\nfrom backend.interpretation.text import comparison_key\nfrom backend.recommendation.preferences import SCHEMA_VERSION, validate_preferences\nfrom pipeline.feature_extraction.ontology_loader import load_ontology\nfrom pipeline.preprocessing.documents.town_map import (\n    OFFICIAL_TOWN_NAMES, OFFICIAL_TOWN_REGIONS, REGION_MAP_ES,\n)\n\n\ndef _key(text):\n    return comparison_key(text, accent_insensitive=True)\n\n\ndef _contains(text, phrase):\n    return bool(re.search(r\"(?<!\\w)\" + re.escape(_key(phrase)) + r\"(?!\\w)\", _key(text)))\n\n\nclass PreferenceNormalizer:\n    \"\"\"Equivalencias exactas completas; ni stemming ni búsqueda por bolsa de palabras.\n\n    Se usan sinónimos activos, no triggers aislados ni extensiones candidatas.\n    Los requisitos de contexto y exclusiones del concepto se conservan.\n    \"\"\"\n\n    def __init__(self):\n        ontology = load_ontology(validate=True, strict=True, allow_fallback=False)\n        self.concepts = {c[\"feature_id\"]: c for c in ontology.list_concepts()}\n        self.aliases = {}\n        for fid, concept in self.concepts.items():\n            aliases = [*concept.get(\"synonyms\", []), concept.get(\"canonical_label\", \"\")]\n            for alias in aliases:\n                if alias:\n                    self.aliases.setdefault(_key(alias), set()).add(fid)\n        self.destinations = {}\n        # La misma regla de IDs que usa el validador REC y DATA: town_id ordenado.\n        for index, town_id in enumerate(sorted(OFFICIAL_TOWN_NAMES), 1):\n            for name in (town_id, OFFICIAL_TOWN_NAMES[town_id]):\n                self.destinations[_key(name)] = f\"dest_{index:03d}\"\n        self.regions = {_key(k): k for k in set(OFFICIAL_TOWN_REGIONS.values())}\n        self.regions.update({_key(label): code for code, label in REGION_MAP_ES.items()})\n\n    def _resolve_feature(self, node):\n        candidates = []\n        for fid in self.aliases.get(_key(node[\"text\"]), set()):\n            concept = self.concepts[fid]\n            evidence = node[\"evidence\"]\n            if any(_contains(evidence, x) for x in concept.get(\"exclusions\", [])):\n                continue\n            requirements = concept.get(\"context_requirements\", [])\n            # La ontología tiene contextos singulares (playa, museo), pero también\n            # sinónimos explícitos plurales (playas, museos). Aceptar esos contextos\n            # en plural sin modificar el original ni aplicar stemming general.\n            if requirements and not any(_contains(evidence, form) for x in requirements\n                                        for form in (x, x + \"s\", x + \"es\")):\n                continue\n            # \"cálida\" puede describir agua/comida: no suponer clima sin ancla.\n            if concept[\"category\"] == \"clima\" and not any(_contains(evidence, x) for x in (\"clima\", \"temperatura\", \"temperaturas\")):\n                continue\n            candidates.append(fid)\n        return candidates[0] if len(candidates) == 1 else None\n\n    def normalize(self, query: str, graph) -> dict:\n        checked = validate_graph(graph, query)\n        if not checked[\"valid\"]:\n            return {\"status\": \"invalid\", \"contract\": None, \"validation\": None,\n                    \"errors\": checked[\"errors\"], \"warnings\": [], \"trace\": []}\n        nodes = {n[\"id\"]: n for n in checked[\"graph\"][\"nodes\"]}\n        contract = {\"schema_version\": SCHEMA_VERSION, \"original_query\": query,\n                    \"preferences\": [], \"locations\": [], \"excluded_destinations\": [], \"unresolved\": []}\n        warnings, trace = [], []\n        unresolved_seen = set()\n        force_clarification = False\n\n        def unresolved(text, reason):\n            identity = (text, reason)\n            if identity not in unresolved_seen:\n                contract[\"unresolved\"].append({\"original_text\": text, \"reason\": reason})\n                unresolved_seen.add(identity)\n\n        for node in nodes.values():\n            trace.append({\"node_id\": node[\"id\"], \"kind\": node[\"kind\"], \"span\": node[\"span\"]})\n            if node[\"kind\"] == \"unresolved\":\n                unresolved(node[\"evidence\"], \"Expresión no resuelta por el extractor\")\n                continue\n            if node[\"kind\"] not in {\"want\", \"avoid\", \"location\", \"exclude\"}:\n                continue\n            modifiers = [e for e in graph[\"edges\"] if e[\"relation\"] == \"modifies\" and e[\"target\"] == node[\"id\"]]\n            kinds = {nodes[e[\"source\"]][\"kind\"] for e in modifiers}\n            if {\"mandatory\", \"flexible\"} <= kinds:\n                unresolved(node[\"evidence\"], \"Obligatoriedad y flexibilidad incompatibles\")\n                force_clarification = True\n                continue\n            requirement = \"mandatory\" if \"mandatory\" in kinds else \"flexible\"\n            for edge in modifiers:\n                if nodes[edge[\"source\"]][\"kind\"] == \"priority\":\n                    unresolved(edge[\"evidence\"], \"Prioridad conservada: no existe una escala de pesos acordada\")\n                    warnings.append(\"Prioridad sin ponderación numérica; peso por defecto 1.0\")\n            relations = [e for e in graph[\"edges\"] if e[\"source\"] == node[\"id\"] and e[\"relation\"] in {\"near\", \"in\"}]\n            if relations:\n                for edge in relations:\n                    unresolved(edge[\"evidence\"], f\"Relación {edge['relation']} no representable en REC-01 v{SCHEMA_VERSION}\")\n                # También preservar las señales que afectan a la condición compuesta.\n                for edge in modifiers:\n                    unresolved(edge[\"evidence\"], \"Modificador de una condición relacional no representable\")\n                continue\n            if node[\"kind\"] == \"exclude\":\n                destination_id = self.destinations.get(_key(node[\"text\"]))\n                if destination_id is None:\n                    unresolved(node[\"evidence\"], \"Destino fuera del catálogo oficial\")\n                else:\n                    contract[\"excluded_destinations\"].append({\"destination_id\": destination_id, \"original_text\": node[\"text\"]})\n                continue\n            if node[\"kind\"] == \"location\":\n                region = self.regions.get(_key(node[\"text\"]))\n                if region is None:\n                    unresolved(node[\"evidence\"], \"Ubicación no representable como región oficial; no se amplía un pueblo a todo su estado\")\n                else:\n                    # Pedir una región es filtro obligatorio por defecto, salvo flexibilidad explícita.\n                    contract[\"locations\"].append({\"region\": region, \"requirement\": \"flexible\" if \"flexible\" in kinds else \"mandatory\",\n                                                  \"original_text\": node[\"text\"]})\n                continue\n            fid = self._resolve_feature(node)\n            if fid is None:\n                unresolved(node[\"evidence\"], \"Sin equivalencia única y contextual en conceptos activos\")\n                continue\n            category, attribute = fid.split(\":\", 1)\n            contract[\"preferences\"].append({\"id\": f\"p{len(contract['preferences']) + 1}\",\n                \"category\": category, \"attribute\": attribute,\n                \"polarity\": \"positive\" if node[\"kind\"] == \"want\" else \"negative\",\n                \"requirement\": requirement, \"weight\": 1.0, \"original_text\": node[\"evidence\"]})\n            trace[-1][\"feature_id\"] = fid\n        if len({x[\"region\"] for x in contract[\"locations\"] if x[\"requirement\"] == \"mandatory\"}) > 1:\n            force_clarification = True\n            warnings.append(\"Varias regiones obligatorias sin alternativa explícita\")\n        validation = validate_preferences(contract)\n        # Se conserva el resultado normalizado del validador (deduplicación incluida),\n        # separado de su envoltura status/errors/warnings.\n        if validation[\"status\"] != \"invalid\":\n            for key in (\"preferences\", \"locations\", \"excluded_destinations\", \"unresolved\"):\n                contract[key] = validation[key]\n        return {\"status\": \"needs_clarification\" if force_clarification else validation[\"status\"],\n                \"contract\": contract, \"validation\": validation, \"errors\": validation.get(\"errors\", []),\n                \"warnings\": warnings + validation.get(\"warnings\", []), \"trace\": trace}\n",
+    "backend/interpretation/service.py": "\"\"\"Invocación local, auditoría por intento y errores controlados (#174–#177).\"\"\"\nfrom copy import deepcopy\nimport json\nimport time\nimport urllib.error\nimport urllib.request\n\nfrom backend.interpretation.normalizer import PreferenceNormalizer\nfrom backend.interpretation.prompts import build_graph_messages\nfrom backend.interpretation.query_graph import GRAPH_SCHEMA, validate_graph\n\n\nclass InferenceFailure(Exception):\n    def __init__(self, message, record, *, retryable=True):\n        super().__init__(message)\n        self.record = record\n        self.retryable = retryable\n\n\nclass OllamaClient:\n    def __init__(self, url=\"http://localhost:11434/api/chat\", model=\"qwen2.5:1.5b\",\n                 timeout=120, max_tokens=1536):\n        if timeout <= 0 or max_tokens < 1:\n            raise ValueError(\"timeout y max_tokens deben ser positivos\")\n        self.url, self.model, self.timeout, self.max_tokens = url, model, timeout, max_tokens\n\n    def generate(self, messages, schema):\n        request = {\"model\": self.model, \"messages\": messages, \"format\": schema,\n                   \"stream\": False, \"keep_alive\": \"15m\",\n                   \"options\": {\"temperature\": 0.0, \"num_ctx\": 8192, \"num_predict\": self.max_tokens}}\n        record = {\"request\": request, \"raw_body\": \"\"}\n        start = time.monotonic()\n        try:\n            req = urllib.request.Request(self.url, data=json.dumps(request).encode(),\n                                         headers={\"Content-Type\": \"application/json\"})\n            with urllib.request.urlopen(req, timeout=self.timeout) as response:\n                record[\"raw_body\"] = response.read().decode(\"utf-8\")\n            return record\n        except urllib.error.HTTPError as exc:\n            record[\"http_status\"] = exc.code\n            record[\"raw_body\"] = exc.read().decode(\"utf-8\", errors=\"replace\")\n            raise InferenceFailure(f\"HTTP {exc.code}\", record, retryable=exc.code >= 500 or exc.code == 429) from exc\n        except (OSError, UnicodeError) as exc:\n            raise InferenceFailure(str(exc), record) from exc\n        finally:\n            record[\"elapsed_seconds\"] = time.monotonic() - start\n\n\nclass InterpretationService:\n    def __init__(self, client=None, normalizer=None, max_attempts=2):\n        if type(max_attempts) is not int or max_attempts not in (1, 2):\n            raise ValueError(\"Se permite un intento y, como máximo, un reintento\")\n        self.client = client or OllamaClient()\n        self.normalizer = normalizer or PreferenceNormalizer()\n        self.max_attempts = max_attempts\n\n    def interpret(self, query, *, record_attempt=None):\n        if not isinstance(query, str) or not query.strip():\n            return {\"status\": \"invalid\", \"contract\": None, \"attempts\": [], \"errors\": [\n                {\"dimension\": \"input\", \"message\": \"Consulta vacía o no textual\"}]}\n        attempts = []\n        for index in range(1, self.max_attempts + 1):\n            retryable, graph, normalized = True, None, None\n            try:\n                attempt = self.client.generate(build_graph_messages(query), GRAPH_SCHEMA)\n                try:\n                    response = json.loads(attempt[\"raw_body\"])\n                except (ValueError, TypeError):\n                    errors = [{\"dimension\": \"protocol\", \"message\": \"Respuesta HTTP no es JSON\"}]\n                else:\n                    attempt[\"response\"] = response\n                    content = response.get(\"message\", {}).get(\"content\") if isinstance(response, dict) and isinstance(response.get(\"message\"), dict) else None\n                    if not isinstance(content, str):\n                        errors = [{\"dimension\": \"protocol\", \"message\": \"Falta message.content textual\"}]\n                    elif not content.strip():\n                        errors = [{\"dimension\": \"empty\", \"message\": \"Respuesta del modelo vacía\"}]\n                    elif response.get(\"done_reason\") == \"length\":\n                        errors = [{\"dimension\": \"truncation\", \"message\": \"Respuesta truncada\"}]\n                    else:\n                        try:\n                            graph = json.loads(content)\n                        except ValueError:\n                            errors = [{\"dimension\": \"parse\", \"message\": \"Contenido no es JSON válido\"}]\n                        else:\n                            checked = validate_graph(graph, query)\n                            errors = checked[\"errors\"]\n                            if not errors:\n                                try:\n                                    normalized = self.normalizer.normalize(query, graph)\n                                except (OSError, ValueError) as exc:\n                                    errors = [{\"dimension\": \"normalization\", \"message\": str(exc)}]\n                                    retryable = False\n                                if normalized is not None and normalized[\"status\"] == \"invalid\":\n                                    errors = [{\"dimension\": \"contract\", \"message\": str(normalized[\"errors\"])}]\n                                    retryable = False\n            except InferenceFailure as exc:\n                attempt, retryable = exc.record, exc.retryable\n                errors = [{\"dimension\": \"transport\", \"message\": str(exc)}]\n            attempt.update(index=index, graph=graph, errors=errors, normalized=normalized)\n            # El callback debe persistir antes de reintentar. Un error al persistir\n            # se propaga: no se continúa fingiendo haber auditado la respuesta.\n            if record_attempt:\n                record_attempt(deepcopy(attempt))\n            attempts.append(attempt)\n            if not errors:\n                return {**normalized, \"attempts\": attempts, \"graph\": graph}\n            if not retryable:\n                break\n        return {\"status\": \"invalid\", \"contract\": None, \"graph\": None, \"attempts\": attempts,\n                \"errors\": attempts[-1][\"errors\"], \"warnings\": [\"No se obtuvo interpretación válida; no se entregan preferencias puntuables\"]}\n",
+    "backend/interpretation/segmentation.py": "\"\"\"Contrato interno de segmentación; no sustituye REC-01 ni interpreta conceptos.\"\"\"\n\nLISTAS = (\"busca\", \"evita\", \"excluye_destinos\", \"ubicaciones\")\nTIPOS_SENAL = (\"obligatoriedad\", \"flexibilidad\", \"importancia\")\nCLAVES = {*LISTAS, \"no_resueltas\", \"senales\"}\n\nSEGMENTATION_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        **{k: {\"type\": \"array\", \"items\": {\"type\": \"string\"}} for k in LISTAS},\n        \"no_resueltas\": {\"type\": \"array\", \"items\": {\n            \"type\": \"object\", \"properties\": {\n                \"texto\": {\"type\": \"string\"}, \"razon\": {\"type\": \"string\"}},\n            \"required\": [\"texto\", \"razon\"], \"additionalProperties\": False}},\n        \"senales\": {\"type\": \"array\", \"items\": {\n            \"type\": \"object\", \"properties\": {\n                \"texto\": {\"type\": \"string\"}, \"preferencia\": {\"type\": \"string\"},\n                \"tipo\": {\"type\": \"string\", \"enum\": list(TIPOS_SENAL)}},\n            \"required\": [\"texto\", \"preferencia\", \"tipo\"], \"additionalProperties\": False}},\n    },\n    \"required\": sorted(CLAVES), \"additionalProperties\": False,\n}\n\n\ndef validate_segmentation(data, query, *, legacy=False):\n    \"\"\"Errores separados por dimensión. No valida corrección semántica ni omisiones.\"\"\"\n    errors = []\n\n    def error(dimension, message):\n        errors.append({\"dimension\": dimension, \"message\": message})\n\n    keys = CLAVES - {\"senales\"} if legacy else CLAVES\n    if not isinstance(data, dict) or set(data) != keys:\n        error(\"structure\", \"Objeto o claves incorrectas\")\n        return errors\n    seen = set()\n    for key in sorted(keys - {\"senales\"}):\n        if not isinstance(data[key], list):\n            error(\"structure\", f\"{key}: se esperaba una lista\")\n            continue\n        for item in data[key]:\n            if key == \"no_resueltas\":\n                if (not isinstance(item, dict) or set(item) != {\"texto\", \"razon\"}\n                        or not isinstance(item[\"razon\"], str) or not item[\"razon\"].strip()):\n                    error(\"structure\", \"no_resueltas: texto/razon inválidos\")\n                    continue\n                item = item[\"texto\"]\n            if not isinstance(item, str) or not item.strip() or item not in query:\n                error(\"literalness\", f\"{key}: fragmento no literal {item!r}\")\n                continue\n            if item in seen:\n                error(\"duplicates\", f\"Fragmento duplicado: {item!r}\")\n            seen.add(item)\n    if legacy:\n        return errors\n    if not isinstance(data[\"senales\"], list):\n        error(\"structure\", \"senales: se esperaba una lista\")\n        return errors\n    signals = set()\n    targets = [x for k in (\"busca\", \"evita\", \"ubicaciones\")\n               if isinstance(data[k], list) for x in data[k] if isinstance(x, str)]\n    for signal in data[\"senales\"]:\n        if (not isinstance(signal, dict) or set(signal) != {\"texto\", \"preferencia\", \"tipo\"}\n                or any(not isinstance(signal[k], str) or not signal[k].strip() for k in signal)\n                or signal[\"tipo\"] not in TIPOS_SENAL):\n            error(\"structure\", \"Señal inválida\")\n            continue\n        if signal[\"texto\"] not in query or signal[\"preferencia\"] not in query:\n            error(\"literalness\", f\"Señal no literal: {signal!r}\")\n        if signal[\"preferencia\"] not in targets:\n            error(\"signal_link\", f\"Señal sin preferencia exacta: {signal!r}\")\n        identity = tuple(signal[k] for k in (\"texto\", \"preferencia\", \"tipo\"))\n        if identity in signals:\n            error(\"duplicates\", f\"Señal duplicada: {signal!r}\")\n        signals.add(identity)\n    return errors\n",
+    "backend/recommendation/preferences.py": "\"\"\"Contrato inicial REC-01 y validación conservadora REC-02.\n\nNo interpreta lenguaje natural: comprueba la salida de otro componente y conserva\nlo que no puede asociar con seguridad a la taxonomía existente.\n\"\"\"\n\nimport json\nfrom copy import deepcopy\nfrom typing import Any\n\nfrom pipeline.feature_extraction.ontology_loader import load_ontology\nfrom pipeline.preprocessing.documents.town_map import (\n    OFFICIAL_TOWN_NAMES,\n    OFFICIAL_TOWN_REGIONS,\n)\n\n\nSCHEMA_VERSION = \"1.0\"\n\ndef validate_preferences(payload: str | dict[str, Any]) -> dict[str, Any]:\n    \"\"\"Devuelve status=ready/needs_clarification/invalid y datos seguros.\n\n    `preferences` devueltas solo contienen conceptos activos verificados por la\n    ontología. Los conceptos desconocidos se conservan en `unresolved`.\n    \"\"\"\n    errors: list[str] = []\n    warnings: list[str] = []\n    if isinstance(payload, str):\n        try:\n            payload = json.loads(payload)\n        except json.JSONDecodeError as exc:\n            return _invalid(f\"JSON inválido: {exc.msg}\")\n    if not isinstance(payload, dict):\n        return _invalid(\"La interpretación debe ser un objeto JSON\")\n\n    required = {\n        \"schema_version\": str,\n        \"original_query\": str,\n        \"preferences\": list,\n        \"locations\": list,\n        \"excluded_destinations\": list,\n        \"unresolved\": list,\n    }\n    for key, expected_type in required.items():\n        if key not in payload or not isinstance(payload[key], expected_type):\n            errors.append(f\"{key}: campo obligatorio de tipo {expected_type.__name__}\")\n    if errors:\n        return _invalid(*errors)\n    if payload[\"schema_version\"] != SCHEMA_VERSION:\n        errors.append(f\"schema_version no soportada: {payload['schema_version']}\")\n    query = payload[\"original_query\"]\n    if not query.strip():\n        errors.append(\"original_query no puede estar vacía\")\n\n    # Solo conceptos de producción: las extensiones candidatas no son puntuables.\n    ontology = load_ontology(validate=True, strict=True, allow_fallback=False)\n    allowed = {c[\"feature_id\"] for c in ontology.list_concepts()}\n    validated: list[dict[str, Any]] = []\n    unresolved: list[dict[str, str]] = []\n    seen_ids: set[str] = set()\n    seen_preferences: dict[tuple[str, str], dict[str, Any]] = {}\n    contradictions: set[str] = set()\n\n    def check_text(text: Any, path: str) -> bool:\n        if not isinstance(text, str) or not text.strip():\n            errors.append(f\"{path}: debe ser texto no vacío\")\n            return False\n        if text.casefold() not in query.casefold():\n            errors.append(f\"{path}: la expresión original no aparece en la consulta\")\n            return False\n        return True\n\n    for index, pref in enumerate(payload[\"preferences\"]):\n        path = f\"preferences[{index}]\"\n        if not isinstance(pref, dict):\n            errors.append(f\"{path}: debe ser un objeto\")\n            continue\n        required_pref = (\"id\", \"category\", \"attribute\", \"polarity\", \"requirement\", \"weight\", \"original_text\")\n        if any(key not in pref for key in required_pref):\n            errors.append(f\"{path}: faltan campos obligatorios\")\n            continue\n        if any(not isinstance(pref[k], str) or not pref[k].strip() for k in (\"id\", \"category\", \"attribute\")):\n            errors.append(f\"{path}: id, category y attribute deben ser textos no vacíos\")\n            continue\n        if pref[\"id\"] in seen_ids:\n            errors.append(f\"{path}: id repetido\")\n        seen_ids.add(pref[\"id\"])\n        if pref[\"polarity\"] not in (\"positive\", \"negative\"):\n            errors.append(f\"{path}: polarity debe ser positive o negative\")\n            continue\n        if pref[\"requirement\"] not in (\"mandatory\", \"flexible\"):\n            errors.append(f\"{path}: requirement debe ser mandatory o flexible\")\n            continue\n        weight = pref[\"weight\"]\n        if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not 0 < weight <= 3:\n            errors.append(f\"{path}: weight debe ser numérico en (0, 3]\")\n            continue\n        if not check_text(pref[\"original_text\"], f\"{path}.original_text\"):\n            continue\n        feature_id = f\"{pref['category']}:{pref['attribute']}\"\n        if feature_id not in allowed:\n            unresolved.append({\n                \"original_text\": pref[\"original_text\"],\n                \"reason\": f\"Concepto no disponible en la taxonomía activa: {feature_id}\",\n            })\n            warnings.append(f\"{path}: {feature_id} no se utilizará para el ranking\")\n            continue\n        key = (feature_id, pref[\"polarity\"])\n        if key in seen_preferences:\n            previous = seen_preferences[key]\n            if pref[\"requirement\"] != previous[\"requirement\"] or pref[\"weight\"] != previous[\"weight\"]:\n                contradictions.add(feature_id)\n                warnings.append(f\"{path}: importancia u obligatoriedad incompatibles para {feature_id}\")\n            else:\n                warnings.append(f\"{path}: preferencia repetida; se conserva solo la primera\")\n            continue\n        seen_preferences[key] = pref\n        if (feature_id, \"negative\" if pref[\"polarity\"] == \"positive\" else \"positive\") in seen_preferences:\n            contradictions.add(feature_id)\n        validated.append(deepcopy(pref))\n\n    for index, loc in enumerate(payload[\"locations\"]):\n        path = f\"locations[{index}]\"\n        if not isinstance(loc, dict) or set((\"region\", \"requirement\", \"original_text\")) - loc.keys():\n            errors.append(f\"{path}: requiere region, requirement y original_text\")\n            continue\n        if not isinstance(loc[\"region\"], str) or loc[\"region\"] not in set(OFFICIAL_TOWN_REGIONS.values()):\n            errors.append(f\"{path}: región desconocida\")\n        if loc[\"requirement\"] not in (\"mandatory\", \"flexible\"):\n            errors.append(f\"{path}: requirement inválido\")\n        check_text(loc[\"original_text\"], f\"{path}.original_text\")\n\n    known_destinations = {f\"dest_{i:03d}\" for i, _ in enumerate(sorted(OFFICIAL_TOWN_NAMES), 1)}\n    for index, excluded in enumerate(payload[\"excluded_destinations\"]):\n        path = f\"excluded_destinations[{index}]\"\n        if not isinstance(excluded, dict) or set((\"destination_id\", \"original_text\")) - excluded.keys():\n            errors.append(f\"{path}: requiere destination_id y original_text\")\n            continue\n        if not isinstance(excluded[\"destination_id\"], str) or excluded[\"destination_id\"] not in known_destinations:\n            errors.append(f\"{path}: destino desconocido\")\n        check_text(excluded[\"original_text\"], f\"{path}.original_text\")\n\n    for index, item in enumerate(payload[\"unresolved\"]):\n        path = f\"unresolved[{index}]\"\n        if not isinstance(item, dict) or not isinstance(item.get(\"reason\"), str) or not item[\"reason\"].strip():\n            errors.append(f\"{path}: requiere reason no vacío\")\n            continue\n        if check_text(item.get(\"original_text\"), f\"{path}.original_text\"):\n            unresolved.append({\"original_text\": item[\"original_text\"], \"reason\": item[\"reason\"]})\n\n    if errors:\n        return _invalid(*errors)\n    if contradictions:\n        warnings.append(\"Preferencias contradictorias: \" + \", \".join(sorted(contradictions)))\n    has_signal = bool(validated or payload[\"locations\"] or payload[\"excluded_destinations\"])\n    status = \"needs_clarification\" if contradictions or not has_signal else \"ready\"\n    if not has_signal:\n        warnings.append(\"No hay preferencias reconocidas ni filtros suficientes\")\n    return {\n        \"status\": status,\n        \"errors\": [],\n        \"warnings\": warnings,\n        \"preferences\": validated,\n        \"locations\": deepcopy(payload[\"locations\"]),\n        \"excluded_destinations\": deepcopy(payload[\"excluded_destinations\"]),\n        \"unresolved\": unresolved,\n        \"original_query\": query,\n        \"schema_version\": SCHEMA_VERSION,\n    }\n\n\ndef _invalid(*errors: str) -> dict[str, Any]:\n    # Fallo cerrado: jamás entregar candidatos puntuables si el contrato es inválido.\n    return {\"status\": \"invalid\", \"errors\": list(errors), \"warnings\": [],\n            \"preferences\": [], \"locations\": [], \"excluded_destinations\": [], \"unresolved\": []}\n",
+    "pipeline/feature_extraction/destination_ontology.json": "{\n  \"ontology_metadata\": {\n    \"ontology_id\": \"urn:restmex:pueblos_magicos:ontology\",\n    \"ontology_name\": \"Ontología Semántica de Perfiles de Pueblos Mágicos (REST-MEX 2025)\",\n    \"ontology_version\": \"1.2.0\",\n    \"created_at\": \"2026-11-01T16:00:00Z\",\n    \"author\": \"Miembro 1 (Ingeniería de Datos y Persistencia)\",\n    \"description\": \"Definición formal refinada de entidades, características explícitas e implícitas, jerarquías conceptuales, disparadores léxicos, requerimientos de contexto, reglas de exclusión y evidencias textuales para el recomendador de destinos turísticos REST-MEX 2025.\",\n    \"contract_compatibility\": \">=1.3.0\",\n    \"target_corpus\": {\n      \"official_destinations_count\": 40,\n      \"total_clean_reviews_count\": 207834\n    }\n  },\n  \"entities\": {\n    \"Destination\": {\n      \"canonical_name\": \"Destino Turístico (Pueblo Mágico)\",\n      \"description\": \"Unidad de acción primaria del sistema recomendador. Representa uno de los 40 Pueblos Mágicos oficiales evaluados.\",\n      \"attributes\": {\n        \"destination_id\": {\n          \"type\": \"string\",\n          \"format\": \"dest_001..dest_040\",\n          \"description\": \"Identificador determinista en orden alfabético del catálogo canónico de 40 destinos.\"\n        },\n        \"town_id\": {\n          \"type\": \"string\",\n          \"description\": \"Identificador canónico normalizado del pueblo (e.g., Tulum, Patzcuaro, Ajijic).\"\n        },\n        \"town_name\": {\n          \"type\": \"string\",\n          \"description\": \"Nombre oficial completo con ortografía y diacríticos oficiales (e.g., Pátzcuaro).\"\n        },\n        \"region\": {\n          \"type\": \"string\",\n          \"description\": \"Código identificador de la entidad federativa / estado (e.g., QuintanaRoo, Jalisco).\"\n        },\n        \"region_name\": {\n          \"type\": \"string\",\n          \"description\": \"Nombre oficial legible de la entidad federativa (e.g., Quintana Roo, Jalisco).\"\n        },\n        \"n_reviews\": {\n          \"type\": \"integer\",\n          \"description\": \"Volumen total de reseñas depuradas asociadas al pueblo en el corpus limpio (1..45,345).\"\n        }\n      }\n    },\n    \"Town\": {\n      \"canonical_name\": \"Pueblo Mágico (Entidad Geográfica Municipal)\",\n      \"description\": \"Localidad o demarcación municipal oficial reconocida como Pueblo Mágico, identificada unívocamente por town_id y representada en el recomendador por la entidad Destination (relación biunívoca 1:1 en el corpus de 40 pueblos).\",\n      \"attributes\": {\n        \"town_id\": {\n          \"type\": \"string\",\n          \"description\": \"Identificador canónico normalizado del pueblo (e.g., Tulum, Patzcuaro, Ajijic).\"\n        },\n        \"town_name\": {\n          \"type\": \"string\",\n          \"description\": \"Nombre oficial completo con ortografía y diacríticos oficiales (e.g., Pátzcuaro).\"\n        },\n        \"region\": {\n          \"type\": \"string\",\n          \"description\": \"Código identificador canónico de la entidad federativa / estado (e.g., QuintanaRoo, Michoacan).\"\n        }\n      }\n    },\n    \"Review\": {\n      \"canonical_name\": \"Reseña Turística Individual\",\n      \"description\": \"Unidad de evidencia atómica del recomendador, conservada con trazabilidad completa en data03_docs.parquet.\",\n      \"attributes\": {\n        \"doc_id\": {\n          \"type\": \"string\",\n          \"format\": \"[0-9a-f]{16}\",\n          \"description\": \"Identificador SHA-1 determinista de 16 caracteres hexadecimales generado desde town_id, type y review_clean.\"\n        },\n        \"polarity\": {\n          \"type\": \"integer\",\n          \"range\": [\n            1,\n            5\n          ],\n          \"description\": \"Valoración ordinal subjetiva original emitida por el autor de la reseña.\"\n        },\n        \"type\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"Hotel\",\n            \"Restaurant\",\n            \"Attractive\"\n          ],\n          \"description\": \"Clasificación de servicio del establecimiento turístico evaluado.\"\n        },\n        \"review_text\": {\n          \"type\": \"string\",\n          \"description\": \"Texto normalizado y reparado de la reseña turística.\"\n        },\n        \"source_language\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"es\",\n            \"en\"\n          ],\n          \"description\": \"Idioma en que fue redactada originalmente la reseña antes del proceso de traducción.\"\n        }\n      }\n    },\n    \"Evidence\": {\n      \"canonical_name\": \"Cita Textual Evidencial\",\n      \"description\": \"Fragmento textual representativo acotado que sustenta la atribución o negación de un aspecto en un destino.\",\n      \"attributes\": {\n        \"destination_id\": {\n          \"type\": \"string\"\n        },\n        \"feature_id\": {\n          \"type\": \"string\"\n        },\n        \"doc_id\": {\n          \"type\": \"string\"\n        },\n        \"town_id\": {\n          \"type\": \"string\"\n        },\n        \"polarity\": {\n          \"type\": \"integer\",\n          \"range\": [\n            1,\n            5\n          ]\n        },\n        \"assertion\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"affirmed\",\n            \"negated\",\n            \"ambiguous\"\n          ],\n          \"description\": \"Relación semántica objetiva con el aspecto dentro de la cláusula de texto.\"\n        },\n        \"matched_terms\": {\n          \"type\": \"string\"\n        },\n        \"text_snippet\": {\n          \"type\": \"string\",\n          \"max_length\": 200,\n          \"description\": \"Fragmento centrado en el término coincidente con un máximo estricto de 200 caracteres.\"\n        }\n      }\n    },\n    \"Feature\": {\n      \"canonical_name\": \"Característica Turística (Aspecto Semántico)\",\n      \"description\": \"Concepto o aspecto implícito o explícito de evaluación turística modelado en la ontología.\",\n      \"attributes\": {\n        \"feature_id\": {\n          \"type\": \"string\",\n          \"format\": \"categoria:valor\",\n          \"description\": \"Identificador canónico del aspecto (e.g., clima:calido, paisaje:playa).\"\n        },\n        \"concept_id\": {\n          \"type\": \"string\",\n          \"format\": \"ont:categoria:valor\",\n          \"description\": \"Identificador ontológico formal URN/URI del concepto.\"\n        },\n        \"category\": {\n          \"type\": \"string\",\n          \"description\": \"Categoría semántica a la que pertenece el aspecto.\"\n        },\n        \"canonical_label\": {\n          \"type\": \"string\",\n          \"description\": \"Etiqueta legible en español oficial del aspecto con diacríticos.\"\n        }\n      }\n    },\n    \"FeatureCategory\": {\n      \"canonical_name\": \"Categoría Semántica de Características\",\n      \"description\": \"Agrupación taxonómica superior de aspectos turísticos (e.g., clima, paisaje, actividades).\",\n      \"attributes\": {\n        \"category_id\": {\n          \"type\": \"string\",\n          \"description\": \"Identificador único de la categoría semántica.\"\n        },\n        \"canonical_name\": {\n          \"type\": \"string\",\n          \"description\": \"Nombre oficial en español de la categoría.\"\n        }\n      }\n    },\n    \"Region\": {\n      \"canonical_name\": \"Entidad Federativa / Región Geográfica\",\n      \"description\": \"División político-administrativa de México donde se ubica el Pueblo Mágico.\",\n      \"attributes\": {\n        \"region_id\": {\n          \"type\": \"string\",\n          \"description\": \"Código identificador canónico de la entidad federativa (e.g., QuintanaRoo, Jalisco).\"\n        },\n        \"region_name\": {\n          \"type\": \"string\",\n          \"description\": \"Nombre oficial legible en español con diacríticos (e.g., Quintana Roo, Jalisco).\"\n        }\n      }\n    },\n    \"EstablishmentType\": {\n      \"canonical_name\": \"Tipo de Establecimiento Turístico\",\n      \"description\": \"Clasificación del punto de interés turístico evaluado en las reseñas.\",\n      \"attributes\": {\n        \"type_code\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"Hotel\",\n            \"Restaurant\",\n            \"Attractive\"\n          ],\n          \"description\": \"Código en inglés del tipo de establecimiento según corpus oficial.\"\n        },\n        \"type_es\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"Hotel\",\n            \"Restaurante\",\n            \"Atractivo\"\n          ],\n          \"description\": \"Traducción canónica al español.\"\n        }\n      }\n    }\n  },\n  \"explicit_features\": {\n    \"GeographicLocation\": {\n      \"attribute_name\": \"region\",\n      \"source_column\": \"region / region_name\",\n      \"description\": \"Pertenencia político-administrativa del destino en la República Mexicana.\",\n      \"derivation\": \"Mapeo determinista vía town_map.REGION_MAP_ES sobre los 40 pueblos oficiales.\"\n    },\n    \"EstablishmentDistribution\": {\n      \"attribute_names\": [\n        \"hotel_count\",\n        \"hotel_pct\",\n        \"restaurant_count\",\n        \"restaurant_pct\",\n        \"attractive_count\",\n        \"attractive_pct\"\n      ],\n      \"source_column\": \"type / type_es\",\n      \"description\": \"Cuantificación y proporciones relativas de establecimientos por tipo de servicio turístico.\",\n      \"derivation\": \"Agrupación directa de frecuencias de reseñas por clase de servicio.\"\n    },\n    \"OpinionPolarityMetrics\": {\n      \"attribute_names\": [\n        \"polarity_mean\",\n        \"polarity_std\",\n        \"pol_1_pct\",\n        \"pol_2_pct\",\n        \"pol_3_pct\",\n        \"pol_4_pct\",\n        \"pol_5_pct\"\n      ],\n      \"source_column\": \"polarity\",\n      \"description\": \"Distribución estadística explícita del sentimiento general expresado en la escala 1 a 5.\",\n      \"derivation\": \"Cálculo analítico de media muestral, desviación estándar y frecuencias relativas de polaridad.\"\n    }\n  },\n  \"implicit_categories\": {\n    \"clima\": {\n      \"category_id\": \"clima\",\n      \"display_name\": \"Clima y Condiciones Atmosféricas\",\n      \"description\": \"Características térmicas y climáticas predominantes percibidas o descritas por los visitantes en el destino.\"\n    },\n    \"paisaje\": {\n      \"category_id\": \"paisaje\",\n      \"display_name\": \"Entorno Natural y Paisaje\",\n      \"description\": \"Accidentes geográficos, ecosistemas, flora y escenarios naturales que caracterizan el entorno del destino.\"\n    },\n    \"actividades\": {\n      \"category_id\": \"actividades\",\n      \"display_name\": \"Actividades y Experiencias Turísticas\",\n      \"description\": \"Prácticas recreativas, de aventura, bienestar, culturales o nocturnas disponibles en el destino.\"\n    },\n    \"gastronomia\": {\n      \"category_id\": \"gastronomia\",\n      \"display_name\": \"Gastronomía y Bebidas Típicas\",\n      \"description\": \"Tradición culinaria, ingredientes emblemáticos, bebidas regionales y cultura cafetalera o vinícola.\"\n    },\n    \"arquitectura\": {\n      \"category_id\": \"arquitectura\",\n      \"display_name\": \"Patrimonio Arquitectónico y Estilo Edificado\",\n      \"description\": \"Construcciones históricas, estilo urbano, vestigios prehispánicos, arquitectura vernácula o minera.\"\n    },\n    \"tranquilidad\": {\n      \"category_id\": \"tranquilidad\",\n      \"display_name\": \"Ambiente y Dinámica Social\",\n      \"description\": \"Nivel de serenidad, bullicio, afluencia turística o festividad que define la atmósfera del pueblo.\"\n    },\n    \"accesibilidad\": {\n      \"category_id\": \"accesibilidad\",\n      \"display_name\": \"Accesibilidad y Movilidad\",\n      \"description\": \"Facilidad de desplazamiento interno a pie, cercanía de servicios o requerimiento de transporte especializado.\"\n    }\n  },\n  \"concepts\": {\n    \"clima:calido\": {\n      \"concept_id\": \"ont:clima:calido\",\n      \"feature_id\": \"clima:calido\",\n      \"category\": \"clima\",\n      \"canonical_label\": \"Clima Cálido\",\n      \"canonical_name\": \"Cálido\",\n      \"definition\": \"Clima caracterizado por temperaturas elevadas constantes, sensación de calor o bochorno durante gran parte del año.\",\n      \"synonyms\": [\n        \"calido\",\n        \"cálido\",\n        \"caluroso\",\n        \"caliente\",\n        \"calor\",\n        \"bochorno\",\n        \"bochornoso\",\n        \"clima calido\",\n        \"clima cálido\"\n      ],\n      \"lexical_triggers\": [\n        \"soleado\",\n        \"alta temperatura\",\n        \"altas temperaturas\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"calor humano\",\n        \"en el calor de\",\n        \"caliente el agua\",\n        \"agua caliente\"\n      ],\n      \"orthographic_variants\": [\n        \"calido\",\n        \"cálido\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"paisaje:playa\",\n        \"paisaje:desierto\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"clima:tropical\": {\n      \"concept_id\": \"ont:clima:tropical\",\n      \"feature_id\": \"clima:tropical\",\n      \"category\": \"clima\",\n      \"canonical_label\": \"Clima Tropical\",\n      \"canonical_name\": \"Tropical\",\n      \"definition\": \"Clima cálido y húmedo con precipitaciones estacionales característico de zonas de baja latitud. No se confunde con el bioma de selva.\",\n      \"synonyms\": [\n        \"tropical\",\n        \"tropico\",\n        \"trópico\",\n        \"clima tropical\",\n        \"subtropical\"\n      ],\n      \"lexical_triggers\": [\n        \"selva tropical\",\n        \"ambiente tropical\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"bebida tropical\",\n        \"fruta tropical\",\n        \"pescado tropical\",\n        \"coctel tropical\"\n      ],\n      \"orthographic_variants\": [\n        \"tropico\",\n        \"trópico\"\n      ],\n      \"parent_concept\": \"clima:calido\",\n      \"related_concepts\": [\n        \"paisaje:selva\",\n        \"paisaje:costa\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"clima:templado\": {\n      \"concept_id\": \"ont:clima:templado\",\n      \"feature_id\": \"clima:templado\",\n      \"category\": \"clima\",\n      \"canonical_label\": \"Clima Templado / Fresco\",\n      \"canonical_name\": \"Templado / Fresco\",\n      \"definition\": \"Condiciones térmicas moderadas y agradables, sin temperaturas extremas de calor o frío.\",\n      \"synonyms\": [\n        \"templado\",\n        \"clima templado\",\n        \"fresco\",\n        \"clima fresco\",\n        \"agradable clima\",\n        \"clima agradable\"\n      ],\n      \"lexical_triggers\": [\n        \"temperatura agradable\",\n        \"tiempo fresco\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"pescado fresco\",\n        \"marisco fresco\",\n        \"mariscos frescos\",\n        \"fruta fresca\",\n        \"pan fresco\",\n        \"ingredientes frescos\",\n        \"comida fresca\"\n      ],\n      \"orthographic_variants\": [\n        \"templado\",\n        \"fresco\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"paisaje:bosque\",\n        \"paisaje:montana\",\n        \"gastronomia:cafe\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"clima:frio\": {\n      \"concept_id\": \"ont:clima:frio\",\n      \"feature_id\": \"clima:frio\",\n      \"category\": \"clima\",\n      \"canonical_label\": \"Clima Frío\",\n      \"canonical_name\": \"Frío / Neblinoso\",\n      \"definition\": \"Temperaturas bajas pronunciadas y heladas. La neblina actúa como indicador contextual y requiere presencia de términos térmicos.\",\n      \"synonyms\": [\n        \"frio\",\n        \"frío\",\n        \"helado\",\n        \"gelido\",\n        \"gélido\",\n        \"baja temperatura\",\n        \"temperaturas bajas\",\n        \"clima frio\",\n        \"clima frío\",\n        \"heladas\"\n      ],\n      \"lexical_triggers\": [\n        \"neblina\",\n        \"neblinoso\",\n        \"niebla\"\n      ],\n      \"context_requirements\": [\n        \"frio\",\n        \"frío\",\n        \"helado\",\n        \"baja temperatura\",\n        \"temperaturas bajas\",\n        \"chamarra\",\n        \"sueter\",\n        \"suéter\",\n        \"cobija\",\n        \"abrigo\",\n        \"abrigarse\"\n      ],\n      \"exclusions\": [\n        \"cerveza fria\",\n        \"cerveza fría\",\n        \"bebida fria\",\n        \"bebida fría\",\n        \"agua fria\",\n        \"agua fría\",\n        \"cafe frio\",\n        \"café frío\",\n        \"plato frio\",\n        \"plato frío\"\n      ],\n      \"orthographic_variants\": [\n        \"frio\",\n        \"frío\",\n        \"gelido\",\n        \"gélido\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"paisaje:bosque\",\n        \"paisaje:montana\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"paisaje:costa\": {\n      \"concept_id\": \"ont:paisaje:costa\",\n      \"feature_id\": \"paisaje:costa\",\n      \"category\": \"paisaje\",\n      \"canonical_label\": \"Costa / Litoral\",\n      \"canonical_name\": \"Costa / Litoral\",\n      \"definition\": \"Ubicación geográfica colindante con el océano o bahías, abarcando frentes marítimos y zonas litorales.\",\n      \"synonyms\": [\n        \"costa\",\n        \"costero\",\n        \"costera\",\n        \"litoral\",\n        \"bahia\",\n        \"bahía\",\n        \"costas\"\n      ],\n      \"lexical_triggers\": [\n        \"maritimo\",\n        \"marítimo\",\n        \"frente maritimo\",\n        \"frente marítimo\",\n        \"zona costera\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"a costa de\"\n      ],\n      \"orthographic_variants\": [\n        \"bahia\",\n        \"bahía\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"clima:tropical\",\n        \"gastronomia:mariscos\",\n        \"accesibilidad:ferry\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"paisaje:playa\": {\n      \"concept_id\": \"ont:paisaje:playa\",\n      \"feature_id\": \"paisaje:playa\",\n      \"category\": \"paisaje\",\n      \"canonical_label\": \"Playa\",\n      \"canonical_name\": \"Playa\",\n      \"definition\": \"Franja arenosa o de gravilla junto a la orilla del mar apta para el esparcimiento. La mención genérica del mar no es evidencia suficiente sin contexto de playa.\",\n      \"synonyms\": [\n        \"playa\",\n        \"playas\",\n        \"playita\",\n        \"playitas\",\n        \"arena blanca\",\n        \"orilla del mar\",\n        \"frente a la playa\"\n      ],\n      \"lexical_triggers\": [\n        \"mar\",\n        \"frente al mar\"\n      ],\n      \"context_requirements\": [\n        \"playa\",\n        \"arena\",\n        \"olas\",\n        \"nadar\",\n        \"sol\",\n        \"camastro\",\n        \"costa\",\n        \"orilla\",\n        \"maritimo\",\n        \"marítimo\",\n        \"brisa\"\n      ],\n      \"exclusions\": [\n        \"frutos del mar\",\n        \"mar adentro\",\n        \"hacerse a la mar\"\n      ],\n      \"orthographic_variants\": [\n        \"playa\",\n        \"playas\"\n      ],\n      \"parent_concept\": \"paisaje:costa\",\n      \"related_concepts\": [\n        \"clima:calido\",\n        \"actividades:descanso\",\n        \"gastronomia:mariscos\",\n        \"accesibilidad:ferry\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"paisaje:selva\": {\n      \"concept_id\": \"ont:paisaje:selva\",\n      \"feature_id\": \"paisaje:selva\",\n      \"category\": \"paisaje\",\n      \"canonical_label\": \"Selva / Vegetación Exuberante\",\n      \"canonical_name\": \"Selva / Vegetación Exuberante\",\n      \"definition\": \"Bioma de bosque tropical lluvioso con vegetación densa, árboles de hoja perenne y alta biodiversidad.\",\n      \"synonyms\": [\n        \"selva\",\n        \"selvatico\",\n        \"selvático\",\n        \"jungla\",\n        \"vegetacion exuberante\",\n        \"vegetación exuberante\",\n        \"selvas\"\n      ],\n      \"lexical_triggers\": [\n        \"flora tropical\",\n        \"vegetacion densa\",\n        \"vegetación densa\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"selva de asfalto\"\n      ],\n      \"orthographic_variants\": [\n        \"selvatico\",\n        \"selvático\",\n        \"vegetacion\",\n        \"vegetación\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"clima:tropical\",\n        \"actividades:ecoturismo\",\n        \"paisaje:cenotes\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"paisaje:cenotes\": {\n      \"concept_id\": \"ont:paisaje:cenotes\",\n      \"feature_id\": \"paisaje:cenotes\",\n      \"category\": \"paisaje\",\n      \"canonical_label\": \"Cenotes / Ojos de Agua\",\n      \"canonical_name\": \"Cenotes / Ojos de Agua\",\n      \"definition\": \"Dolinas kársticas inundadas de agua dulce, características de la península de Yucatán y zonas calizas.\",\n      \"synonyms\": [\n        \"cenote\",\n        \"cenotes\",\n        \"ojos de agua\",\n        \"ojo de agua\",\n        \"cenote abierto\",\n        \"cenote cerrado\"\n      ],\n      \"lexical_triggers\": [\n        \"caverna inundada\",\n        \"rio subterraneo\",\n        \"río subterráneo\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [],\n      \"orthographic_variants\": [\n        \"cenote\",\n        \"cenotes\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"paisaje:selva\",\n        \"actividades:aventura\",\n        \"actividades:ecoturismo\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"paisaje:montana\": {\n      \"concept_id\": \"ont:paisaje:montana\",\n      \"feature_id\": \"paisaje:montana\",\n      \"category\": \"paisaje\",\n      \"canonical_label\": \"Montaña / Sierra\",\n      \"canonical_name\": \"Montaña / Sierra\",\n      \"definition\": \"Elevaciones naturales del terreno, cordilleras, sierras, cerros o peñas que definen el relieve montañoso.\",\n      \"synonyms\": [\n        \"montana\",\n        \"montaña\",\n        \"montanas\",\n        \"montañas\",\n        \"sierra\",\n        \"cerro\",\n        \"cerros\",\n        \"cordillera\",\n        \"peña\",\n        \"picacho\"\n      ],\n      \"lexical_triggers\": [\n        \"cumbre\",\n        \"mirador montañoso\",\n        \"paisaje montañoso\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"un cerro de basura\",\n        \"cerro el paso\",\n        \"cerro la puerta\"\n      ],\n      \"orthographic_variants\": [\n        \"montana\",\n        \"montaña\",\n        \"montanas\",\n        \"montañas\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"clima:frio\",\n        \"clima:templado\",\n        \"paisaje:bosque\",\n        \"actividades:aventura\",\n        \"gastronomia:cafe\",\n        \"arquitectura:rustica\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"paisaje:bosque\": {\n      \"concept_id\": \"ont:paisaje:bosque\",\n      \"feature_id\": \"paisaje:bosque\",\n      \"category\": \"paisaje\",\n      \"canonical_label\": \"Bosque\",\n      \"canonical_name\": \"Bosque\",\n      \"definition\": \"Ecosistema arbolado (pinos, encinos, oyameles) en climas templados o fríos de montaña.\",\n      \"synonyms\": [\n        \"bosque\",\n        \"bosques\",\n        \"boscoso\",\n        \"zona boscosa\"\n      ],\n      \"lexical_triggers\": [\n        \"pinos\",\n        \"encinos\",\n        \"oyameles\",\n        \"arboles\",\n        \"árboles\"\n      ],\n      \"context_requirements\": [\n        \"bosque\",\n        \"sierra\",\n        \"montana\",\n        \"montaña\",\n        \"naturaleza\",\n        \"cabañas\",\n        \"sendero\",\n        \"verde\"\n      ],\n      \"exclusions\": [\n        \"arboles de navidad\",\n        \"pino de aromatizante\"\n      ],\n      \"orthographic_variants\": [\n        \"arboles\",\n        \"árboles\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"clima:templado\",\n        \"clima:frio\",\n        \"paisaje:montana\",\n        \"actividades:ecoturismo\",\n        \"arquitectura:rustica\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"paisaje:desierto\": {\n      \"concept_id\": \"ont:paisaje:desierto\",\n      \"feature_id\": \"paisaje:desierto\",\n      \"category\": \"paisaje\",\n      \"canonical_label\": \"Desierto / Semidesierto\",\n      \"canonical_name\": \"Desierto / Semidesierto\",\n      \"definition\": \"Bioma árido o semiárido con escasa precipitación, dunas o matorral xerófilo de cactáceas.\",\n      \"synonyms\": [\n        \"desierto\",\n        \"semidesierto\",\n        \"arido\",\n        \"árido\",\n        \"zona desertica\",\n        \"zona desértica\"\n      ],\n      \"lexical_triggers\": [\n        \"dunas\",\n        \"cactaceas\",\n        \"cactáceas\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"quedo desierto\",\n        \"quedó desierto\",\n        \"lugar desierto\",\n        \"estaba desierto\"\n      ],\n      \"orthographic_variants\": [\n        \"arido\",\n        \"árido\",\n        \"cactaceas\",\n        \"cactáceas\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"clima:calido\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"actividades:aventura\": {\n      \"concept_id\": \"ont:actividades:aventura\",\n      \"feature_id\": \"actividades:aventura\",\n      \"category\": \"actividades\",\n      \"canonical_label\": \"Turismo de Aventura\",\n      \"canonical_name\": \"Turismo de Aventura\",\n      \"definition\": \"Deportes y actividades al aire libre con exigencia física o adrenalina en entornos agrestes.\",\n      \"synonyms\": [\n        \"aventura\",\n        \"turismo de aventura\",\n        \"deportes extremos\"\n      ],\n      \"lexical_triggers\": [\n        \"tirolesa\",\n        \"rappel\",\n        \"rafting\",\n        \"canonismo\",\n        \"cañonismo\",\n        \"escalada\",\n        \"cuatrimotos\",\n        \"kayak\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"aventura amorosa\",\n        \"aventura peligrosa\"\n      ],\n      \"orthographic_variants\": [\n        \"canonismo\",\n        \"cañonismo\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"paisaje:montana\",\n        \"paisaje:cenotes\",\n        \"actividades:ecoturismo\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"actividades:ecoturismo\": {\n      \"concept_id\": \"ont:actividades:ecoturismo\",\n      \"feature_id\": \"actividades:ecoturismo\",\n      \"category\": \"actividades\",\n      \"canonical_label\": \"Ecoturismo y Naturaleza\",\n      \"canonical_name\": \"Ecoturismo y Naturaleza\",\n      \"definition\": \"Recreación sostenible y apreciación ambiental (senderismo, observación de aves y flora silvestre).\",\n      \"synonyms\": [\n        \"ecoturismo\",\n        \"turismo ecologico\",\n        \"turismo ecológico\"\n      ],\n      \"lexical_triggers\": [\n        \"senderismo\",\n        \"senderos\",\n        \"naturaleza\",\n        \"avistamiento de aves\",\n        \"flora y fauna\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"por naturaleza\",\n        \"de naturaleza agresiva\"\n      ],\n      \"orthographic_variants\": [\n        \"ecoturismo\",\n        \"senderismo\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"paisaje:bosque\",\n        \"paisaje:cenotes\",\n        \"paisaje:selva\",\n        \"actividades:aventura\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"actividades:descanso\": {\n      \"concept_id\": \"ont:actividades:descanso\",\n      \"feature_id\": \"actividades:descanso\",\n      \"category\": \"actividades\",\n      \"canonical_label\": \"Descanso y Desconexión\",\n      \"canonical_name\": \"Descanso y Desconexión\",\n      \"definition\": \"Experiencias de relajación, desconexión de la rutina y descanso físico o mental.\",\n      \"synonyms\": [\n        \"descanso\",\n        \"descansar\",\n        \"relajacion\",\n        \"relajación\",\n        \"relajante\",\n        \"sosiego\",\n        \"desconectar\"\n      ],\n      \"lexical_triggers\": [\n        \"tranquilidad\",\n        \"paz\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"descanso eterno\",\n        \"descanse en paz\"\n      ],\n      \"orthographic_variants\": [\n        \"relajacion\",\n        \"relajación\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"tranquilidad:ambiente_apacible\",\n        \"paisaje:playa\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"actividades:wellness\": {\n      \"concept_id\": \"ont:actividades:wellness\",\n      \"feature_id\": \"actividades:wellness\",\n      \"category\": \"actividades\",\n      \"canonical_label\": \"Bienestar y Wellness\",\n      \"canonical_name\": \"Bienestar y Wellness\",\n      \"definition\": \"Servicios de salud holística, balneoterapia, masajes, spas, temazcales prehispánicos y yoga.\",\n      \"synonyms\": [\n        \"wellness\",\n        \"bienestar\",\n        \"turismo de salud\"\n      ],\n      \"lexical_triggers\": [\n        \"spa\",\n        \"temazcal\",\n        \"temazcales\",\n        \"masajes\",\n        \"meditacion\",\n        \"meditación\",\n        \"yoga\",\n        \"aguas termales\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [],\n      \"orthographic_variants\": [\n        \"meditacion\",\n        \"meditación\"\n      ],\n      \"parent_concept\": \"actividades:descanso\",\n      \"related_concepts\": [],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"actividades:arqueologia\": {\n      \"concept_id\": \"ont:actividades:arqueologia\",\n      \"feature_id\": \"actividades:arqueologia\",\n      \"category\": \"actividades\",\n      \"canonical_label\": \"Arqueología\",\n      \"canonical_name\": \"Arqueología\",\n      \"definition\": \"Visita e interés en zonas arqueológicas, ruinas, pirámides y vestigios de culturas originarias.\",\n      \"synonyms\": [\n        \"arqueologia\",\n        \"arqueología\",\n        \"arqueologico\",\n        \"arqueológico\",\n        \"zona arqueologica\",\n        \"zona arqueológica\"\n      ],\n      \"lexical_triggers\": [\n        \"piramides\",\n        \"pirámides\",\n        \"ruinas\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"en ruinas el hotel\",\n        \"ruina economica\",\n        \"ruina económica\",\n        \"hecho una ruina\"\n      ],\n      \"orthographic_variants\": [\n        \"arqueologia\",\n        \"arqueología\",\n        \"piramides\",\n        \"pirámides\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"arquitectura:prehispanica\",\n        \"actividades:historia\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"actividades:historia\": {\n      \"concept_id\": \"ont:actividades:historia\",\n      \"feature_id\": \"actividades:historia\",\n      \"category\": \"actividades\",\n      \"canonical_label\": \"Historia y Museos\",\n      \"canonical_name\": \"Historia y Museos\",\n      \"definition\": \"Recorridos históricos, museos, monumentos patrios, leyendas y acontecimientos históricos de México.\",\n      \"synonyms\": [\n        \"historia\",\n        \"historico\",\n        \"histórico\",\n        \"museo\",\n        \"museos\",\n        \"recorrido historico\",\n        \"recorrido histórico\"\n      ],\n      \"lexical_triggers\": [\n        \"leyendas\",\n        \"independencia\",\n        \"revolucion\",\n        \"revolución\"\n      ],\n      \"context_requirements\": [\n        \"pueblo\",\n        \"ciudad\",\n        \"iglesia\",\n        \"museo\",\n        \"historico\",\n        \"histórico\",\n        \"siglo\",\n        \"epoca\",\n        \"época\"\n      ],\n      \"exclusions\": [\n        \"historia clinica\",\n        \"historia clínica\",\n        \"otra historia\"\n      ],\n      \"orthographic_variants\": [\n        \"historico\",\n        \"histórico\",\n        \"revolucion\",\n        \"revolución\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"arquitectura:colonial\",\n        \"arquitectura:minera\",\n        \"actividades:arqueologia\",\n        \"gastronomia:comida_tradicional\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"actividades:vida_nocturna\": {\n      \"concept_id\": \"ont:actividades:vida_nocturna\",\n      \"feature_id\": \"actividades:vida_nocturna\",\n      \"category\": \"actividades\",\n      \"canonical_label\": \"Vida Nocturna\",\n      \"canonical_name\": \"Vida Nocturna\",\n      \"definition\": \"Opciones de esparcimiento nocturno, bares, coctelería, música en vivo y clubes.\",\n      \"synonyms\": [\n        \"vida nocturna\",\n        \"ambiente nocturno\"\n      ],\n      \"lexical_triggers\": [\n        \"antros\",\n        \"bares\",\n        \"noche de fiesta\",\n        \"cocteles\",\n        \"musica en vivo\",\n        \"música en vivo\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [],\n      \"orthographic_variants\": [\n        \"musica\",\n        \"música\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"tranquilidad:fiesta\",\n        \"gastronomia:bebidas\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"gastronomia:mariscos\": {\n      \"concept_id\": \"ont:gastronomia:mariscos\",\n      \"feature_id\": \"gastronomia:mariscos\",\n      \"category\": \"gastronomia\",\n      \"canonical_label\": \"Pescados y Mariscos\",\n      \"canonical_name\": \"Pescados y Mariscos\",\n      \"definition\": \"Gastronomía basada en productos del mar o ríos (pescados, camarones, ceviches, pulpo). 'Pescadores' es trigger y requiere contexto culinario.\",\n      \"synonyms\": [\n        \"mariscos\",\n        \"pescado\",\n        \"camarones\",\n        \"ceviche\",\n        \"pulpo\",\n        \"aguachile\",\n        \"pescados\"\n      ],\n      \"lexical_triggers\": [\n        \"pescadores\",\n        \"coctel de camaron\",\n        \"coctel de camarón\"\n      ],\n      \"context_requirements\": [\n        \"comer\",\n        \"comida\",\n        \"restaurante\",\n        \"platillo\",\n        \"sabor\",\n        \"fresco\",\n        \"preparado\",\n        \"degustar\",\n        \"pescado\",\n        \"mariscos\",\n        \"ceviche\"\n      ],\n      \"exclusions\": [\n        \"pueblo de pescadores\",\n        \"lancha de pescadores\",\n        \"muelle de pescadores\"\n      ],\n      \"orthographic_variants\": [\n        \"mariscos\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"paisaje:costa\",\n        \"paisaje:playa\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"gastronomia:comida_tradicional\": {\n      \"concept_id\": \"ont:gastronomia:comida_tradicional\",\n      \"feature_id\": \"gastronomia:comida_tradicional\",\n      \"category\": \"gastronomia\",\n      \"canonical_label\": \"Comida Tradicional\",\n      \"canonical_name\": \"Comida Tradicional\",\n      \"definition\": \"Platillos emblemáticos de la cocina mexicana regional (moles, barbacoa, antojitos, tamales, enchiladas).\",\n      \"synonyms\": [\n        \"comida tradicional\",\n        \"gastronomia tradicional\",\n        \"gastronomía tradicional\",\n        \"cocina tipica\",\n        \"cocina típica\",\n        \"platillos tipicos\",\n        \"platillos típicos\"\n      ],\n      \"lexical_triggers\": [\n        \"mole\",\n        \"moles\",\n        \"antojitos\",\n        \"barbacoa\",\n        \"tamales\",\n        \"enchiladas\",\n        \"carnitas\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [],\n      \"orthographic_variants\": [\n        \"gastronomia\",\n        \"gastronomía\",\n        \"tipica\",\n        \"típica\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"actividades:historia\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"gastronomia:bebidas\": {\n      \"concept_id\": \"ont:gastronomia:bebidas\",\n      \"feature_id\": \"gastronomia:bebidas\",\n      \"category\": \"gastronomia\",\n      \"canonical_label\": \"Bebidas Tradicionales y Enología\",\n      \"canonical_name\": \"Bebidas Espirituosas y Enología\",\n      \"definition\": \"Bebidas alcohólicas tradicionales mexicanas y enología (tequila, mezcal, pulque, vino, catas).\",\n      \"synonyms\": [\n        \"bebidas tradicionales\",\n        \"bebidas tipicas\",\n        \"bebidas típicas\"\n      ],\n      \"lexical_triggers\": [\n        \"mezcal\",\n        \"mezcales\",\n        \"tequila\",\n        \"pulque\",\n        \"vino\",\n        \"vinos\",\n        \"vinedos\",\n        \"viñedos\",\n        \"cata\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"vino a vernos\",\n        \"vino de visita\",\n        \"vino a tiempo\",\n        \"vino a ver\"\n      ],\n      \"orthographic_variants\": [\n        \"vinedos\",\n        \"viñedos\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"actividades:vida_nocturna\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"gastronomia:cafe\": {\n      \"concept_id\": \"ont:gastronomia:cafe\",\n      \"feature_id\": \"gastronomia:cafe\",\n      \"category\": \"gastronomia\",\n      \"canonical_label\": \"Café y Cafetales\",\n      \"canonical_name\": \"Café y Cafetales\",\n      \"definition\": \"Cultura cafetalera, fincas productoras de café de altura y degustación en cafeterías de especialidad.\",\n      \"synonyms\": [\n        \"cafe\",\n        \"café\",\n        \"cafeteria\",\n        \"cafetería\",\n        \"cafetales\",\n        \"finca cafetalera\"\n      ],\n      \"lexical_triggers\": [\n        \"cosecha de cafe\",\n        \"cosecha de café\",\n        \"grano de cafe\",\n        \"grano de café\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"color cafe\",\n        \"color café\",\n        \"ojos cafe\",\n        \"ojos café\"\n      ],\n      \"orthographic_variants\": [\n        \"cafe\",\n        \"café\",\n        \"cafeteria\",\n        \"cafetería\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"paisaje:montana\",\n        \"clima:templado\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"arquitectura:colonial\": {\n      \"concept_id\": \"ont:arquitectura:colonial\",\n      \"feature_id\": \"arquitectura:colonial\",\n      \"category\": \"arquitectura\",\n      \"canonical_label\": \"Arquitectura Colonial\",\n      \"canonical_name\": \"Arquitectura Colonial\",\n      \"definition\": \"Edificaciones virreinales (siglos XVI-XIX), templos, conventos, casonas y plazas de armas. 'Quiosco' es trigger contextual y no sinónimo.\",\n      \"synonyms\": [\n        \"colonial\",\n        \"arquitectura colonial\",\n        \"virreinal\",\n        \"casonas coloniales\",\n        \"iglesia colonial\",\n        \"estilo colonial\"\n      ],\n      \"lexical_triggers\": [\n        \"convento\",\n        \"calles empedradas\",\n        \"quiosco\"\n      ],\n      \"context_requirements\": [\n        \"colonial\",\n        \"virreinal\",\n        \"plaza\",\n        \"centro\",\n        \"historico\",\n        \"histórico\",\n        \"casonas\",\n        \"parroquia\",\n        \"iglesia\",\n        \"arquitectura\"\n      ],\n      \"exclusions\": [\n        \"quiosco de revistas\",\n        \"quiosco de periodicos\",\n        \"quiosco de periódicos\",\n        \"quiosco interactivo\",\n        \"quiosco digital\"\n      ],\n      \"orthographic_variants\": [\n        \"colonial\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"actividades:historia\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"arquitectura:prehispanica\": {\n      \"concept_id\": \"ont:arquitectura:prehispanica\",\n      \"feature_id\": \"arquitectura:prehispanica\",\n      \"category\": \"arquitectura\",\n      \"canonical_label\": \"Arquitectura Prehispánica\",\n      \"canonical_name\": \"Arquitectura Prehispánica\",\n      \"definition\": \"Estructuras monumentales construidas por civilizaciones mesoamericanas previas a la conquista.\",\n      \"synonyms\": [\n        \"prehispanica\",\n        \"prehispánica\",\n        \"arquitectura prehispanica\",\n        \"arquitectura prehispánica\",\n        \"construcciones indigenas\",\n        \"construcciones indígenas\"\n      ],\n      \"lexical_triggers\": [\n        \"mesoamericano\",\n        \"mayas\",\n        \"teotihuacano\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [],\n      \"orthographic_variants\": [\n        \"prehispanica\",\n        \"prehispánica\",\n        \"indigenas\",\n        \"indígenas\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"actividades:arqueologia\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"arquitectura:rustica\": {\n      \"concept_id\": \"ont:arquitectura:rustica\",\n      \"feature_id\": \"arquitectura:rustica\",\n      \"category\": \"arquitectura\",\n      \"canonical_label\": \"Arquitectura Rústica / Vernácula\",\n      \"canonical_name\": \"Arquitectura Rústica / Vernácula\",\n      \"definition\": \"Construcciones tradicionales de pueblo basadas en materiales autóctonos como adobe, teja roja, madera y piedra.\",\n      \"synonyms\": [\n        \"rustica\",\n        \"rústica\",\n        \"rustico\",\n        \"rústico\",\n        \"arquitectura vernacula\",\n        \"arquitectura vernácula\"\n      ],\n      \"lexical_triggers\": [\n        \"adobe\",\n        \"teja\",\n        \"cabañas de madera\",\n        \"madera y piedra\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [],\n      \"orthographic_variants\": [\n        \"rustica\",\n        \"rústica\",\n        \"vernacula\",\n        \"vernácula\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"paisaje:bosque\",\n        \"paisaje:montana\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"arquitectura:minera\": {\n      \"concept_id\": \"ont:arquitectura:minera\",\n      \"feature_id\": \"arquitectura:minera\",\n      \"category\": \"arquitectura\",\n      \"canonical_label\": \"Arquitectura Minera\",\n      \"canonical_name\": \"Arquitectura Minera\",\n      \"definition\": \"Instalaciones, haciendas de beneficio, bocaminas, tiros y fisonomía urbana propia de enclaves mineros.\",\n      \"synonyms\": [\n        \"arquitectura minera\",\n        \"pueblo minero\",\n        \"antiguo mineral\"\n      ],\n      \"lexical_triggers\": [\n        \"minera\",\n        \"minero\",\n        \"minas\",\n        \"mina historica\",\n        \"mina histórica\",\n        \"tiros de mina\",\n        \"hacienda de beneficio\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"campo minado\"\n      ],\n      \"orthographic_variants\": [\n        \"historica\",\n        \"histórica\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"actividades:historia\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"tranquilidad:ambiente_apacible\": {\n      \"concept_id\": \"ont:tranquilidad:ambiente_apacible\",\n      \"feature_id\": \"tranquilidad:ambiente_apacible\",\n      \"category\": \"tranquilidad\",\n      \"canonical_label\": \"Ambiente Apacible\",\n      \"canonical_name\": \"Ambiente Apacible\",\n      \"definition\": \"Atmósfera serena, calma sonora, ritmo de vida pausado y ausencia de bullicio o congestión urbana.\",\n      \"synonyms\": [\n        \"apacible\",\n        \"silencioso\",\n        \"calma\",\n        \"serenidad\",\n        \"sin prisas\",\n        \"pueblo tranquilo\",\n        \"ambiente tranquilo\",\n        \"tranquilo\",\n        \"tranquila\",\n        \"tranquilos\",\n        \"tranquilas\"\n      ],\n      \"lexical_triggers\": [\n        \"paz mental\",\n        \"remanso de paz\",\n        \"sin ruido\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"en calma chicha\"\n      ],\n      \"orthographic_variants\": [\n        \"apacible\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"actividades:descanso\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"tranquilidad:concurrido\": {\n      \"concept_id\": \"ont:tranquilidad:concurrido\",\n      \"feature_id\": \"tranquilidad:concurrido\",\n      \"category\": \"tranquilidad\",\n      \"canonical_label\": \"Concurrido / Bullicioso\",\n      \"canonical_name\": \"Concurrido / Bullicioso\",\n      \"definition\": \"Alta densidad de visitantes, dinamismo social activo y afluencia constante en calles y atracciones.\",\n      \"synonyms\": [\n        \"concurrido\",\n        \"concurrida\",\n        \"multitud\",\n        \"lleno de gente\",\n        \"muy visitado\",\n        \"bullicioso\"\n      ],\n      \"lexical_triggers\": [\n        \"aglomeracion\",\n        \"aglomeración\",\n        \"saturado\",\n        \"mucha gente\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [],\n      \"orthographic_variants\": [\n        \"concurrido\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"tranquilidad:fiesta\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"tranquilidad:fiesta\": {\n      \"concept_id\": \"ont:tranquilidad:fiesta\",\n      \"feature_id\": \"tranquilidad:fiesta\",\n      \"category\": \"tranquilidad\",\n      \"canonical_label\": \"Ambiente Festivo\",\n      \"canonical_name\": \"Ambiente Festivo\",\n      \"definition\": \"Celebraciones culturales, ferias patronales, carnavales y festividades tradicionales. Se diferencia rigurosamente de quejas por ruido molesto.\",\n      \"synonyms\": [\n        \"ambiente festivo\",\n        \"festividad\",\n        \"feria\",\n        \"carnaval\",\n        \"celebracion\",\n        \"celebración\",\n        \"fiestas patronales\"\n      ],\n      \"lexical_triggers\": [\n        \"fiesta\",\n        \"mariachi\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [\n        \"ruido de fiesta no dejaba\",\n        \"ruido de la fiesta no dejaba\",\n        \"mucho ruido de fiesta\",\n        \"escandalo de fiesta\",\n        \"escándalo de fiesta\",\n        \"fiesta de borrachos\",\n        \"arruino la fiesta\",\n        \"arruinó la fiesta\"\n      ],\n      \"orthographic_variants\": [\n        \"celebracion\",\n        \"celebración\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"actividades:vida_nocturna\",\n        \"tranquilidad:concurrido\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"accesibilidad:caminable\": {\n      \"concept_id\": \"ont:accesibilidad:caminable\",\n      \"feature_id\": \"accesibilidad:caminable\",\n      \"category\": \"accesibilidad\",\n      \"canonical_label\": \"Caminable / Peatonal\",\n      \"canonical_name\": \"Caminable / Peatonal\",\n      \"definition\": \"Trazado urbano compacto que permite recorrer las atracciones a pie cómodamente sin requerir vehículo.\",\n      \"synonyms\": [\n        \"caminable\",\n        \"recorrer a pie\",\n        \"calles peatonales\",\n        \"peatonal\",\n        \"todo queda cerca\"\n      ],\n      \"lexical_triggers\": [\n        \"a pie\"\n      ],\n      \"context_requirements\": [\n        \"caminar\",\n        \"recorrer\",\n        \"distancias\",\n        \"pueblo\",\n        \"centro\",\n        \"calles\",\n        \"cerca\",\n        \"llegar\"\n      ],\n      \"exclusions\": [\n        \"al pie de la letra\",\n        \"al pie de la montaña\",\n        \"al pie del volcan\",\n        \"al pie del volcán\"\n      ],\n      \"orthographic_variants\": [\n        \"caminable\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"accesibilidad:centrico\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"accesibilidad:centrico\": {\n      \"concept_id\": \"ont:accesibilidad:centrico\",\n      \"feature_id\": \"accesibilidad:centrico\",\n      \"category\": \"accesibilidad\",\n      \"canonical_label\": \"Céntrico\",\n      \"canonical_name\": \"Céntrico\",\n      \"definition\": \"Ubicación en el núcleo central del poblado, adyacente a la plaza principal, zócalo o parroquia.\",\n      \"synonyms\": [\n        \"centrico\",\n        \"céntrico\",\n        \"en el centro\",\n        \"cerca del centro\",\n        \"cerca de la plaza\"\n      ],\n      \"lexical_triggers\": [\n        \"zocalo\",\n        \"zócalo\",\n        \"plaza central\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [],\n      \"orthographic_variants\": [\n        \"centrico\",\n        \"céntrico\",\n        \"zocalo\",\n        \"zócalo\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"accesibilidad:caminable\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"accesibilidad:lejano\": {\n      \"concept_id\": \"ont:accesibilidad:lejano\",\n      \"feature_id\": \"accesibilidad:lejano\",\n      \"category\": \"accesibilidad\",\n      \"canonical_label\": \"Distante / Difícil Acceso\",\n      \"canonical_name\": \"Distante / Difícil Acceso\",\n      \"definition\": \"Destinos o atracciones retirados de vías troncales, caminos de terracería o trayectos prolongados.\",\n      \"synonyms\": [\n        \"lejano\",\n        \"alejado\",\n        \"dificil acceso\",\n        \"difícil acceso\",\n        \"distante\",\n        \"retirado\"\n      ],\n      \"lexical_triggers\": [\n        \"terraceria\",\n        \"terracería\",\n        \"camino de terraceria\",\n        \"camino de terracería\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [],\n      \"orthographic_variants\": [\n        \"dificil\",\n        \"difícil\",\n        \"terraceria\",\n        \"terracería\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"accesibilidad:vehiculo_necesario\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"accesibilidad:vehiculo_necesario\": {\n      \"concept_id\": \"ont:accesibilidad:vehiculo_necesario\",\n      \"feature_id\": \"accesibilidad:vehiculo_necesario\",\n      \"category\": \"accesibilidad\",\n      \"canonical_label\": \"Vehículo Indispensable\",\n      \"canonical_name\": \"Vehículo Indispensable\",\n      \"definition\": \"Necesidad de contar con automóvil particular, taxi o vehículo todoterreno para llegar a los puntos de interés.\",\n      \"synonyms\": [\n        \"carro necesario\",\n        \"coche indispensable\",\n        \"vehiculo necesario\",\n        \"vehículo necesario\",\n        \"transporte particular\"\n      ],\n      \"lexical_triggers\": [\n        \"necesitas coche\",\n        \"necesitas carro\",\n        \"llevar auto\",\n        \"solo en auto\",\n        \"sólo en auto\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [],\n      \"orthographic_variants\": [\n        \"vehiculo\",\n        \"vehículo\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"accesibilidad:lejano\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    },\n    \"accesibilidad:ferry\": {\n      \"concept_id\": \"ont:accesibilidad:ferry\",\n      \"feature_id\": \"accesibilidad:ferry\",\n      \"category\": \"accesibilidad\",\n      \"canonical_label\": \"Transporte Acuático / Ferry\",\n      \"canonical_name\": \"Transporte Marítimo / Ferry\",\n      \"definition\": \"Acceso marítimo, insular o lacustre que requiere transbordo regular en ferry, transbordador o embarcación de transporte público.\",\n      \"synonyms\": [\n        \"ferry\",\n        \"ferris\",\n        \"transbordador\",\n        \"transbordadores\"\n      ],\n      \"lexical_triggers\": [\n        \"lancha\",\n        \"lanchas\",\n        \"barco\",\n        \"barcos\",\n        \"embarcacion\",\n        \"embarcación\",\n        \"embarcaciones\"\n      ],\n      \"context_requirements\": [\n        \"cruzar\",\n        \"traslado\",\n        \"llegar\",\n        \"muelle\",\n        \"terminal\",\n        \"transporte\",\n        \"isla\",\n        \"puerto\",\n        \"abordar\",\n        \"boleto\"\n      ],\n      \"exclusions\": [\n        \"paseo en lancha\",\n        \"tour en barco\",\n        \"paseo en barco\"\n      ],\n      \"orthographic_variants\": [\n        \"embarcacion\",\n        \"embarcación\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [\n        \"paisaje:costa\",\n        \"paisaje:playa\"\n      ],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v1\"\n      ],\n      \"validation_status\": \"core_production\"\n    }\n  },\n  \"candidate_extensions\": {\n    \"paisaje:lago\": {\n      \"concept_id\": \"ont:paisaje:lago\",\n      \"feature_id\": \"paisaje:lago\",\n      \"category\": \"paisaje\",\n      \"canonical_label\": \"Lago / Laguna\",\n      \"canonical_name\": \"Lago / Laguna\",\n      \"definition\": \"Cuerpo de agua dulce superficial de gran extensión (e.g., Pátzcuaro, Chapala, Valle de Bravo, Bacalar).\",\n      \"synonyms\": [\n        \"lago\",\n        \"laguna\",\n        \"ribera del lago\",\n        \"embarcadero lacustre\"\n      ],\n      \"lexical_triggers\": [\n        \"cuerpo de agua\",\n        \"isla en el lago\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [],\n      \"orthographic_variants\": [\n        \"lago\",\n        \"laguna\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v2\",\n        \"topic_model_v1\"\n      ],\n      \"validation_status\": \"candidate_extension\"\n    },\n    \"actividades:artesanias\": {\n      \"concept_id\": \"ont:actividades:artesanias\",\n      \"feature_id\": \"actividades:artesanias\",\n      \"category\": \"actividades\",\n      \"canonical_label\": \"Artesanías y Talleres\",\n      \"canonical_name\": \"Artesanías y Talleres\",\n      \"definition\": \"Adquisición o apreciación de arte popular tradicional (cerámica, barro, rebozos, cobre martillado).\",\n      \"synonyms\": [\n        \"artesanias\",\n        \"artesanías\",\n        \"artesanal\",\n        \"alfareria\",\n        \"alfarería\",\n        \"talleres artesanales\",\n        \"mercado de artesanias\",\n        \"mercado de artesanías\"\n      ],\n      \"lexical_triggers\": [\n        \"artesanos\",\n        \"barro negro\",\n        \"cobre martillado\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [],\n      \"orthographic_variants\": [\n        \"artesanias\",\n        \"artesanías\"\n      ],\n      \"parent_concept\": null,\n      \"related_concepts\": [],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v2\",\n        \"topic_model_v1\"\n      ],\n      \"validation_status\": \"candidate_extension\"\n    },\n    \"gastronomia:dulces_tipicos\": {\n      \"concept_id\": \"ont:gastronomia:dulces_tipicos\",\n      \"feature_id\": \"gastronomia:dulces_tipicos\",\n      \"category\": \"gastronomia\",\n      \"canonical_label\": \"Dulces Típicos y Confitería\",\n      \"canonical_name\": \"Dulces Típicos y Confitería\",\n      \"definition\": \"Confitería regional tradicional (ates, glorias, cajeta, nieves artesanales, cocadas).\",\n      \"synonyms\": [\n        \"dulces tipicos\",\n        \"dulces típicos\",\n        \"dulces regionales\",\n        \"cajeta\",\n        \"ates\",\n        \"nieve artesanal\"\n      ],\n      \"lexical_triggers\": [\n        \"dulceria tradicional\",\n        \"dulcería tradicional\"\n      ],\n      \"context_requirements\": [],\n      \"exclusions\": [],\n      \"orthographic_variants\": [\n        \"tipicos\",\n        \"típicos\"\n      ],\n      \"parent_concept\": \"gastronomia:comida_tradicional\",\n      \"related_concepts\": [],\n      \"compatible_extraction_methods\": [\n        \"rule_vocabulary_v2\",\n        \"topic_model_v1\"\n      ],\n      \"validation_status\": \"candidate_extension\"\n    }\n  },\n  \"relations\": {\n    \"HAS_FEATURE\": {\n      \"relation_id\": \"rel:HAS_FEATURE\",\n      \"domain\": \"Destination\",\n      \"range\": \"Feature\",\n      \"multiplicity\": \"1..*\",\n      \"description\": \"Vincula un Pueblo Mágico con una característica evaluada mediante sus métricas de prevalencia, score bayesiano y nivel de soporte.\"\n    },\n    \"SUPPORTED_BY\": {\n      \"relation_id\": \"rel:SUPPORTED_BY\",\n      \"domain\": \"Feature\",\n      \"range\": \"Evidence\",\n      \"multiplicity\": \"0..5\",\n      \"description\": \"Asocia una característica en un destino específico con hasta 5 citas textuales representativas para justificación explicable.\"\n    },\n    \"DERIVED_FROM\": {\n      \"relation_id\": \"rel:DERIVED_FROM\",\n      \"domain\": \"Evidence\",\n      \"range\": \"Review\",\n      \"multiplicity\": \"1..1\",\n      \"description\": \"Trazabilidad formal de cada cita hacia el registro original en el corpus limpio mediante doc_id.\"\n    },\n    \"BROADER_THAN\": {\n      \"relation_id\": \"rel:BROADER_THAN\",\n      \"domain\": \"Feature\",\n      \"range\": \"Feature\",\n      \"multiplicity\": \"0..*\",\n      \"is_acyclic\": true,\n      \"description\": \"Relación taxonómica jerárquica dirigida que indica que un concepto es más amplio o engloba a otro (e.g., costa -> playa).\"\n    },\n    \"RELATED_TO\": {\n      \"relation_id\": \"rel:RELATED_TO\",\n      \"domain\": \"Feature\",\n      \"range\": \"Feature\",\n      \"multiplicity\": \"0..*\",\n      \"is_symmetric\": true,\n      \"description\": \"Asociación temática horizontal no jerárquica entre características complementarias o afines.\"\n    },\n    \"BELONGS_TO_CATEGORY\": {\n      \"relation_id\": \"rel:BELONGS_TO_CATEGORY\",\n      \"domain\": \"Feature\",\n      \"range\": \"FeatureCategory\",\n      \"multiplicity\": \"1..1\",\n      \"description\": \"Asigna cada característica turística a su categoría semántica superior.\"\n    },\n    \"LOCATED_IN_REGION\": {\n      \"relation_id\": \"rel:LOCATED_IN_REGION\",\n      \"domain\": \"Destination\",\n      \"range\": \"Region\",\n      \"multiplicity\": \"1..1\",\n      \"description\": \"Ubica geográficamente cada Pueblo Mágico en una de las 19 entidades federativas oficiales.\"\n    },\n    \"HAS_ESTABLISHMENT_TYPE\": {\n      \"relation_id\": \"rel:HAS_ESTABLISHMENT_TYPE\",\n      \"domain\": \"Review\",\n      \"range\": \"EstablishmentType\",\n      \"multiplicity\": \"1..1\",\n      \"description\": \"Clasifica la reseña turística según el tipo de establecimiento evaluado.\"\n    }\n  },\n  \"assertion_taxonomy\": {\n    \"affirmed\": {\n      \"assertion_id\": \"affirmed\",\n      \"display_name\": \"Afirmación Positiva\",\n      \"definition\": \"El autor confirma la existencia, disfrute o presencia del atributo en el destino (e.g., 'playas hermosas', 'excelente clima fresco').\",\n      \"impact\": \"Incrementa el conteo de menciones afirmativas (M_aff) para el cálculo de prevalencia.\"\n    },\n    \"negated\": {\n      \"assertion_id\": \"negated\",\n      \"display_name\": \"Negación Explícita\",\n      \"definition\": \"El autor declara la ausencia, lejanía o inexistencia del atributo (e.g., 'no hay playas cerca', 'carece de vida nocturna').\",\n      \"impact\": \"Incrementa el conteo de menciones negativas (M_neg) para el cálculo de prevalencia de contradicción.\"\n    },\n    \"ambiguous\": {\n      \"assertion_id\": \"ambiguous\",\n      \"display_name\": \"Contexto Ambiguo o Hipotético\",\n      \"definition\": \"El atributo se menciona en modo condicional, hipotético, deseo o duda (e.g., 'sería genial si hubiera playa', 'quizás haya un cenote'), o se observan afirmaciones y negaciones encontradas en la misma reseña.\",\n      \"impact\": \"Incrementa el conteo ambiguo (M_amb) sin sesgar las prevalencias directas ni generar contradicción.\"\n    }\n  },\n  \"epistemic_uncertainty_policy\": {\n    \"supported\": {\n      \"status_id\": \"supported\",\n      \"criteria\": \"M_aff >= 3 y affirmative_prevalence >= 0.005\",\n      \"description\": \"Evidencia estadística y empírica suficiente para validar la presencia de la característica en el Pueblo Mágico.\",\n      \"adjusted_score_behavior\": \"Valor numérico suavizado bayesianamente en el intervalo [0.0, 1.0].\"\n    },\n    \"low_support\": {\n      \"status_id\": \"low_support\",\n      \"criteria\": \"M_aff >= 1 pero (M_aff < 3 o affirmative_prevalence < 0.005)\",\n      \"description\": \"Menciones aisladas que sugieren presencia potencial pero sin suficiente masa crítica estadística.\",\n      \"adjusted_score_behavior\": \"Valor numérico suavizado bayesianamente, señalizado para advertencia de baja certeza.\"\n    },\n    \"unknown\": {\n      \"status_id\": \"unknown\",\n      \"criteria\": \"M_aff == 0\",\n      \"description\": \"Ausencia de menciones afirmativas en el corpus de reseñas depuradas.\",\n      \"adjusted_score_behavior\": \"Valor estrictamente nulo (null / NaN). No equivale a negación; refleja desconocimiento epistémico.\"\n    }\n  }\n}\n",
+    "pipeline/preprocessing/documents/town_map.py": "#Mapeo oficial y resolución de pueblos mágicos\nimport pandas as pd\n\n# Mapeo manual verificado de los 40 pueblos a nombres oficiales con acentos\nOFFICIAL_TOWN_NAMES = {\n    \"Ajijic\": \"Ajijic\",\n    \"Atlixco\": \"Atlixco\",\n    \"Bacalar\": \"Bacalar\",\n    \"Bernal\": \"Bernal\",\n    \"Chiapa_de_Corzo\": \"Chiapa de Corzo\",\n    \"Cholula\": \"Cholula\",\n    \"Coatepec\": \"Coatepec\",\n    \"Creel\": \"Creel\",\n    \"Cuatro_Cienegas\": \"Cuatro Ciénegas\",\n    \"Cuetzalan\": \"Cuetzalan\",\n    \"Dolores_Hidalgo\": \"Dolores Hidalgo\",\n    \"Huasca_de_Ocampo\": \"Huasca de Ocampo\",\n    \"Isla_Mujeres\": \"Isla Mujeres\",\n    \"Ixtapan_de_la_Sal\": \"Ixtapan de la Sal\",\n    \"Izamal\": \"Izamal\",\n    \"Loreto\": \"Loreto\",\n    \"Malinalco\": \"Malinalco\",\n    \"Mazunte\": \"Mazunte\",\n    \"Metepec\": \"Metepec\",\n    \"Orizaba\": \"Orizaba\",\n    \"Palenque\": \"Palenque\",\n    \"Parras\": \"Parras de la Fuente\",\n    \"Patzcuaro\": \"Pátzcuaro\",\n    \"Real_de_Catorce\": \"Real de Catorce\",\n    \"San_Cristobal_de_las_Casas\": \"San Cristóbal de las Casas\",\n    \"Sayulita\": \"Sayulita\",\n    \"Tapalpa\": \"Tapalpa\",\n    \"Taxco\": \"Taxco\",\n    \"Teotihuacan\": \"Teotihuacán\",\n    \"Tepotzotlan\": \"Tepotzotlán\",\n    \"Tepoztlan\": \"Tepoztlán\",\n    \"Tequila\": \"Tequila\",\n    \"Tequisquiapan\": \"Tequisquiapan\",\n    \"Tlaquepaque\": \"Tlaquepaque\",\n    \"TodosSantos\": \"Todos Santos\",\n    \"Tulum\": \"Tulum\",\n    \"Valladolid\": \"Valladolid\",\n    \"Valle_de_Bravo\": \"Valle de Bravo\",\n    \"Xilitla\": \"Xilitla\",\n    \"Zacatlan\": \"Zacatlán\",\n}\n\n# Mapeo de regiones a nombres legibles en español con acentos oficiales\nREGION_MAP_ES = {\n    \"Baja_CaliforniaSur\": \"Baja California Sur\",\n    \"Chiapas\": \"Chiapas\",\n    \"Chihuahua\": \"Chihuahua\",\n    \"Coahuila\": \"Coahuila\",\n    \"Estado_de_Mexico\": \"Estado de México\",\n    \"Guanajuato\": \"Guanajuato\",\n    \"Guerrero\": \"Guerrero\",\n    \"Hidalgo\": \"Hidalgo\",\n    \"Jalisco\": \"Jalisco\",\n    \"Michoacan\": \"Michoacán\",\n    \"Morelos\": \"Morelos\",\n    \"Nayarit\": \"Nayarit\",\n    \"Oaxaca\": \"Oaxaca\",\n    \"Puebla\": \"Puebla\",\n    \"Queretaro\": \"Querétaro\",\n    \"QuintanaRoo\": \"Quintana Roo\",\n    \"San_Luis_Potosi\": \"San Luis Potosí\",\n    \"Veracruz\": \"Veracruz\",\n    \"Yucatan\": \"Yucatán\",\n}\n\n\n# Catálogo oficial exhaustivo de asignación de región/estado para los 40 Pueblos Mágicos\nOFFICIAL_TOWN_REGIONS = {\n    \"Ajijic\": \"Jalisco\",\n    \"Atlixco\": \"Puebla\",\n    \"Bacalar\": \"QuintanaRoo\",\n    \"Bernal\": \"Queretaro\",\n    \"Chiapa_de_Corzo\": \"Chiapas\",\n    \"Cholula\": \"Puebla\",\n    \"Coatepec\": \"Veracruz\",\n    \"Creel\": \"Chihuahua\",\n    \"Cuatro_Cienegas\": \"Coahuila\",\n    \"Cuetzalan\": \"Puebla\",\n    \"Dolores_Hidalgo\": \"Guanajuato\",\n    \"Huasca_de_Ocampo\": \"Hidalgo\",\n    \"Isla_Mujeres\": \"QuintanaRoo\",\n    \"Ixtapan_de_la_Sal\": \"Estado_de_Mexico\",\n    \"Izamal\": \"Yucatan\",\n    \"Loreto\": \"Baja_CaliforniaSur\",\n    \"Malinalco\": \"Estado_de_Mexico\",\n    \"Mazunte\": \"Oaxaca\",\n    \"Metepec\": \"Estado_de_Mexico\",\n    \"Orizaba\": \"Veracruz\",\n    \"Palenque\": \"Chiapas\",\n    \"Parras\": \"Coahuila\",\n    \"Patzcuaro\": \"Michoacan\",\n    \"Real_de_Catorce\": \"San_Luis_Potosi\",\n    \"San_Cristobal_de_las_Casas\": \"Chiapas\",\n    \"Sayulita\": \"Nayarit\",\n    \"Tapalpa\": \"Jalisco\",\n    \"Taxco\": \"Guerrero\",\n    \"Teotihuacan\": \"Estado_de_Mexico\",\n    \"Tepotzotlan\": \"Estado_de_Mexico\",\n    \"Tepoztlan\": \"Morelos\",\n    \"Tequila\": \"Jalisco\",\n    \"Tequisquiapan\": \"Queretaro\",\n    \"Tlaquepaque\": \"Jalisco\",\n    \"TodosSantos\": \"Baja_CaliforniaSur\",\n    \"Tulum\": \"QuintanaRoo\",\n    \"Valladolid\": \"Yucatan\",\n    \"Valle_de_Bravo\": \"Estado_de_Mexico\",\n    \"Xilitla\": \"San_Luis_Potosi\",\n    \"Zacatlan\": \"Puebla\",\n}\n\n\ndef build_town_map(df: pd.DataFrame) -> pd.DataFrame:\n    # Agrupa pueblos sobre los registros 'kept' y valida que existan los 40\n    records = []\n    grouped = df.groupby(\"Town\")\n\n    for town_id, group in grouped:\n        n_docs = len(group)\n        town_id_str = str(town_id)\n        town_name = OFFICIAL_TOWN_NAMES.get(town_id_str)\n        if not town_name:\n            raise ValueError(f\"Pueblo no mapeado: '{town_id_str}'\")\n\n        expected_region = OFFICIAL_TOWN_REGIONS.get(town_id_str)\n        if not expected_region:\n            raise ValueError(f\"Región oficial no mapeada para el pueblo: '{town_id_str}'\")\n\n        reg_counts = group[\"Region\"].value_counts()\n        is_ambiguous = len(reg_counts) > 1 or (not reg_counts.empty and str(reg_counts.index[0]) != expected_region)\n        top_region = expected_region\n        region_name = REGION_MAP_ES.get(top_region, top_region)\n        records.append(\n            {\n                \"town_id\": town_id_str,\n                \"town_name\": town_name,\n                \"region\": top_region,\n                \"region_name\": region_name,\n                \"n_docs\": int(n_docs),\n                \"region_ambiguous\": bool(is_ambiguous),\n            }\n        )\n\n    df_map = pd.DataFrame(records).sort_values(\"town_id\").reset_index(drop=True)\n    if len(df_map) != 40:\n        raise ValueError(\n            f\"Se esperaban exactamente 40 pueblos, encontrados: {len(df_map)}\"\n        )\n\n    return df_map\n",
+    "experiments/llm02_graph_evaluation.py": "\"\"\"Oráculos de casos fijos, separados de la validación de producción.\"\"\"\nfrom collections import Counter\nimport re\n\nfrom backend.interpretation.query_graph import validate_graph\nfrom pipeline.preprocessing.documents.town_map import OFFICIAL_TOWN_NAMES\nfrom backend.interpretation.text import locate_span\nfrom backend.interpretation.segmentation import validate_segmentation\n\n\ndef materialize_graph(case):\n    nodes = [{\"id\": f\"n{i}\", \"kind\": n[0], \"text\": n[1],\n              \"evidence\": n[2] if len(n) > 2 else n[1],\n              \"occurrence\": n[3] if len(n) > 3 else 0}\n             for i, n in enumerate(case[\"nodes\"])]\n    return {\"nodes\": nodes, \"edges\": [\n        {\"relation\": e[0], \"source\": f\"n{e[1]}\", \"target\": f\"n{e[2]}\", \"evidence\": e[3]}\n        for e in case[\"edges\"]]}\n\n\ndef compare_graph(case, graph):\n    checked = validate_graph(graph, case[\"query\"])\n    if not checked[\"valid\"]:\n        return checked[\"errors\"]\n    expected = materialize_graph(case)\n    identity = lambda n: (n[\"kind\"], n[\"text\"], n[\"occurrence\"])\n    nodes = {n[\"id\"]: identity(n) for n in graph[\"nodes\"]}\n    gold_nodes = {n[\"id\"]: identity(n) for n in expected[\"nodes\"]}\n    errors = []\n    if Counter(nodes.values()) != Counter(gold_nodes.values()):\n        errors.append({\"dimension\": \"extraction\", \"message\": \"Nodos/funciones/apariciones distintos del grafo esperado\"})\n    actual_edges = Counter((e[\"relation\"], nodes[e[\"source\"]], nodes[e[\"target\"]]) for e in graph[\"edges\"])\n    expected_edges = Counter((e[\"relation\"], gold_nodes[e[\"source\"]], gold_nodes[e[\"target\"]]) for e in expected[\"edges\"])\n    if actual_edges != expected_edges:\n        errors.append({\"dimension\": \"scope\", \"message\": \"Relaciones o alcance distintos del grafo esperado\"})\n    return errors\n\n\ndef compare_contract(case, result):\n    errors = []\n    expected = case[\"expected\"]\n    if result[\"status\"] != expected[\"status\"]:\n        errors.append({\"dimension\": \"status\", \"message\": f\"Esperado {expected['status']}, recibido {result['status']}\"})\n    contract = result.get(\"contract\")\n    if contract is None:\n        return errors + [{\"dimension\": \"contract\", \"message\": \"No se produjo contrato\"}]\n    actual = Counter((f\"{p['category']}:{p['attribute']}\", p[\"polarity\"], p[\"requirement\"], p[\"original_text\"])\n                     for p in contract[\"preferences\"])\n    if actual != Counter(tuple(p) for p in expected.get(\"preferences\", [])):\n        errors.append({\"dimension\": \"normalization\", \"message\": f\"Preferencias distintas: {list(actual.elements())}\"})\n    if any(p[\"weight\"] != 1.0 for p in contract[\"preferences\"]):\n        errors.append({\"dimension\": \"normalization\", \"message\": \"Peso distinto del valor por defecto especificado\"})\n    regions = Counter((x[\"region\"], x[\"requirement\"]) for x in contract[\"locations\"])\n    if regions != Counter(tuple(x) for x in expected.get(\"regions\", [])):\n        errors.append({\"dimension\": \"normalization\", \"message\": \"Ubicaciones diferentes\"})\n    ids = {town: f\"dest_{i:03d}\" for i, town in enumerate(sorted(OFFICIAL_TOWN_NAMES), 1)}\n    if Counter(x[\"destination_id\"] for x in contract[\"excluded_destinations\"]) != Counter(ids[x] for x in expected.get(\"excluded\", [])):\n        errors.append({\"dimension\": \"normalization\", \"message\": \"Exclusiones diferentes\"})\n    actual_unresolved = [x[\"original_text\"] for x in contract[\"unresolved\"]]\n    anchors = expected.get(\"unresolved\", [])\n    if (any(not any(anchor in x for x in actual_unresolved) for anchor in anchors)\n            or any(not any(anchor in x for anchor in anchors) for x in actual_unresolved)):\n        errors.append({\"dimension\": \"unresolved\", \"message\": f\"No resueltos diferentes: {actual_unresolved}\"})\n    if contract[\"original_query\"] != case[\"query\"]:\n        errors.append({\"dimension\": \"literalness\", \"message\": \"Consulta original alterada\"})\n    return errors\n\n\ndef graph_as_lists(graph):\n    \"\"\"Proyección diagnóstica común; el grafo original nunca se modifica.\n\n    La métrica común no cuenta apariciones repetidas. El oráculo de grafo sí.\n    Las relaciones near/in se evalúan separadamente, no se descartan del registro.\n    \"\"\"\n    data = {k: [] for k in (\"busca\", \"evita\", \"excluye_destinos\", \"ubicaciones\", \"no_resueltas\", \"senales\")}\n    nodes = {n[\"id\"]: n for n in graph[\"nodes\"]}\n    keys = {\"want\": \"busca\", \"avoid\": \"evita\", \"exclude\": \"excluye_destinos\", \"location\": \"ubicaciones\"}\n    for n in graph[\"nodes\"]:\n        if n[\"kind\"] in keys:\n            text = n[\"evidence\"] if n[\"kind\"] == \"avoid\" else n[\"text\"]\n            if text not in data[keys[n[\"kind\"]]]:\n                data[keys[n[\"kind\"]]].append(text)\n        elif n[\"kind\"] == \"unresolved\":\n            data[\"no_resueltas\"].append({\"texto\": n[\"text\"], \"razon\": \"No resuelto\"})\n    for edge in graph[\"edges\"]:\n        if edge[\"relation\"] == \"modifies\":\n            source, target = nodes[edge[\"source\"]], nodes[edge[\"target\"]]\n            data[\"senales\"].append({\"texto\": source[\"text\"],\n                \"preferencia\": target[\"evidence\"] if target[\"kind\"] == \"avoid\" else target[\"text\"],\n                \"tipo\": {\"mandatory\": \"obligatoriedad\", \"flexible\": \"flexibilidad\", \"priority\": \"importancia\"}[source[\"kind\"]]})\n    return data\n\n\ndef expected_lists(case):\n    data = graph_as_lists(materialize_graph(case))\n    return {**data, \"no_resueltas\": [x[\"texto\"] for x in data[\"no_resueltas\"]]}\n\n\ndef lists_as_graph(query, data):\n    \"\"\"Adaptador experimental conservador para comparar con el normalizador.\n\n    No inventa near/in. Solo retira prefijos explícitos de rechazo para resolver\n    el término, conservando la frase completa como evidencia. Una aparición\n    ambigua no se resuelve arbitrariamente.\n    \"\"\"\n    errors = validate_segmentation(data, query)\n    if errors:\n        raise ValueError(str(errors))\n    graph = {\"nodes\": [], \"edges\": []}\n    original_targets = {}\n    def add(kind, text, evidence):\n        span = locate_span(query, text)\n        node = {\"id\": f\"n{len(graph['nodes'])}\", \"kind\": kind, \"text\": text,\n                \"evidence\": evidence, \"occurrence\": 0}\n        graph[\"nodes\"].append(node)\n        return node, span\n    for key, kind in ((\"busca\", \"want\"), (\"evita\", \"avoid\"), (\"excluye_destinos\", \"exclude\"), (\"ubicaciones\", \"location\")):\n        for text in data[key]:\n            term = re.sub(r\"^(?:no quiero(?: ir a)?|sin|nada de|evitar|evito|no tener|no hubiera)\\s+\", \"\", text, flags=re.IGNORECASE) if kind == \"avoid\" else text\n            original_targets[text] = add(kind, term, text)\n    for item in data[\"no_resueltas\"]:\n        add(\"unresolved\", item[\"texto\"], item[\"texto\"])\n    signals = {}\n    for item in data[\"senales\"]:\n        kind = {\"obligatoriedad\": \"mandatory\", \"flexibilidad\": \"flexible\", \"importancia\": \"priority\"}[item[\"tipo\"]]\n        identity = (kind, item[\"texto\"])\n        if identity not in signals:\n            signals[identity] = add(kind, item[\"texto\"], item[\"texto\"])\n        source, a = signals[identity]\n        target, b = original_targets[item[\"preferencia\"]]\n        graph[\"edges\"].append({\"source\": source[\"id\"], \"target\": target[\"id\"], \"relation\": \"modifies\",\n                               \"evidence\": query[min(a[\"start\"], b[\"start\"]):max(a[\"end\"], b[\"end\"])]})\n    return graph\n\n\ndef compare_relations(case, graph):\n    gold = materialize_graph(case)\n    def relations(g):\n        nodes = {n[\"id\"]: n for n in g[\"nodes\"]}\n        return Counter((e[\"relation\"], nodes[e[\"source\"]][\"text\"], nodes[e[\"target\"]][\"text\"])\n                       for e in g[\"edges\"] if e[\"relation\"] in (\"near\", \"in\"))\n    return [] if relations(gold) == relations(graph) else [{\"dimension\": \"relations\", \"message\": \"Relaciones near/in ausentes o diferentes\"}]\n",
+    "experiments/llm02_prompt_check.py": "\"\"\"Evaluación de #174 con expectativas fijas y registro inmutable por corrida.\"\"\"\nimport argparse\nfrom collections import Counter\nfrom datetime import datetime, timezone\nimport hashlib\nimport json\nfrom pathlib import Path\nimport subprocess\nimport sys\nimport time\nimport urllib.request\n\nROOT = Path(__file__).resolve().parents[1]\nsys.path.insert(0, str(ROOT))\nfrom backend.interpretation import prompts\nfrom backend.interpretation.segmentation import LISTAS, SEGMENTATION_SCHEMA, validate_segmentation\n\nCASES_PATH = ROOT / \"tests/fixtures/llm02_interpretation_cases.json\"\n\n\ndef limpiar(texto):\n    texto = texto.strip()\n    if texto.startswith(\"```\") and texto.endswith(\"```\"):\n        texto = texto.split(\"\\n\", 1)[-1].rsplit(\"```\", 1)[0]\n    return texto.strip()\n\n\ndef evaluar(data, consulta, esperado, *, legacy=False):\n    errors = validate_segmentation(data, consulta, legacy=legacy)\n    if any(e[\"dimension\"] == \"structure\" for e in errors):\n        return errors\n    for key in (*LISTAS, \"no_resueltas\"):\n        actual = [x[\"texto\"] if key == \"no_resueltas\" else x for x in data[key]]\n        actual = [x for x in actual if isinstance(x, str)]\n        anchors = esperado.get(key, [])\n        for anchor in anchors:\n            if not any(anchor in text for text in actual):\n                errors.append({\"dimension\": \"extraction\", \"message\": f\"{key}: falta {anchor!r}\"})\n        # Las expectativas son mínimas, pero no se permite llenar otras listas\n        # ni agregar conceptos ajenos. Se tolera agrupar anclas en un fragmento.\n        for text in actual:\n            if not any(anchor in text or text in anchor for anchor in anchors):\n                errors.append({\"dimension\": \"classification\", \"message\": f\"{key}: inesperado {text!r}\"})\n    expected_signals = esperado.get(\"senales\", [])\n    if legacy:\n        if expected_signals:\n            errors.append({\"dimension\": \"unsupported\", \"message\": \"El prompt inicial no representa señales vinculadas\"})\n        return errors\n    actual = data[\"senales\"]\n    def matches(signal, expected):\n        return (signal.get(\"texto\") == expected[\"texto\"] and signal.get(\"tipo\") == expected[\"tipo\"]\n                and isinstance(signal.get(\"preferencia\"), str)\n                and expected[\"preferencia\"] in signal[\"preferencia\"])\n    for expected in expected_signals:\n        if not any(matches(s, expected) for s in actual):\n            errors.append({\"dimension\": \"signal_scope\", \"message\": f\"Falta señal vinculada: {expected!r}\"})\n    for signal in actual:\n        if not any(matches(signal, s) for s in expected_signals):\n            errors.append({\"dimension\": \"signal_scope\", \"message\": f\"Señal inesperada: {signal!r}\"})\n    return errors\n\n\ndef validar(data, consulta, anclas):\n    \"\"\"Compatibilidad con pruebas iniciales; devuelve mensajes de error.\"\"\"\n    return [e[\"message\"] for e in evaluar(data, consulta, anclas)]\n\n\ndef main():\n    parser = argparse.ArgumentParser()\n    parser.add_argument(\"--modelo\", default=\"qwen2.5:1.5b\")\n    parser.add_argument(\"--url\", default=\"http://localhost:11434/api/chat\")\n    parser.add_argument(\"--format\", action=\"store_true\")\n    parser.add_argument(\"--legacy\", action=\"store_true\", help=\"Solo antes de cambiar el prompt inicial\")\n    parser.add_argument(\"--group\", choices=(\"development\", \"reserved\", \"examples\"), default=\"development\")\n    parser.add_argument(\"--repetitions\", type=int, default=1)\n    parser.add_argument(\"--label\", default=\"check\")\n    parser.add_argument(\"--output-dir\", type=Path, default=ROOT / \"experiments/llm02_outputs\")\n    args = parser.parse_args()\n    if args.repetitions < 1:\n        parser.error(\"repetitions debe ser positivo\")\n    fixture_bytes = CASES_PATH.read_bytes()\n    cases = [c for c in json.loads(fixture_bytes)[\"cases\"] if c[\"group\"] == args.group]\n    if args.group == \"examples\":\n        cases = [{\"id\": f\"e{i}\", \"group\": \"examples\", \"query\": q,\n                  \"expected\": {**{k: d[k] for k in LISTAS},\n                               \"no_resueltas\": [x[\"texto\"] for x in d[\"no_resueltas\"]],\n                               \"senales\": d.get(\"senales\", [])}}\n                 for i, (q, d) in enumerate(prompts.ejemplos_del_prompt(), 1)]\n    timestamp = datetime.now(timezone.utc).strftime(\"%Y%m%dT%H%M%S.%fZ\")\n    run_dir = args.output_dir / f\"{timestamp}-{args.label}\"\n    run_dir.mkdir(parents=True, exist_ok=False)\n    configuration = {\"model\": args.modelo, \"stream\": False, \"keep_alive\": \"15m\",\n                     \"options\": {\"temperature\": 0.0, \"num_ctx\": 8192, \"num_predict\": 512}}\n    if args.format:\n        schema = json.loads(json.dumps(SEGMENTATION_SCHEMA))\n        if args.legacy:\n            schema[\"properties\"].pop(\"senales\")\n            schema[\"required\"].remove(\"senales\")\n        configuration[\"format\"] = schema\n    try:\n        revision = subprocess.check_output([\"git\", \"rev-parse\", \"HEAD\"], cwd=ROOT, text=True).strip()\n    except (OSError, subprocess.CalledProcessError):\n        revision = None\n    metadata = {\"started_at\": timestamp, \"configuration\": configuration, \"legacy\": args.legacy,\n                \"group\": args.group, \"repetitions\": args.repetitions, \"git_revision\": revision,\n                \"fixture_sha256\": hashlib.sha256(fixture_bytes).hexdigest(),\n                \"prompt_source\": Path(prompts.__file__).read_text(),\n                \"evaluator_source\": Path(__file__).read_text(),\n                \"validator_source\": (ROOT / \"backend/interpretation/segmentation.py\").read_text(),\n                \"cases\": cases, \"url\": args.url}\n    metadata[\"prompt_sha256\"] = hashlib.sha256(metadata[\"prompt_source\"].encode()).hexdigest()\n    try:\n        with urllib.request.urlopen(args.url.rsplit(\"/\", 1)[0] + \"/tags\", timeout=10) as response:\n            metadata[\"runtime_models\"] = json.load(response)\n    except (OSError, ValueError) as exc:\n        metadata[\"runtime_models_error\"] = str(exc)\n    (run_dir / \"metadata.json\").write_text(json.dumps(metadata, ensure_ascii=False, indent=2))\n    counts, dimensions = Counter(), Counter()\n    for repetition in range(1, args.repetitions + 1):\n        for case in cases:\n            payload = {**configuration, \"messages\": prompts.build_interpretation_messages(case[\"query\"])}\n            record = {\"case\": case, \"repetition\": repetition, \"request\": payload}\n            start = time.monotonic()\n            raw_body = \"\"\n            try:\n                req = urllib.request.Request(args.url, data=json.dumps(payload).encode(),\n                                             headers={\"Content-Type\": \"application/json\"})\n                with urllib.request.urlopen(req, timeout=120) as response:\n                    raw_body = response.read().decode()\n                record[\"raw_http_body\"] = raw_body\n                response_data = json.loads(raw_body)\n                record[\"response\"] = response_data\n                content = response_data[\"message\"][\"content\"]\n                try:\n                    data = json.loads(limpiar(content))\n                except ValueError as exc:\n                    errors = [{\"dimension\": \"parse\", \"message\": str(exc)}]\n                else:\n                    record[\"parsed\"] = data\n                    errors = evaluar(data, case[\"query\"], case[\"expected\"], legacy=args.legacy)\n                if response_data.get(\"done_reason\") == \"length\":\n                    errors.append({\"dimension\": \"truncation\", \"message\": \"Generación truncada\"})\n            except (OSError, ValueError, KeyError, TypeError) as exc:\n                record[\"raw_http_body\"] = raw_body\n                errors = [{\"dimension\": \"transport_or_protocol\", \"message\": str(exc)}]\n            record.update(elapsed_seconds=time.monotonic() - start, errors=errors, passed=not errors)\n            # Exclusive creation: no overwrite and every response is saved before continuing.\n            with (run_dir / f\"{case['id']}-r{repetition}.json\").open(\"x\") as file:\n                json.dump(record, file, ensure_ascii=False, indent=2)\n            counts[\"total\"] += 1\n            counts[\"passed\"] += not errors\n            dimensions.update({e[\"dimension\"] for e in errors})\n            print(f\"[{'FAIL' if errors else 'PASS'}] {case['id']} r{repetition}: {case['query']}\", flush=True)\n            for error in errors:\n                print(f\"  {error['dimension']}: {error['message']}\", flush=True)\n    summary = {**counts, \"failed\": counts[\"total\"] - counts[\"passed\"],\n               \"cases_with_error_dimension\": dict(dimensions), \"run_dir\": str(run_dir)}\n    (run_dir / \"summary.json\").write_text(json.dumps(summary, ensure_ascii=False, indent=2))\n    print(json.dumps(summary, ensure_ascii=False), flush=True)\n    return 1 if summary[\"failed\"] else 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+    "experiments/llm02_graph_check.py": "\"\"\"Comparación real de listas/grafo, con auditoría por intento y por etapa.\"\"\"\nimport argparse\nfrom collections import Counter\nfrom datetime import datetime, timezone\nimport hashlib\nimport json\nfrom pathlib import Path\nimport subprocess\nimport sys\n\nROOT = Path(__file__).resolve().parents[1]\nsys.path.insert(0, str(ROOT))\nfrom backend.interpretation import prompts\nfrom backend.interpretation.normalizer import PreferenceNormalizer\nfrom backend.interpretation.query_graph import validate_graph\nfrom backend.interpretation.segmentation import SEGMENTATION_SCHEMA\nfrom backend.interpretation.service import InferenceFailure, InterpretationService, OllamaClient\nfrom experiments.llm02_graph_evaluation import (\n    compare_contract, compare_graph, compare_relations, expected_lists, graph_as_lists, lists_as_graph,\n)\nfrom experiments.llm02_prompt_check import evaluar, limpiar\n\nCASES_PATH = ROOT / \"tests/fixtures/llm02_graph_cases.json\"\n\n\ndef main():\n    parser = argparse.ArgumentParser()\n    parser.add_argument(\"--mode\", choices=(\"graph\", \"lists\"), default=\"graph\")\n    parser.add_argument(\"--group\", choices=(\"development\", \"reserved\"), default=\"development\")\n    parser.add_argument(\"--model\", default=\"qwen2.5:1.5b\")\n    parser.add_argument(\"--url\", default=\"http://localhost:11434/api/chat\")\n    parser.add_argument(\"--repetitions\", type=int, default=1)\n    parser.add_argument(\"--attempts\", type=int, choices=(1, 2), default=1)\n    parser.add_argument(\"--label\", default=\"comparison\")\n    parser.add_argument(\"--output-dir\", type=Path, default=ROOT / \"experiments/llm02_graph_outputs\")\n    args = parser.parse_args()\n    if args.repetitions < 1 or (args.mode == \"lists\" and args.attempts != 1):\n        parser.error(\"repetitions debe ser positivo; la referencia lists usa un intento\")\n    fixture_bytes = CASES_PATH.read_bytes()\n    cases = [c for c in json.loads(fixture_bytes)[\"cases\"]\n             if (c[\"group\"] == \"reserved\") == (args.group == \"reserved\")]\n    directory = args.output_dir / (datetime.now(timezone.utc).strftime(\"%Y%m%dT%H%M%S.%fZ\") + f\"-{args.label}-{args.mode}\")\n    directory.mkdir(parents=True, exist_ok=False)\n    def write(name, value):\n        with (directory / name).open(\"x\") as file:\n            json.dump(value, file, ensure_ascii=False, indent=2)\n    sources = [\"backend/interpretation/prompts.py\", \"backend/interpretation/text.py\",\n               \"backend/interpretation/query_graph.py\", \"backend/interpretation/normalizer.py\",\n               \"backend/interpretation/service.py\", \"backend/interpretation/segmentation.py\",\n               \"backend/recommendation/preferences.py\", \"pipeline/feature_extraction/destination_ontology.json\",\n               \"pipeline/preprocessing/documents/town_map.py\", \"experiments/llm02_graph_evaluation.py\",\n               \"experiments/llm02_prompt_check.py\", \"experiments/llm02_graph_check.py\"]\n    metadata = {\"mode\": args.mode, \"group\": args.group, \"model\": args.model, \"attempts\": args.attempts,\n                \"repetitions\": args.repetitions, \"cases\": cases, \"max_tokens\": 1536,\n                \"fixture_sha256\": hashlib.sha256(fixture_bytes).hexdigest(),\n                \"git_revision\": subprocess.check_output([\"git\", \"rev-parse\", \"HEAD\"], cwd=ROOT, text=True).strip(),\n                \"sources\": {p: (ROOT / p).read_text() for p in sources}}\n    client = OllamaClient(url=args.url, model=args.model, max_tokens=1536)\n    try:\n        import urllib.request\n        with urllib.request.urlopen(args.url.rsplit(\"/\", 1)[0] + \"/tags\", timeout=10) as response:\n            metadata[\"runtime_models\"] = json.load(response)\n    except (OSError, ValueError) as exc:\n        metadata[\"runtime_models_error\"] = str(exc)\n    write(\"metadata.json\", metadata)\n    normalizer = PreferenceNormalizer()\n    service = InterpretationService(client=client, normalizer=normalizer, max_attempts=args.attempts)\n    totals, dimensions = Counter(), Counter()\n    for repetition in range(1, args.repetitions + 1):\n        for case in cases:\n            prefix = f\"{case['id']}-r{repetition}\"\n            graph, normalized, common_errors = None, None, []\n            if args.mode == \"graph\":\n                result = service.interpret(case[\"query\"], record_attempt=lambda a: write(f\"{prefix}-attempt{a['index']}.json\", a))\n                graph = result.get(\"graph\")\n                extraction_errors = compare_graph(case, graph) if graph is not None else result[\"errors\"]\n                if graph is not None:\n                    common_errors = evaluar(graph_as_lists(graph), case[\"query\"], expected_lists(case))\n                    normalized = {k: v for k, v in result.items() if k != \"attempts\"}\n                else:\n                    common_errors = extraction_errors\n            else:\n                try:\n                    attempt = client.generate(prompts.build_interpretation_messages(case[\"query\"]), SEGMENTATION_SCHEMA)\n                except InferenceFailure as exc:\n                    attempt = exc.record\n                    common_errors = [{\"dimension\": \"transport\", \"message\": str(exc)}]\n                else:\n                    try:\n                        response = json.loads(attempt[\"raw_body\"])\n                        data = json.loads(limpiar(response[\"message\"][\"content\"]))\n                        attempt[\"parsed\"] = data\n                        common_errors = evaluar(data, case[\"query\"], expected_lists(case))\n                        if response.get(\"done_reason\") == \"length\":\n                            common_errors.append({\"dimension\": \"truncation\", \"message\": \"Generación truncada\"})\n                        try:\n                            graph = lists_as_graph(case[\"query\"], data)\n                        except ValueError as exc:\n                            attempt[\"adapter_error\"] = str(exc)\n                    except (ValueError, KeyError, TypeError) as exc:\n                        common_errors = [{\"dimension\": \"parse_or_protocol\", \"message\": str(exc)}]\n                attempt[\"errors\"] = common_errors\n                write(f\"{prefix}-attempt1.json\", attempt)\n                result = {\"attempts\": [attempt]}\n                extraction_errors = common_errors\n                if graph is not None and validate_graph(graph, case[\"query\"])[\"valid\"]:\n                    normalized = normalizer.normalize(case[\"query\"], graph)\n            relation_errors = compare_relations(case, graph) if graph is not None and validate_graph(graph, case[\"query\"])[\"valid\"] else [\n                {\"dimension\": \"relations\", \"message\": \"Sin grafo validado para comprobar relaciones\"}]\n            contract_errors = compare_contract(case, normalized) if normalized is not None else [\n                {\"dimension\": \"contract\", \"message\": \"Sin contrato validado\"}]\n            # Extraer bien, representar relaciones y convertir son criterios separados.\n            errors = extraction_errors + relation_errors + contract_errors\n            record = {\"case\": case, \"repetition\": repetition, \"mode\": args.mode,\n                      \"common_errors\": common_errors, \"extraction_errors\": extraction_errors,\n                      \"relation_errors\": relation_errors, \"contract_errors\": contract_errors,\n                      \"normalized\": normalized, \"passed\": not errors, \"errors\": errors,\n                      \"attempt_count\": len(result[\"attempts\"]),\n                      \"elapsed_seconds\": sum(a.get(\"elapsed_seconds\", 0) for a in result[\"attempts\"])}\n            write(f\"{prefix}-result.json\", record)\n            totals[\"total\"] += 1\n            totals[\"passed\"] += not errors\n            totals[\"common_passed\"] += not common_errors\n            totals[\"relations_passed\"] += not relation_errors\n            totals[\"contract_passed\"] += not contract_errors\n            dimensions.update({e[\"dimension\"] for e in errors})\n            print(f\"[{'PASS' if not errors else 'FAIL'}] {prefix}: common={not common_errors}, relations={not relation_errors}, contract={not contract_errors}\", flush=True)\n            for error in errors:\n                print(f\"  {error['dimension']}: {error['message']}\", flush=True)\n    summary = {**totals, \"failed\": totals[\"total\"] - totals[\"passed\"], \"error_dimensions\": dict(dimensions)}\n    write(\"summary.json\", summary)\n    print(directory, summary, flush=True)\n    return bool(summary[\"failed\"])\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n"
+  },
+  "runtime_models": {
+    "models": [
+      {
+        "name": "qwen3:1.7b",
+        "model": "qwen3:1.7b",
+        "modified_at": "2026-11-04T21:13:16.751591684-06:00",
+        "size": 1359293444,
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen3",
+          "families": [
+            "qwen3"
+          ],
+          "parameter_size": "2.0B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 40960,
+          "embedding_length": 2048
+        },
+        "capabilities": [
+          "completion",
+          "tools",
+          "thinking"
+        ]
+      },
+      {
+        "name": "llama3.2:3b",
+        "model": "llama3.2:3b",
+        "modified_at": "2026-11-04T21:12:06.287236636-06:00",
+        "size": 2019393189,
+        "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "llama",
+          "families": [
+            "llama"
+          ],
+          "parameter_size": "3.2B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 131072,
+          "embedding_length": 3072
+        },
+        "capabilities": [
+          "completion",
+          "tools"
+        ]
+      },
+      {
+        "name": "qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "modified_at": "2026-11-04T21:10:21.351727289-06:00",
+        "size": 1929912432,
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen2",
+          "families": [
+            "qwen2"
+          ],
+          "parameter_size": "3.1B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 32768,
+          "embedding_length": 2048
+        },
+        "capabilities": [
+          "completion",
+          "tools"
+        ]
+      },
+      {
+        "name": "qwen2.5:1.5b",
+        "model": "qwen2.5:1.5b",
+        "modified_at": "2026-11-04T21:08:43.020249998-06:00",
+        "size": 986061892,
+        "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen2",
+          "families": [
+            "qwen2"
+          ],
+          "parameter_size": "1.5B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 32768,
+          "embedding_length": 1536
+        },
+        "capabilities": [
+          "completion",
+          "tools"
+        ]
+      },
+      {
+        "name": "deepseek-r1:1.5b",
+        "model": "deepseek-r1:1.5b",
+        "modified_at": "2026-10-01T20:02:38.746579539-06:00",
+        "size": 1117322768,
+        "digest": "e0979632db5a88d1a53884cb2a941772d10ff5d055aabaa6801c4e36f3a6c2d7",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen2",
+          "families": [
+            "qwen2"
+          ],
+          "parameter_size": "1.8B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 131072,
+          "embedding_length": 1536
+        },
+        "capabilities": [
+          "tools",
+          "thinking",
+          "completion"
+        ]
+      }
+    ]
+  }
+}

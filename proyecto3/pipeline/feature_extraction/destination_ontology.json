@@ -1,0 +1,1975 @@
+{
+  "ontology_metadata": {
+    "ontology_id": "urn:restmex:pueblos_magicos:ontology",
+    "ontology_name": "Ontología Semántica de Perfiles de Pueblos Mágicos (REST-MEX 2025)",
+    "ontology_version": "1.2.0",
+    "created_at": "2026-11-01T16:00:00Z",
+    "author": "Miembro 1 (Ingeniería de Datos y Persistencia)",
+    "description": "Definición formal refinada de entidades, características explícitas e implícitas, jerarquías conceptuales, disparadores léxicos, requerimientos de contexto, reglas de exclusión y evidencias textuales para el recomendador de destinos turísticos REST-MEX 2025.",
+    "contract_compatibility": ">=1.3.0",
+    "target_corpus": {
+      "official_destinations_count": 40,
+      "total_clean_reviews_count": 207834
+    }
+  },
+  "entities": {
+    "Destination": {
+      "canonical_name": "Destino Turístico (Pueblo Mágico)",
+      "description": "Unidad de acción primaria del sistema recomendador. Representa uno de los 40 Pueblos Mágicos oficiales evaluados.",
+      "attributes": {
+        "destination_id": {
+          "type": "string",
+          "format": "dest_001..dest_040",
+          "description": "Identificador determinista en orden alfabético del catálogo canónico de 40 destinos."
+        },
+        "town_id": {
+          "type": "string",
+          "description": "Identificador canónico normalizado del pueblo (e.g., Tulum, Patzcuaro, Ajijic)."
+        },
+        "town_name": {
+          "type": "string",
+          "description": "Nombre oficial completo con ortografía y diacríticos oficiales (e.g., Pátzcuaro)."
+        },
+        "region": {
+          "type": "string",
+          "description": "Código identificador de la entidad federativa / estado (e.g., QuintanaRoo, Jalisco)."
+        },
+        "region_name": {
+          "type": "string",
+          "description": "Nombre oficial legible de la entidad federativa (e.g., Quintana Roo, Jalisco)."
+        },
+        "n_reviews": {
+          "type": "integer",
+          "description": "Volumen total de reseñas depuradas asociadas al pueblo en el corpus limpio (1..45,345)."
+        }
+      }
+    },
+    "Town": {
+      "canonical_name": "Pueblo Mágico (Entidad Geográfica Municipal)",
+      "description": "Localidad o demarcación municipal oficial reconocida como Pueblo Mágico, identificada unívocamente por town_id y representada en el recomendador por la entidad Destination (relación biunívoca 1:1 en el corpus de 40 pueblos).",
+      "attributes": {
+        "town_id": {
+          "type": "string",
+          "description": "Identificador canónico normalizado del pueblo (e.g., Tulum, Patzcuaro, Ajijic)."
+        },
+        "town_name": {
+          "type": "string",
+          "description": "Nombre oficial completo con ortografía y diacríticos oficiales (e.g., Pátzcuaro)."
+        },
+        "region": {
+          "type": "string",
+          "description": "Código identificador canónico de la entidad federativa / estado (e.g., QuintanaRoo, Michoacan)."
+        }
+      }
+    },
+    "Review": {
+      "canonical_name": "Reseña Turística Individual",
+      "description": "Unidad de evidencia atómica del recomendador, conservada con trazabilidad completa en data03_docs.parquet.",
+      "attributes": {
+        "doc_id": {
+          "type": "string",
+          "format": "[0-9a-f]{16}",
+          "description": "Identificador SHA-1 determinista de 16 caracteres hexadecimales generado desde town_id, type y review_clean."
+        },
+        "polarity": {
+          "type": "integer",
+          "range": [
+            1,
+            5
+          ],
+          "description": "Valoración ordinal subjetiva original emitida por el autor de la reseña."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "Hotel",
+            "Restaurant",
+            "Attractive"
+          ],
+          "description": "Clasificación de servicio del establecimiento turístico evaluado."
+        },
+        "review_text": {
+          "type": "string",
+          "description": "Texto normalizado y reparado de la reseña turística."
+        },
+        "source_language": {
+          "type": "string",
+          "enum": [
+            "es",
+            "en"
+          ],
+          "description": "Idioma en que fue redactada originalmente la reseña antes del proceso de traducción."
+        }
+      }
+    },
+    "Evidence": {
+      "canonical_name": "Cita Textual Evidencial",
+      "description": "Fragmento textual representativo acotado que sustenta la atribución o negación de un aspecto en un destino.",
+      "attributes": {
+        "destination_id": {
+          "type": "string"
+        },
+        "feature_id": {
+          "type": "string"
+        },
+        "doc_id": {
+          "type": "string"
+        },
+        "town_id": {
+          "type": "string"
+        },
+        "polarity": {
+          "type": "integer",
+          "range": [
+            1,
+            5
+          ]
+        },
+        "assertion": {
+          "type": "string",
+          "enum": [
+            "affirmed",
+            "negated",
+            "ambiguous"
+          ],
+          "description": "Relación semántica objetiva con el aspecto dentro de la cláusula de texto."
+        },
+        "matched_terms": {
+          "type": "string"
+        },
+        "text_snippet": {
+          "type": "string",
+          "max_length": 200,
+          "description": "Fragmento centrado en el término coincidente con un máximo estricto de 200 caracteres."
+        }
+      }
+    },
+    "Feature": {
+      "canonical_name": "Característica Turística (Aspecto Semántico)",
+      "description": "Concepto o aspecto implícito o explícito de evaluación turística modelado en la ontología.",
+      "attributes": {
+        "feature_id": {
+          "type": "string",
+          "format": "categoria:valor",
+          "description": "Identificador canónico del aspecto (e.g., clima:calido, paisaje:playa)."
+        },
+        "concept_id": {
+          "type": "string",
+          "format": "ont:categoria:valor",
+          "description": "Identificador ontológico formal URN/URI del concepto."
+        },
+        "category": {
+          "type": "string",
+          "description": "Categoría semántica a la que pertenece el aspecto."
+        },
+        "canonical_label": {
+          "type": "string",
+          "description": "Etiqueta legible en español oficial del aspecto con diacríticos."
+        }
+      }
+    },
+    "FeatureCategory": {
+      "canonical_name": "Categoría Semántica de Características",
+      "description": "Agrupación taxonómica superior de aspectos turísticos (e.g., clima, paisaje, actividades).",
+      "attributes": {
+        "category_id": {
+          "type": "string",
+          "description": "Identificador único de la categoría semántica."
+        },
+        "canonical_name": {
+          "type": "string",
+          "description": "Nombre oficial en español de la categoría."
+        }
+      }
+    },
+    "Region": {
+      "canonical_name": "Entidad Federativa / Región Geográfica",
+      "description": "División político-administrativa de México donde se ubica el Pueblo Mágico.",
+      "attributes": {
+        "region_id": {
+          "type": "string",
+          "description": "Código identificador canónico de la entidad federativa (e.g., QuintanaRoo, Jalisco)."
+        },
+        "region_name": {
+          "type": "string",
+          "description": "Nombre oficial legible en español con diacríticos (e.g., Quintana Roo, Jalisco)."
+        }
+      }
+    },
+    "EstablishmentType": {
+      "canonical_name": "Tipo de Establecimiento Turístico",
+      "description": "Clasificación del punto de interés turístico evaluado en las reseñas.",
+      "attributes": {
+        "type_code": {
+          "type": "string",
+          "enum": [
+            "Hotel",
+            "Restaurant",
+            "Attractive"
+          ],
+          "description": "Código en inglés del tipo de establecimiento según corpus oficial."
+        },
+        "type_es": {
+          "type": "string",
+          "enum": [
+            "Hotel",
+            "Restaurante",
+            "Atractivo"
+          ],
+          "description": "Traducción canónica al español."
+        }
+      }
+    }
+  },
+  "explicit_features": {
+    "GeographicLocation": {
+      "attribute_name": "region",
+      "source_column": "region / region_name",
+      "description": "Pertenencia político-administrativa del destino en la República Mexicana.",
+      "derivation": "Mapeo determinista vía town_map.REGION_MAP_ES sobre los 40 pueblos oficiales."
+    },
+    "EstablishmentDistribution": {
+      "attribute_names": [
+        "hotel_count",
+        "hotel_pct",
+        "restaurant_count",
+        "restaurant_pct",
+        "attractive_count",
+        "attractive_pct"
+      ],
+      "source_column": "type / type_es",
+      "description": "Cuantificación y proporciones relativas de establecimientos por tipo de servicio turístico.",
+      "derivation": "Agrupación directa de frecuencias de reseñas por clase de servicio."
+    },
+    "OpinionPolarityMetrics": {
+      "attribute_names": [
+        "polarity_mean",
+        "polarity_std",
+        "pol_1_pct",
+        "pol_2_pct",
+        "pol_3_pct",
+        "pol_4_pct",
+        "pol_5_pct"
+      ],
+      "source_column": "polarity",
+      "description": "Distribución estadística explícita del sentimiento general expresado en la escala 1 a 5.",
+      "derivation": "Cálculo analítico de media muestral, desviación estándar y frecuencias relativas de polaridad."
+    }
+  },
+  "implicit_categories": {
+    "clima": {
+      "category_id": "clima",
+      "display_name": "Clima y Condiciones Atmosféricas",
+      "description": "Características térmicas y climáticas predominantes percibidas o descritas por los visitantes en el destino."
+    },
+    "paisaje": {
+      "category_id": "paisaje",
+      "display_name": "Entorno Natural y Paisaje",
+      "description": "Accidentes geográficos, ecosistemas, flora y escenarios naturales que caracterizan el entorno del destino."
+    },
+    "actividades": {
+      "category_id": "actividades",
+      "display_name": "Actividades y Experiencias Turísticas",
+      "description": "Prácticas recreativas, de aventura, bienestar, culturales o nocturnas disponibles en el destino."
+    },
+    "gastronomia": {
+      "category_id": "gastronomia",
+      "display_name": "Gastronomía y Bebidas Típicas",
+      "description": "Tradición culinaria, ingredientes emblemáticos, bebidas regionales y cultura cafetalera o vinícola."
+    },
+    "arquitectura": {
+      "category_id": "arquitectura",
+      "display_name": "Patrimonio Arquitectónico y Estilo Edificado",
+      "description": "Construcciones históricas, estilo urbano, vestigios prehispánicos, arquitectura vernácula o minera."
+    },
+    "tranquilidad": {
+      "category_id": "tranquilidad",
+      "display_name": "Ambiente y Dinámica Social",
+      "description": "Nivel de serenidad, bullicio, afluencia turística o festividad que define la atmósfera del pueblo."
+    },
+    "accesibilidad": {
+      "category_id": "accesibilidad",
+      "display_name": "Accesibilidad y Movilidad",
+      "description": "Facilidad de desplazamiento interno a pie, cercanía de servicios o requerimiento de transporte especializado."
+    }
+  },
+  "concepts": {
+    "clima:calido": {
+      "concept_id": "ont:clima:calido",
+      "feature_id": "clima:calido",
+      "category": "clima",
+      "canonical_label": "Clima Cálido",
+      "canonical_name": "Cálido",
+      "definition": "Clima caracterizado por temperaturas elevadas constantes, sensación de calor o bochorno durante gran parte del año.",
+      "synonyms": [
+        "calido",
+        "cálido",
+        "caluroso",
+        "caliente",
+        "calor",
+        "bochorno",
+        "bochornoso",
+        "clima calido",
+        "clima cálido"
+      ],
+      "lexical_triggers": [
+        "soleado",
+        "alta temperatura",
+        "altas temperaturas"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "calor humano",
+        "en el calor de",
+        "caliente el agua",
+        "agua caliente"
+      ],
+      "orthographic_variants": [
+        "calido",
+        "cálido"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "paisaje:playa",
+        "paisaje:desierto"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "clima:tropical": {
+      "concept_id": "ont:clima:tropical",
+      "feature_id": "clima:tropical",
+      "category": "clima",
+      "canonical_label": "Clima Tropical",
+      "canonical_name": "Tropical",
+      "definition": "Clima cálido y húmedo con precipitaciones estacionales característico de zonas de baja latitud. No se confunde con el bioma de selva.",
+      "synonyms": [
+        "tropical",
+        "tropico",
+        "trópico",
+        "clima tropical",
+        "subtropical"
+      ],
+      "lexical_triggers": [
+        "selva tropical",
+        "ambiente tropical"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "bebida tropical",
+        "fruta tropical",
+        "pescado tropical",
+        "coctel tropical"
+      ],
+      "orthographic_variants": [
+        "tropico",
+        "trópico"
+      ],
+      "parent_concept": "clima:calido",
+      "related_concepts": [
+        "paisaje:selva",
+        "paisaje:costa"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "clima:templado": {
+      "concept_id": "ont:clima:templado",
+      "feature_id": "clima:templado",
+      "category": "clima",
+      "canonical_label": "Clima Templado / Fresco",
+      "canonical_name": "Templado / Fresco",
+      "definition": "Condiciones térmicas moderadas y agradables, sin temperaturas extremas de calor o frío.",
+      "synonyms": [
+        "templado",
+        "clima templado",
+        "fresco",
+        "clima fresco",
+        "agradable clima",
+        "clima agradable"
+      ],
+      "lexical_triggers": [
+        "temperatura agradable",
+        "tiempo fresco"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "pescado fresco",
+        "marisco fresco",
+        "mariscos frescos",
+        "fruta fresca",
+        "pan fresco",
+        "ingredientes frescos",
+        "comida fresca"
+      ],
+      "orthographic_variants": [
+        "templado",
+        "fresco"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "paisaje:bosque",
+        "paisaje:montana",
+        "gastronomia:cafe"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "clima:frio": {
+      "concept_id": "ont:clima:frio",
+      "feature_id": "clima:frio",
+      "category": "clima",
+      "canonical_label": "Clima Frío",
+      "canonical_name": "Frío / Neblinoso",
+      "definition": "Temperaturas bajas pronunciadas y heladas. La neblina actúa como indicador contextual y requiere presencia de términos térmicos.",
+      "synonyms": [
+        "frio",
+        "frío",
+        "helado",
+        "gelido",
+        "gélido",
+        "baja temperatura",
+        "temperaturas bajas",
+        "clima frio",
+        "clima frío",
+        "heladas"
+      ],
+      "lexical_triggers": [
+        "neblina",
+        "neblinoso",
+        "niebla"
+      ],
+      "context_requirements": [
+        "frio",
+        "frío",
+        "helado",
+        "baja temperatura",
+        "temperaturas bajas",
+        "chamarra",
+        "sueter",
+        "suéter",
+        "cobija",
+        "abrigo",
+        "abrigarse"
+      ],
+      "exclusions": [
+        "cerveza fria",
+        "cerveza fría",
+        "bebida fria",
+        "bebida fría",
+        "agua fria",
+        "agua fría",
+        "cafe frio",
+        "café frío",
+        "plato frio",
+        "plato frío"
+      ],
+      "orthographic_variants": [
+        "frio",
+        "frío",
+        "gelido",
+        "gélido"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "paisaje:bosque",
+        "paisaje:montana"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "paisaje:costa": {
+      "concept_id": "ont:paisaje:costa",
+      "feature_id": "paisaje:costa",
+      "category": "paisaje",
+      "canonical_label": "Costa / Litoral",
+      "canonical_name": "Costa / Litoral",
+      "definition": "Ubicación geográfica colindante con el océano o bahías, abarcando frentes marítimos y zonas litorales.",
+      "synonyms": [
+        "costa",
+        "costero",
+        "costera",
+        "litoral",
+        "bahia",
+        "bahía",
+        "costas"
+      ],
+      "lexical_triggers": [
+        "maritimo",
+        "marítimo",
+        "frente maritimo",
+        "frente marítimo",
+        "zona costera"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "a costa de"
+      ],
+      "orthographic_variants": [
+        "bahia",
+        "bahía"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "clima:tropical",
+        "gastronomia:mariscos",
+        "accesibilidad:ferry"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "paisaje:playa": {
+      "concept_id": "ont:paisaje:playa",
+      "feature_id": "paisaje:playa",
+      "category": "paisaje",
+      "canonical_label": "Playa",
+      "canonical_name": "Playa",
+      "definition": "Franja arenosa o de gravilla junto a la orilla del mar apta para el esparcimiento. La mención genérica del mar no es evidencia suficiente sin contexto de playa.",
+      "synonyms": [
+        "playa",
+        "playas",
+        "playita",
+        "playitas",
+        "arena blanca",
+        "orilla del mar",
+        "frente a la playa"
+      ],
+      "lexical_triggers": [
+        "mar",
+        "frente al mar"
+      ],
+      "context_requirements": [
+        "playa",
+        "arena",
+        "olas",
+        "nadar",
+        "sol",
+        "camastro",
+        "costa",
+        "orilla",
+        "maritimo",
+        "marítimo",
+        "brisa"
+      ],
+      "exclusions": [
+        "frutos del mar",
+        "mar adentro",
+        "hacerse a la mar"
+      ],
+      "orthographic_variants": [
+        "playa",
+        "playas"
+      ],
+      "parent_concept": "paisaje:costa",
+      "related_concepts": [
+        "clima:calido",
+        "actividades:descanso",
+        "gastronomia:mariscos",
+        "accesibilidad:ferry"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "paisaje:selva": {
+      "concept_id": "ont:paisaje:selva",
+      "feature_id": "paisaje:selva",
+      "category": "paisaje",
+      "canonical_label": "Selva / Vegetación Exuberante",
+      "canonical_name": "Selva / Vegetación Exuberante",
+      "definition": "Bioma de bosque tropical lluvioso con vegetación densa, árboles de hoja perenne y alta biodiversidad.",
+      "synonyms": [
+        "selva",
+        "selvatico",
+        "selvático",
+        "jungla",
+        "vegetacion exuberante",
+        "vegetación exuberante",
+        "selvas"
+      ],
+      "lexical_triggers": [
+        "flora tropical",
+        "vegetacion densa",
+        "vegetación densa"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "selva de asfalto"
+      ],
+      "orthographic_variants": [
+        "selvatico",
+        "selvático",
+        "vegetacion",
+        "vegetación"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "clima:tropical",
+        "actividades:ecoturismo",
+        "paisaje:cenotes"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "paisaje:cenotes": {
+      "concept_id": "ont:paisaje:cenotes",
+      "feature_id": "paisaje:cenotes",
+      "category": "paisaje",
+      "canonical_label": "Cenotes / Ojos de Agua",
+      "canonical_name": "Cenotes / Ojos de Agua",
+      "definition": "Dolinas kársticas inundadas de agua dulce, características de la península de Yucatán y zonas calizas.",
+      "synonyms": [
+        "cenote",
+        "cenotes",
+        "ojos de agua",
+        "ojo de agua",
+        "cenote abierto",
+        "cenote cerrado"
+      ],
+      "lexical_triggers": [
+        "caverna inundada",
+        "rio subterraneo",
+        "río subterráneo"
+      ],
+      "context_requirements": [],
+      "exclusions": [],
+      "orthographic_variants": [
+        "cenote",
+        "cenotes"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "paisaje:selva",
+        "actividades:aventura",
+        "actividades:ecoturismo"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "paisaje:montana": {
+      "concept_id": "ont:paisaje:montana",
+      "feature_id": "paisaje:montana",
+      "category": "paisaje",
+      "canonical_label": "Montaña / Sierra",
+      "canonical_name": "Montaña / Sierra",
+      "definition": "Elevaciones naturales del terreno, cordilleras, sierras, cerros o peñas que definen el relieve montañoso.",
+      "synonyms": [
+        "montana",
+        "montaña",
+        "montanas",
+        "montañas",
+        "sierra",
+        "cerro",
+        "cerros",
+        "cordillera",
+        "peña",
+        "picacho"
+      ],
+      "lexical_triggers": [
+        "cumbre",
+        "mirador montañoso",
+        "paisaje montañoso"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "un cerro de basura",
+        "cerro el paso",
+        "cerro la puerta"
+      ],
+      "orthographic_variants": [
+        "montana",
+        "montaña",
+        "montanas",
+        "montañas"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "clima:frio",
+        "clima:templado",
+        "paisaje:bosque",
+        "actividades:aventura",
+        "gastronomia:cafe",
+        "arquitectura:rustica"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "paisaje:bosque": {
+      "concept_id": "ont:paisaje:bosque",
+      "feature_id": "paisaje:bosque",
+      "category": "paisaje",
+      "canonical_label": "Bosque",
+      "canonical_name": "Bosque",
+      "definition": "Ecosistema arbolado (pinos, encinos, oyameles) en climas templados o fríos de montaña.",
+      "synonyms": [
+        "bosque",
+        "bosques",
+        "boscoso",
+        "zona boscosa"
+      ],
+      "lexical_triggers": [
+        "pinos",
+        "encinos",
+        "oyameles",
+        "arboles",
+        "árboles"
+      ],
+      "context_requirements": [
+        "bosque",
+        "sierra",
+        "montana",
+        "montaña",
+        "naturaleza",
+        "cabañas",
+        "sendero",
+        "verde"
+      ],
+      "exclusions": [
+        "arboles de navidad",
+        "pino de aromatizante"
+      ],
+      "orthographic_variants": [
+        "arboles",
+        "árboles"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "clima:templado",
+        "clima:frio",
+        "paisaje:montana",
+        "actividades:ecoturismo",
+        "arquitectura:rustica"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "paisaje:desierto": {
+      "concept_id": "ont:paisaje:desierto",
+      "feature_id": "paisaje:desierto",
+      "category": "paisaje",
+      "canonical_label": "Desierto / Semidesierto",
+      "canonical_name": "Desierto / Semidesierto",
+      "definition": "Bioma árido o semiárido con escasa precipitación, dunas o matorral xerófilo de cactáceas.",
+      "synonyms": [
+        "desierto",
+        "semidesierto",
+        "arido",
+        "árido",
+        "zona desertica",
+        "zona desértica"
+      ],
+      "lexical_triggers": [
+        "dunas",
+        "cactaceas",
+        "cactáceas"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "quedo desierto",
+        "quedó desierto",
+        "lugar desierto",
+        "estaba desierto"
+      ],
+      "orthographic_variants": [
+        "arido",
+        "árido",
+        "cactaceas",
+        "cactáceas"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "clima:calido"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "actividades:aventura": {
+      "concept_id": "ont:actividades:aventura",
+      "feature_id": "actividades:aventura",
+      "category": "actividades",
+      "canonical_label": "Turismo de Aventura",
+      "canonical_name": "Turismo de Aventura",
+      "definition": "Deportes y actividades al aire libre con exigencia física o adrenalina en entornos agrestes.",
+      "synonyms": [
+        "aventura",
+        "turismo de aventura",
+        "deportes extremos"
+      ],
+      "lexical_triggers": [
+        "tirolesa",
+        "rappel",
+        "rafting",
+        "canonismo",
+        "cañonismo",
+        "escalada",
+        "cuatrimotos",
+        "kayak"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "aventura amorosa",
+        "aventura peligrosa"
+      ],
+      "orthographic_variants": [
+        "canonismo",
+        "cañonismo"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "paisaje:montana",
+        "paisaje:cenotes",
+        "actividades:ecoturismo"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "actividades:ecoturismo": {
+      "concept_id": "ont:actividades:ecoturismo",
+      "feature_id": "actividades:ecoturismo",
+      "category": "actividades",
+      "canonical_label": "Ecoturismo y Naturaleza",
+      "canonical_name": "Ecoturismo y Naturaleza",
+      "definition": "Recreación sostenible y apreciación ambiental (senderismo, observación de aves y flora silvestre).",
+      "synonyms": [
+        "ecoturismo",
+        "turismo ecologico",
+        "turismo ecológico"
+      ],
+      "lexical_triggers": [
+        "senderismo",
+        "senderos",
+        "naturaleza",
+        "avistamiento de aves",
+        "flora y fauna"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "por naturaleza",
+        "de naturaleza agresiva"
+      ],
+      "orthographic_variants": [
+        "ecoturismo",
+        "senderismo"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "paisaje:bosque",
+        "paisaje:cenotes",
+        "paisaje:selva",
+        "actividades:aventura"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "actividades:descanso": {
+      "concept_id": "ont:actividades:descanso",
+      "feature_id": "actividades:descanso",
+      "category": "actividades",
+      "canonical_label": "Descanso y Desconexión",
+      "canonical_name": "Descanso y Desconexión",
+      "definition": "Experiencias de relajación, desconexión de la rutina y descanso físico o mental.",
+      "synonyms": [
+        "descanso",
+        "descansar",
+        "relajacion",
+        "relajación",
+        "relajante",
+        "sosiego",
+        "desconectar"
+      ],
+      "lexical_triggers": [
+        "tranquilidad",
+        "paz"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "descanso eterno",
+        "descanse en paz"
+      ],
+      "orthographic_variants": [
+        "relajacion",
+        "relajación"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "tranquilidad:ambiente_apacible",
+        "paisaje:playa"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "actividades:wellness": {
+      "concept_id": "ont:actividades:wellness",
+      "feature_id": "actividades:wellness",
+      "category": "actividades",
+      "canonical_label": "Bienestar y Wellness",
+      "canonical_name": "Bienestar y Wellness",
+      "definition": "Servicios de salud holística, balneoterapia, masajes, spas, temazcales prehispánicos y yoga.",
+      "synonyms": [
+        "wellness",
+        "bienestar",
+        "turismo de salud"
+      ],
+      "lexical_triggers": [
+        "spa",
+        "temazcal",
+        "temazcales",
+        "masajes",
+        "meditacion",
+        "meditación",
+        "yoga",
+        "aguas termales"
+      ],
+      "context_requirements": [],
+      "exclusions": [],
+      "orthographic_variants": [
+        "meditacion",
+        "meditación"
+      ],
+      "parent_concept": "actividades:descanso",
+      "related_concepts": [],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "actividades:arqueologia": {
+      "concept_id": "ont:actividades:arqueologia",
+      "feature_id": "actividades:arqueologia",
+      "category": "actividades",
+      "canonical_label": "Arqueología",
+      "canonical_name": "Arqueología",
+      "definition": "Visita e interés en zonas arqueológicas, ruinas, pirámides y vestigios de culturas originarias.",
+      "synonyms": [
+        "arqueologia",
+        "arqueología",
+        "arqueologico",
+        "arqueológico",
+        "zona arqueologica",
+        "zona arqueológica"
+      ],
+      "lexical_triggers": [
+        "piramides",
+        "pirámides",
+        "ruinas"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "en ruinas el hotel",
+        "ruina economica",
+        "ruina económica",
+        "hecho una ruina"
+      ],
+      "orthographic_variants": [
+        "arqueologia",
+        "arqueología",
+        "piramides",
+        "pirámides"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "arquitectura:prehispanica",
+        "actividades:historia"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "actividades:historia": {
+      "concept_id": "ont:actividades:historia",
+      "feature_id": "actividades:historia",
+      "category": "actividades",
+      "canonical_label": "Historia y Museos",
+      "canonical_name": "Historia y Museos",
+      "definition": "Recorridos históricos, museos, monumentos patrios, leyendas y acontecimientos históricos de México.",
+      "synonyms": [
+        "historia",
+        "historico",
+        "histórico",
+        "museo",
+        "museos",
+        "recorrido historico",
+        "recorrido histórico"
+      ],
+      "lexical_triggers": [
+        "leyendas",
+        "independencia",
+        "revolucion",
+        "revolución"
+      ],
+      "context_requirements": [
+        "pueblo",
+        "ciudad",
+        "iglesia",
+        "museo",
+        "historico",
+        "histórico",
+        "siglo",
+        "epoca",
+        "época"
+      ],
+      "exclusions": [
+        "historia clinica",
+        "historia clínica",
+        "otra historia"
+      ],
+      "orthographic_variants": [
+        "historico",
+        "histórico",
+        "revolucion",
+        "revolución"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "arquitectura:colonial",
+        "arquitectura:minera",
+        "actividades:arqueologia",
+        "gastronomia:comida_tradicional"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "actividades:vida_nocturna": {
+      "concept_id": "ont:actividades:vida_nocturna",
+      "feature_id": "actividades:vida_nocturna",
+      "category": "actividades",
+      "canonical_label": "Vida Nocturna",
+      "canonical_name": "Vida Nocturna",
+      "definition": "Opciones de esparcimiento nocturno, bares, coctelería, música en vivo y clubes.",
+      "synonyms": [
+        "vida nocturna",
+        "ambiente nocturno"
+      ],
+      "lexical_triggers": [
+        "antros",
+        "bares",
+        "noche de fiesta",
+        "cocteles",
+        "musica en vivo",
+        "música en vivo"
+      ],
+      "context_requirements": [],
+      "exclusions": [],
+      "orthographic_variants": [
+        "musica",
+        "música"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "tranquilidad:fiesta",
+        "gastronomia:bebidas"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "gastronomia:mariscos": {
+      "concept_id": "ont:gastronomia:mariscos",
+      "feature_id": "gastronomia:mariscos",
+      "category": "gastronomia",
+      "canonical_label": "Pescados y Mariscos",
+      "canonical_name": "Pescados y Mariscos",
+      "definition": "Gastronomía basada en productos del mar o ríos (pescados, camarones, ceviches, pulpo). 'Pescadores' es trigger y requiere contexto culinario.",
+      "synonyms": [
+        "mariscos",
+        "pescado",
+        "camarones",
+        "ceviche",
+        "pulpo",
+        "aguachile",
+        "pescados"
+      ],
+      "lexical_triggers": [
+        "pescadores",
+        "coctel de camaron",
+        "coctel de camarón"
+      ],
+      "context_requirements": [
+        "comer",
+        "comida",
+        "restaurante",
+        "platillo",
+        "sabor",
+        "fresco",
+        "preparado",
+        "degustar",
+        "pescado",
+        "mariscos",
+        "ceviche"
+      ],
+      "exclusions": [
+        "pueblo de pescadores",
+        "lancha de pescadores",
+        "muelle de pescadores"
+      ],
+      "orthographic_variants": [
+        "mariscos"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "paisaje:costa",
+        "paisaje:playa"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "gastronomia:comida_tradicional": {
+      "concept_id": "ont:gastronomia:comida_tradicional",
+      "feature_id": "gastronomia:comida_tradicional",
+      "category": "gastronomia",
+      "canonical_label": "Comida Tradicional",
+      "canonical_name": "Comida Tradicional",
+      "definition": "Platillos emblemáticos de la cocina mexicana regional (moles, barbacoa, antojitos, tamales, enchiladas).",
+      "synonyms": [
+        "comida tradicional",
+        "gastronomia tradicional",
+        "gastronomía tradicional",
+        "cocina tipica",
+        "cocina típica",
+        "platillos tipicos",
+        "platillos típicos"
+      ],
+      "lexical_triggers": [
+        "mole",
+        "moles",
+        "antojitos",
+        "barbacoa",
+        "tamales",
+        "enchiladas",
+        "carnitas"
+      ],
+      "context_requirements": [],
+      "exclusions": [],
+      "orthographic_variants": [
+        "gastronomia",
+        "gastronomía",
+        "tipica",
+        "típica"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "actividades:historia"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "gastronomia:bebidas": {
+      "concept_id": "ont:gastronomia:bebidas",
+      "feature_id": "gastronomia:bebidas",
+      "category": "gastronomia",
+      "canonical_label": "Bebidas Tradicionales y Enología",
+      "canonical_name": "Bebidas Espirituosas y Enología",
+      "definition": "Bebidas alcohólicas tradicionales mexicanas y enología (tequila, mezcal, pulque, vino, catas).",
+      "synonyms": [
+        "bebidas tradicionales",
+        "bebidas tipicas",
+        "bebidas típicas"
+      ],
+      "lexical_triggers": [
+        "mezcal",
+        "mezcales",
+        "tequila",
+        "pulque",
+        "vino",
+        "vinos",
+        "vinedos",
+        "viñedos",
+        "cata"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "vino a vernos",
+        "vino de visita",
+        "vino a tiempo",
+        "vino a ver"
+      ],
+      "orthographic_variants": [
+        "vinedos",
+        "viñedos"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "actividades:vida_nocturna"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "gastronomia:cafe": {
+      "concept_id": "ont:gastronomia:cafe",
+      "feature_id": "gastronomia:cafe",
+      "category": "gastronomia",
+      "canonical_label": "Café y Cafetales",
+      "canonical_name": "Café y Cafetales",
+      "definition": "Cultura cafetalera, fincas productoras de café de altura y degustación en cafeterías de especialidad.",
+      "synonyms": [
+        "cafe",
+        "café",
+        "cafeteria",
+        "cafetería",
+        "cafetales",
+        "finca cafetalera"
+      ],
+      "lexical_triggers": [
+        "cosecha de cafe",
+        "cosecha de café",
+        "grano de cafe",
+        "grano de café"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "color cafe",
+        "color café",
+        "ojos cafe",
+        "ojos café"
+      ],
+      "orthographic_variants": [
+        "cafe",
+        "café",
+        "cafeteria",
+        "cafetería"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "paisaje:montana",
+        "clima:templado"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "arquitectura:colonial": {
+      "concept_id": "ont:arquitectura:colonial",
+      "feature_id": "arquitectura:colonial",
+      "category": "arquitectura",
+      "canonical_label": "Arquitectura Colonial",
+      "canonical_name": "Arquitectura Colonial",
+      "definition": "Edificaciones virreinales (siglos XVI-XIX), templos, conventos, casonas y plazas de armas. 'Quiosco' es trigger contextual y no sinónimo.",
+      "synonyms": [
+        "colonial",
+        "arquitectura colonial",
+        "virreinal",
+        "casonas coloniales",
+        "iglesia colonial",
+        "estilo colonial"
+      ],
+      "lexical_triggers": [
+        "convento",
+        "calles empedradas",
+        "quiosco"
+      ],
+      "context_requirements": [
+        "colonial",
+        "virreinal",
+        "plaza",
+        "centro",
+        "historico",
+        "histórico",
+        "casonas",
+        "parroquia",
+        "iglesia",
+        "arquitectura"
+      ],
+      "exclusions": [
+        "quiosco de revistas",
+        "quiosco de periodicos",
+        "quiosco de periódicos",
+        "quiosco interactivo",
+        "quiosco digital"
+      ],
+      "orthographic_variants": [
+        "colonial"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "actividades:historia"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "arquitectura:prehispanica": {
+      "concept_id": "ont:arquitectura:prehispanica",
+      "feature_id": "arquitectura:prehispanica",
+      "category": "arquitectura",
+      "canonical_label": "Arquitectura Prehispánica",
+      "canonical_name": "Arquitectura Prehispánica",
+      "definition": "Estructuras monumentales construidas por civilizaciones mesoamericanas previas a la conquista.",
+      "synonyms": [
+        "prehispanica",
+        "prehispánica",
+        "arquitectura prehispanica",
+        "arquitectura prehispánica",
+        "construcciones indigenas",
+        "construcciones indígenas"
+      ],
+      "lexical_triggers": [
+        "mesoamericano",
+        "mayas",
+        "teotihuacano"
+      ],
+      "context_requirements": [],
+      "exclusions": [],
+      "orthographic_variants": [
+        "prehispanica",
+        "prehispánica",
+        "indigenas",
+        "indígenas"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "actividades:arqueologia"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "arquitectura:rustica": {
+      "concept_id": "ont:arquitectura:rustica",
+      "feature_id": "arquitectura:rustica",
+      "category": "arquitectura",
+      "canonical_label": "Arquitectura Rústica / Vernácula",
+      "canonical_name": "Arquitectura Rústica / Vernácula",
+      "definition": "Construcciones tradicionales de pueblo basadas en materiales autóctonos como adobe, teja roja, madera y piedra.",
+      "synonyms": [
+        "rustica",
+        "rústica",
+        "rustico",
+        "rústico",
+        "arquitectura vernacula",
+        "arquitectura vernácula"
+      ],
+      "lexical_triggers": [
+        "adobe",
+        "teja",
+        "cabañas de madera",
+        "madera y piedra"
+      ],
+      "context_requirements": [],
+      "exclusions": [],
+      "orthographic_variants": [
+        "rustica",
+        "rústica",
+        "vernacula",
+        "vernácula"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "paisaje:bosque",
+        "paisaje:montana"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "arquitectura:minera": {
+      "concept_id": "ont:arquitectura:minera",
+      "feature_id": "arquitectura:minera",
+      "category": "arquitectura",
+      "canonical_label": "Arquitectura Minera",
+      "canonical_name": "Arquitectura Minera",
+      "definition": "Instalaciones, haciendas de beneficio, bocaminas, tiros y fisonomía urbana propia de enclaves mineros.",
+      "synonyms": [
+        "arquitectura minera",
+        "pueblo minero",
+        "antiguo mineral"
+      ],
+      "lexical_triggers": [
+        "minera",
+        "minero",
+        "minas",
+        "mina historica",
+        "mina histórica",
+        "tiros de mina",
+        "hacienda de beneficio"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "campo minado"
+      ],
+      "orthographic_variants": [
+        "historica",
+        "histórica"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "actividades:historia"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "tranquilidad:ambiente_apacible": {
+      "concept_id": "ont:tranquilidad:ambiente_apacible",
+      "feature_id": "tranquilidad:ambiente_apacible",
+      "category": "tranquilidad",
+      "canonical_label": "Ambiente Apacible",
+      "canonical_name": "Ambiente Apacible",
+      "definition": "Atmósfera serena, calma sonora, ritmo de vida pausado y ausencia de bullicio o congestión urbana.",
+      "synonyms": [
+        "apacible",
+        "silencioso",
+        "calma",
+        "serenidad",
+        "sin prisas",
+        "pueblo tranquilo",
+        "ambiente tranquilo",
+        "tranquilo",
+        "tranquila",
+        "tranquilos",
+        "tranquilas"
+      ],
+      "lexical_triggers": [
+        "paz mental",
+        "remanso de paz",
+        "sin ruido"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "en calma chicha"
+      ],
+      "orthographic_variants": [
+        "apacible"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "actividades:descanso"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "tranquilidad:concurrido": {
+      "concept_id": "ont:tranquilidad:concurrido",
+      "feature_id": "tranquilidad:concurrido",
+      "category": "tranquilidad",
+      "canonical_label": "Concurrido / Bullicioso",
+      "canonical_name": "Concurrido / Bullicioso",
+      "definition": "Alta densidad de visitantes, dinamismo social activo y afluencia constante en calles y atracciones.",
+      "synonyms": [
+        "concurrido",
+        "concurrida",
+        "multitud",
+        "lleno de gente",
+        "muy visitado",
+        "bullicioso"
+      ],
+      "lexical_triggers": [
+        "aglomeracion",
+        "aglomeración",
+        "saturado",
+        "mucha gente"
+      ],
+      "context_requirements": [],
+      "exclusions": [],
+      "orthographic_variants": [
+        "concurrido"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "tranquilidad:fiesta"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "tranquilidad:fiesta": {
+      "concept_id": "ont:tranquilidad:fiesta",
+      "feature_id": "tranquilidad:fiesta",
+      "category": "tranquilidad",
+      "canonical_label": "Ambiente Festivo",
+      "canonical_name": "Ambiente Festivo",
+      "definition": "Celebraciones culturales, ferias patronales, carnavales y festividades tradicionales. Se diferencia rigurosamente de quejas por ruido molesto.",
+      "synonyms": [
+        "ambiente festivo",
+        "festividad",
+        "feria",
+        "carnaval",
+        "celebracion",
+        "celebración",
+        "fiestas patronales"
+      ],
+      "lexical_triggers": [
+        "fiesta",
+        "mariachi"
+      ],
+      "context_requirements": [],
+      "exclusions": [
+        "ruido de fiesta no dejaba",
+        "ruido de la fiesta no dejaba",
+        "mucho ruido de fiesta",
+        "escandalo de fiesta",
+        "escándalo de fiesta",
+        "fiesta de borrachos",
+        "arruino la fiesta",
+        "arruinó la fiesta"
+      ],
+      "orthographic_variants": [
+        "celebracion",
+        "celebración"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "actividades:vida_nocturna",
+        "tranquilidad:concurrido"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "accesibilidad:caminable": {
+      "concept_id": "ont:accesibilidad:caminable",
+      "feature_id": "accesibilidad:caminable",
+      "category": "accesibilidad",
+      "canonical_label": "Caminable / Peatonal",
+      "canonical_name": "Caminable / Peatonal",
+      "definition": "Trazado urbano compacto que permite recorrer las atracciones a pie cómodamente sin requerir vehículo.",
+      "synonyms": [
+        "caminable",
+        "recorrer a pie",
+        "calles peatonales",
+        "peatonal",
+        "todo queda cerca"
+      ],
+      "lexical_triggers": [
+        "a pie"
+      ],
+      "context_requirements": [
+        "caminar",
+        "recorrer",
+        "distancias",
+        "pueblo",
+        "centro",
+        "calles",
+        "cerca",
+        "llegar"
+      ],
+      "exclusions": [
+        "al pie de la letra",
+        "al pie de la montaña",
+        "al pie del volcan",
+        "al pie del volcán"
+      ],
+      "orthographic_variants": [
+        "caminable"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "accesibilidad:centrico"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "accesibilidad:centrico": {
+      "concept_id": "ont:accesibilidad:centrico",
+      "feature_id": "accesibilidad:centrico",
+      "category": "accesibilidad",
+      "canonical_label": "Céntrico",
+      "canonical_name": "Céntrico",
+      "definition": "Ubicación en el núcleo central del poblado, adyacente a la plaza principal, zócalo o parroquia.",
+      "synonyms": [
+        "centrico",
+        "céntrico",
+        "en el centro",
+        "cerca del centro",
+        "cerca de la plaza"
+      ],
+      "lexical_triggers": [
+        "zocalo",
+        "zócalo",
+        "plaza central"
+      ],
+      "context_requirements": [],
+      "exclusions": [],
+      "orthographic_variants": [
+        "centrico",
+        "céntrico",
+        "zocalo",
+        "zócalo"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "accesibilidad:caminable"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "accesibilidad:lejano": {
+      "concept_id": "ont:accesibilidad:lejano",
+      "feature_id": "accesibilidad:lejano",
+      "category": "accesibilidad",
+      "canonical_label": "Distante / Difícil Acceso",
+      "canonical_name": "Distante / Difícil Acceso",
+      "definition": "Destinos o atracciones retirados de vías troncales, caminos de terracería o trayectos prolongados.",
+      "synonyms": [
+        "lejano",
+        "alejado",
+        "dificil acceso",
+        "difícil acceso",
+        "distante",
+        "retirado"
+      ],
+      "lexical_triggers": [
+        "terraceria",
+        "terracería",
+        "camino de terraceria",
+        "camino de terracería"
+      ],
+      "context_requirements": [],
+      "exclusions": [],
+      "orthographic_variants": [
+        "dificil",
+        "difícil",
+        "terraceria",
+        "terracería"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "accesibilidad:vehiculo_necesario"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "accesibilidad:vehiculo_necesario": {
+      "concept_id": "ont:accesibilidad:vehiculo_necesario",
+      "feature_id": "accesibilidad:vehiculo_necesario",
+      "category": "accesibilidad",
+      "canonical_label": "Vehículo Indispensable",
+      "canonical_name": "Vehículo Indispensable",
+      "definition": "Necesidad de contar con automóvil particular, taxi o vehículo todoterreno para llegar a los puntos de interés.",
+      "synonyms": [
+        "carro necesario",
+        "coche indispensable",
+        "vehiculo necesario",
+        "vehículo necesario",
+        "transporte particular"
+      ],
+      "lexical_triggers": [
+        "necesitas coche",
+        "necesitas carro",
+        "llevar auto",
+        "solo en auto",
+        "sólo en auto"
+      ],
+      "context_requirements": [],
+      "exclusions": [],
+      "orthographic_variants": [
+        "vehiculo",
+        "vehículo"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "accesibilidad:lejano"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    },
+    "accesibilidad:ferry": {
+      "concept_id": "ont:accesibilidad:ferry",
+      "feature_id": "accesibilidad:ferry",
+      "category": "accesibilidad",
+      "canonical_label": "Transporte Acuático / Ferry",
+      "canonical_name": "Transporte Marítimo / Ferry",
+      "definition": "Acceso marítimo, insular o lacustre que requiere transbordo regular en ferry, transbordador o embarcación de transporte público.",
+      "synonyms": [
+        "ferry",
+        "ferris",
+        "transbordador",
+        "transbordadores"
+      ],
+      "lexical_triggers": [
+        "lancha",
+        "lanchas",
+        "barco",
+        "barcos",
+        "embarcacion",
+        "embarcación",
+        "embarcaciones"
+      ],
+      "context_requirements": [
+        "cruzar",
+        "traslado",
+        "llegar",
+        "muelle",
+        "terminal",
+        "transporte",
+        "isla",
+        "puerto",
+        "abordar",
+        "boleto"
+      ],
+      "exclusions": [
+        "paseo en lancha",
+        "tour en barco",
+        "paseo en barco"
+      ],
+      "orthographic_variants": [
+        "embarcacion",
+        "embarcación"
+      ],
+      "parent_concept": null,
+      "related_concepts": [
+        "paisaje:costa",
+        "paisaje:playa"
+      ],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v1"
+      ],
+      "validation_status": "core_production"
+    }
+  },
+  "candidate_extensions": {
+    "paisaje:lago": {
+      "concept_id": "ont:paisaje:lago",
+      "feature_id": "paisaje:lago",
+      "category": "paisaje",
+      "canonical_label": "Lago / Laguna",
+      "canonical_name": "Lago / Laguna",
+      "definition": "Cuerpo de agua dulce superficial de gran extensión (e.g., Pátzcuaro, Chapala, Valle de Bravo, Bacalar).",
+      "synonyms": [
+        "lago",
+        "laguna",
+        "ribera del lago",
+        "embarcadero lacustre"
+      ],
+      "lexical_triggers": [
+        "cuerpo de agua",
+        "isla en el lago"
+      ],
+      "context_requirements": [],
+      "exclusions": [],
+      "orthographic_variants": [
+        "lago",
+        "laguna"
+      ],
+      "parent_concept": null,
+      "related_concepts": [],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v2",
+        "topic_model_v1"
+      ],
+      "validation_status": "candidate_extension"
+    },
+    "actividades:artesanias": {
+      "concept_id": "ont:actividades:artesanias",
+      "feature_id": "actividades:artesanias",
+      "category": "actividades",
+      "canonical_label": "Artesanías y Talleres",
+      "canonical_name": "Artesanías y Talleres",
+      "definition": "Adquisición o apreciación de arte popular tradicional (cerámica, barro, rebozos, cobre martillado).",
+      "synonyms": [
+        "artesanias",
+        "artesanías",
+        "artesanal",
+        "alfareria",
+        "alfarería",
+        "talleres artesanales",
+        "mercado de artesanias",
+        "mercado de artesanías"
+      ],
+      "lexical_triggers": [
+        "artesanos",
+        "barro negro",
+        "cobre martillado"
+      ],
+      "context_requirements": [],
+      "exclusions": [],
+      "orthographic_variants": [
+        "artesanias",
+        "artesanías"
+      ],
+      "parent_concept": null,
+      "related_concepts": [],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v2",
+        "topic_model_v1"
+      ],
+      "validation_status": "candidate_extension"
+    },
+    "gastronomia:dulces_tipicos": {
+      "concept_id": "ont:gastronomia:dulces_tipicos",
+      "feature_id": "gastronomia:dulces_tipicos",
+      "category": "gastronomia",
+      "canonical_label": "Dulces Típicos y Confitería",
+      "canonical_name": "Dulces Típicos y Confitería",
+      "definition": "Confitería regional tradicional (ates, glorias, cajeta, nieves artesanales, cocadas).",
+      "synonyms": [
+        "dulces tipicos",
+        "dulces típicos",
+        "dulces regionales",
+        "cajeta",
+        "ates",
+        "nieve artesanal"
+      ],
+      "lexical_triggers": [
+        "dulceria tradicional",
+        "dulcería tradicional"
+      ],
+      "context_requirements": [],
+      "exclusions": [],
+      "orthographic_variants": [
+        "tipicos",
+        "típicos"
+      ],
+      "parent_concept": "gastronomia:comida_tradicional",
+      "related_concepts": [],
+      "compatible_extraction_methods": [
+        "rule_vocabulary_v2",
+        "topic_model_v1"
+      ],
+      "validation_status": "candidate_extension"
+    }
+  },
+  "relations": {
+    "HAS_FEATURE": {
+      "relation_id": "rel:HAS_FEATURE",
+      "domain": "Destination",
+      "range": "Feature",
+      "multiplicity": "1..*",
+      "description": "Vincula un Pueblo Mágico con una característica evaluada mediante sus métricas de prevalencia, score bayesiano y nivel de soporte."
+    },
+    "SUPPORTED_BY": {
+      "relation_id": "rel:SUPPORTED_BY",
+      "domain": "Feature",
+      "range": "Evidence",
+      "multiplicity": "0..5",
+      "description": "Asocia una característica en un destino específico con hasta 5 citas textuales representativas para justificación explicable."
+    },
+    "DERIVED_FROM": {
+      "relation_id": "rel:DERIVED_FROM",
+      "domain": "Evidence",
+      "range": "Review",
+      "multiplicity": "1..1",
+      "description": "Trazabilidad formal de cada cita hacia el registro original en el corpus limpio mediante doc_id."
+    },
+    "BROADER_THAN": {
+      "relation_id": "rel:BROADER_THAN",
+      "domain": "Feature",
+      "range": "Feature",
+      "multiplicity": "0..*",
+      "is_acyclic": true,
+      "description": "Relación taxonómica jerárquica dirigida que indica que un concepto es más amplio o engloba a otro (e.g., costa -> playa)."
+    },
+    "RELATED_TO": {
+      "relation_id": "rel:RELATED_TO",
+      "domain": "Feature",
+      "range": "Feature",
+      "multiplicity": "0..*",
+      "is_symmetric": true,
+      "description": "Asociación temática horizontal no jerárquica entre características complementarias o afines."
+    },
+    "BELONGS_TO_CATEGORY": {
+      "relation_id": "rel:BELONGS_TO_CATEGORY",
+      "domain": "Feature",
+      "range": "FeatureCategory",
+      "multiplicity": "1..1",
+      "description": "Asigna cada característica turística a su categoría semántica superior."
+    },
+    "LOCATED_IN_REGION": {
+      "relation_id": "rel:LOCATED_IN_REGION",
+      "domain": "Destination",
+      "range": "Region",
+      "multiplicity": "1..1",
+      "description": "Ubica geográficamente cada Pueblo Mágico en una de las 19 entidades federativas oficiales."
+    },
+    "HAS_ESTABLISHMENT_TYPE": {
+      "relation_id": "rel:HAS_ESTABLISHMENT_TYPE",
+      "domain": "Review",
+      "range": "EstablishmentType",
+      "multiplicity": "1..1",
+      "description": "Clasifica la reseña turística según el tipo de establecimiento evaluado."
+    }
+  },
+  "assertion_taxonomy": {
+    "affirmed": {
+      "assertion_id": "affirmed",
+      "display_name": "Afirmación Positiva",
+      "definition": "El autor confirma la existencia, disfrute o presencia del atributo en el destino (e.g., 'playas hermosas', 'excelente clima fresco').",
+      "impact": "Incrementa el conteo de menciones afirmativas (M_aff) para el cálculo de prevalencia."
+    },
+    "negated": {
+      "assertion_id": "negated",
+      "display_name": "Negación Explícita",
+      "definition": "El autor declara la ausencia, lejanía o inexistencia del atributo (e.g., 'no hay playas cerca', 'carece de vida nocturna').",
+      "impact": "Incrementa el conteo de menciones negativas (M_neg) para el cálculo de prevalencia de contradicción."
+    },
+    "ambiguous": {
+      "assertion_id": "ambiguous",
+      "display_name": "Contexto Ambiguo o Hipotético",
+      "definition": "El atributo se menciona en modo condicional, hipotético, deseo o duda (e.g., 'sería genial si hubiera playa', 'quizás haya un cenote'), o se observan afirmaciones y negaciones encontradas en la misma reseña.",
+      "impact": "Incrementa el conteo ambiguo (M_amb) sin sesgar las prevalencias directas ni generar contradicción."
+    }
+  },
+  "epistemic_uncertainty_policy": {
+    "supported": {
+      "status_id": "supported",
+      "criteria": "M_aff >= 3 y affirmative_prevalence >= 0.005",
+      "description": "Evidencia estadística y empírica suficiente para validar la presencia de la característica en el Pueblo Mágico.",
+      "adjusted_score_behavior": "Valor numérico suavizado bayesianamente en el intervalo [0.0, 1.0]."
+    },
+    "low_support": {
+      "status_id": "low_support",
+      "criteria": "M_aff >= 1 pero (M_aff < 3 o affirmative_prevalence < 0.005)",
+      "description": "Menciones aisladas que sugieren presencia potencial pero sin suficiente masa crítica estadística.",
+      "adjusted_score_behavior": "Valor numérico suavizado bayesianamente, señalizado para advertencia de baja certeza."
+    },
+    "unknown": {
+      "status_id": "unknown",
+      "criteria": "M_aff == 0",
+      "description": "Ausencia de menciones afirmativas en el corpus de reseñas depuradas.",
+      "adjusted_score_behavior": "Valor estrictamente nulo (null / NaN). No equivale a negación; refleja desconocimiento epistémico."
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "case": {
+    "id": "g33",
+    "group": "development",
+    "query": "me gustaria descansar",
+    "nodes": [
+      [
+        "want",
+        "descansar"
+      ],
+      [
+        "flexible",
+        "me gustaria"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        1,
+        0,
+        "me gustaria descansar"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "actividades:descanso",
+          "positive",
+          "flexible",
+          "descansar"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'me gustaria', 'preferencia': 'descansar', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    },
+    {
+      "dimension": "scope",
+      "message": "Relaciones o alcance distintos del grafo esperado"
+    }
+  ],
+  "relation_errors": [],
+  "contract_errors": [
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: [('actividades:descanso', 'positive', 'flexible', 'me gustaria descansar')]"
+    }
+  ],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "me gustaria descansar",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "actividades",
+          "attribute": "descanso",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "me gustaria descansar"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": []
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "actividades",
+          "attribute": "descanso",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "me gustaria descansar"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [],
+      "original_query": "me gustaria descansar",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "want",
+        "span": {
+          "start": 12,
+          "end": 21,
+          "text": "descansar"
+        },
+        "feature_id": "actividades:descanso"
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "want",
+          "text": "descansar",
+          "occurrence": 0,
+          "evidence": "me gustaria descansar"
+        }
+      ],
+      "edges": []
+    }
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    },
+    {
+      "dimension": "scope",
+      "message": "Relaciones o alcance distintos del grafo esperado"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: [('actividades:descanso', 'positive', 'flexible', 'me gustaria descansar')]"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.4297913740010699
+}

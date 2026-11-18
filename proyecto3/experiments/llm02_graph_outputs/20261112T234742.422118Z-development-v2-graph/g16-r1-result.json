@@ -1,0 +1,126 @@
+{
+  "case": {
+    "id": "g16",
+    "group": "development",
+    "query": "Quiero hotel cerca de la playa",
+    "nodes": [
+      [
+        "want",
+        "hotel",
+        "hotel cerca de la playa"
+      ],
+      [
+        "entity",
+        "playa"
+      ]
+    ],
+    "edges": [
+      [
+        "near",
+        0,
+        1,
+        "hotel cerca de la playa"
+      ]
+    ],
+    "expected": {
+      "unresolved": [
+        "hotel cerca de la playa"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "needs_clarification",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Quiero hotel cerca de la playa",
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "hotel cerca de la playa",
+          "reason": "Relación near no representable en REC-01 v1.0"
+        }
+      ]
+    },
+    "validation": {
+      "status": "needs_clarification",
+      "errors": [],
+      "warnings": [
+        "No hay preferencias reconocidas ni filtros suficientes"
+      ],
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "hotel cerca de la playa",
+          "reason": "Relación near no representable en REC-01 v1.0"
+        }
+      ],
+      "original_query": "Quiero hotel cerca de la playa",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [
+      "No hay preferencias reconocidas ni filtros suficientes"
+    ],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "want",
+        "span": {
+          "start": 7,
+          "end": 12,
+          "text": "hotel"
+        }
+      },
+      {
+        "node_id": "b",
+        "kind": "entity",
+        "span": {
+          "start": 25,
+          "end": 30,
+          "text": "playa"
+        }
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "want",
+          "text": "hotel",
+          "occurrence": 0,
+          "evidence": "hotel cerca de la playa"
+        },
+        {
+          "id": "b",
+          "kind": "entity",
+          "text": "playa",
+          "occurrence": 0,
+          "evidence": "playa"
+        }
+      ],
+      "edges": [
+        {
+          "source": "a",
+          "target": "b",
+          "relation": "near",
+          "evidence": "hotel cerca de la playa"
+        }
+      ]
+    }
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.9225271579998662
+}

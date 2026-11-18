@@ -1,0 +1,92 @@
+{
+  "case": {
+    "id": "h04",
+    "group": "reserved",
+    "query": "Una playa, pero sin bosque",
+    "nodes": [
+      [
+        "want",
+        "playa"
+      ],
+      [
+        "avoid",
+        "bosque",
+        "sin bosque"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:playa",
+          "positive",
+          "flexible",
+          "playa"
+        ],
+        [
+          "paisaje:bosque",
+          "negative",
+          "flexible",
+          "sin bosque"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'sin bosque'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'playa', 'preferencia': 'playa', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'sin bosque'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'playa', 'preferencia': 'playa', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'sin bosque'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'playa', 'preferencia': 'playa', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.46530371599874343
+}

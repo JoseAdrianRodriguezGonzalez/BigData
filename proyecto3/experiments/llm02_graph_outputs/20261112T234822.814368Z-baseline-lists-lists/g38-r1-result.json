@@ -1,0 +1,156 @@
+{
+  "case": {
+    "id": "g38",
+    "group": "regression",
+    "query": "Necesito bosque y playas",
+    "nodes": [
+      [
+        "want",
+        "bosque"
+      ],
+      [
+        "want",
+        "playas"
+      ],
+      [
+        "mandatory",
+        "Necesito"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        2,
+        0,
+        "Necesito bosque"
+      ],
+      [
+        "modifies",
+        2,
+        1,
+        "Necesito bosque y playas"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:bosque",
+          "positive",
+          "mandatory",
+          "bosque"
+        ],
+        [
+          "paisaje:playa",
+          "positive",
+          "mandatory",
+          "playas"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'necesito', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'necesito', 'preferencia': 'playas', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'Necesito', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'Necesito', 'preferencia': 'playas', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'necesito', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'necesito', 'preferencia': 'playas', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'necesito', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'necesito', 'preferencia': 'playas', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'Necesito', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'Necesito', 'preferencia': 'playas', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'necesito', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'necesito', 'preferencia': 'playas', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'necesito', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'necesito', 'preferencia': 'playas', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'Necesito', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'Necesito', 'preferencia': 'playas', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'necesito', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'necesito', 'preferencia': 'playas', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.8650157039992337
+}

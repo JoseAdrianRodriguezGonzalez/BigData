@@ -1,0 +1,20 @@
+{
+  "total": 36,
+  "passed": 6,
+  "common_passed": 6,
+  "relations_passed": 9,
+  "contract_passed": 6,
+  "failed": 30,
+  "error_dimensions": {
+    "status": 6,
+    "scope": 3,
+    "extraction": 6,
+    "relations": 27,
+    "unresolved": 6,
+    "normalization": 6,
+    "literalness": 18,
+    "contract": 24,
+    "signal": 6,
+    "references": 6
+  }
+}

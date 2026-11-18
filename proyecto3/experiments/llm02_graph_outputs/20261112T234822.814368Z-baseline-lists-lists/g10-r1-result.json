@@ -1,0 +1,77 @@
+{
+  "case": {
+    "id": "g10",
+    "group": "development",
+    "query": "Excluye Patzcuaro",
+    "nodes": [
+      [
+        "exclude",
+        "Patzcuaro",
+        "Excluye Patzcuaro"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "excluded": [
+        "Patzcuaro"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Patzcuaro'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Patzcuaro'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Patzcuaro'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Patzcuaro'"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Patzcuaro'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Patzcuaro'"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.3913202679977985
+}

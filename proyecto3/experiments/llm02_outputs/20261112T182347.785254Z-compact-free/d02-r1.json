@@ -1,0 +1,140 @@
+{
+  "case": {
+    "id": "d02",
+    "group": "development",
+    "query": "Busco un pueblo colonial con comida tradicional, sin fiesta, y nada de Tulum",
+    "expected": {
+      "busca": [
+        "colonial",
+        "comida tradicional"
+      ],
+      "evita": [
+        "sin fiesta"
+      ],
+      "excluye_destinos": [
+        "Tulum"
+      ]
+    }
+  },
+  "repetition": 1,
+  "request": {
+    "model": "qwen2.5:1.5b",
+    "stream": false,
+    "keep_alive": "15m",
+    "options": {
+      "temperature": 0.0,
+      "num_ctx": 8192,
+      "num_predict": 512
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "Extrae fragmentos de la consulta turística actual y devuelve SOLO JSON.\nCopia exactamente mayúsculas, acentos y palabras. No inventes ni parafrasees.\n\nSeis listas obligatorias:\nbusca: deseos concretos.\nevita: atributos rechazados, incluyendo su negación literal.\nexcluye_destinos: nombres propios excluidos (excepto, fuera de, excluye...).\nubicaciones: nombres propios de pueblos o estados solicitados. Mar, playa,\nbosque y montañas son atributos, NO ubicaciones ni nombres de destinos.\nno_resueltas: objetos texto/razon para lo subjetivo, peticiones incompletas\ny alternativas indecisas. No confirmes alternativas que el usuario no decidió.\nsenales: objetos texto/preferencia/tipo. preferencia debe ser un elemento exacto\nde busca, evita o ubicaciones. texto copia la frase que modifica esa preferencia:\n- obligatoriedad: necesito, indispensable, obligatorio, imprescindible.\n- flexibilidad: preferiría, si se puede, si es posible, no es obligatorio.\n- importancia: lo más importante, mi prioridad.\n\"Quiero\", \"Busco\" y \"prefiero\" NO generan señales. Si no hay señal, senales=[].\nUna señal puede modificar varios elementos coordinados: enlaza cada uno.\nUn nuevo verbo o cláusula delimita el alcance; no transfieras la señal a otro deseo.\n\nNo repitas contenido entre listas. Una referencia en senales sí puede repetirlo.\nConserva contradicciones: deseo y rechazo van en sus listas, sin decidir quién gana.\nUna exclusión de destino nunca va en evita. No confundas subjetividad con atributos\nconcretos: museos, clima frío y café son concretos; chido y bonito son subjetivos.\nNo asignes categorías, identificadores ni pesos: otro componente lo hará.\n"
+      },
+      {
+        "role": "user",
+        "content": "Necesito laguna, preferiría artesanías; sin discotecas en Oaxaca, excepto Mazunte"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [\"laguna\", \"artesanías\"], \"evita\": [\"sin discotecas\"], \"excluye_destinos\": [\"Mazunte\"], \"ubicaciones\": [\"Oaxaca\"], \"no_resueltas\": [], \"senales\": [{\"texto\": \"Necesito\", \"preferencia\": \"laguna\", \"tipo\": \"obligatoriedad\"}, {\"texto\": \"preferiría\", \"preferencia\": \"artesanías\", \"tipo\": \"flexibilidad\"}]}"
+      },
+      {
+        "role": "user",
+        "content": "Mi prioridad es nadar, también busco mercados"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [\"nadar\", \"mercados\"], \"evita\": [], \"excluye_destinos\": [], \"ubicaciones\": [], \"no_resueltas\": [], \"senales\": [{\"texto\": \"Mi prioridad\", \"preferencia\": \"nadar\", \"tipo\": \"importancia\"}]}"
+      },
+      {
+        "role": "user",
+        "content": "Quiero algo chido, quizá ruinas o bosque"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [], \"evita\": [], \"excluye_destinos\": [], \"ubicaciones\": [], \"no_resueltas\": [{\"texto\": \"chido\", \"razon\": \"Valoración subjetiva\"}, {\"texto\": \"quizá ruinas o bosque\", \"razon\": \"Alternativas indecisas\"}], \"senales\": []}"
+      },
+      {
+        "role": "user",
+        "content": "Busco PLAYA sin ruido"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [\"PLAYA\"], \"evita\": [\"sin ruido\"], \"excluye_destinos\": [], \"ubicaciones\": [], \"no_resueltas\": [], \"senales\": []}"
+      },
+      {
+        "role": "user",
+        "content": "Necesito laguna y jardines"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [\"laguna\", \"jardines\"], \"evita\": [], \"excluye_destinos\": [], \"ubicaciones\": [], \"no_resueltas\": [], \"senales\": [{\"texto\": \"Necesito\", \"preferencia\": \"laguna\", \"tipo\": \"obligatoriedad\"}, {\"texto\": \"Necesito\", \"preferencia\": \"jardines\", \"tipo\": \"obligatoriedad\"}]}"
+      },
+      {
+        "role": "user",
+        "content": "Busco un pueblo colonial con comida tradicional, sin fiesta, y nada de Tulum"
+      }
+    ]
+  },
+  "raw_http_body": "{\"model\":\"qwen2.5:1.5b\",\"created_at\":\"2026-11-12T18:23:49.121837831Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"busca\\\": [\\\"pueblo colonial\\\", \\\"comida tradicional\\\"], \\\"evita\\\": [\\\"fiesta\\\"], \\\"excluye_destinos\\\": [\\\"Tulum\\\"], \\\"ubicaciones\\\": [], \\\"no_resueltas\\\": [], \\\"senales\\\": [{\\\"texto\\\": \\\"Busco\\\", \\\"preferencia\\\": \\\"pueblo colonial\\\", \\\"tipo\\\": \\\"obligatoriedad\\\"}, {\\\"texto\\\": \\\"Busco\\\", \\\"preferencia\\\": \\\"comida tradicional\\\", \\\"tipo\\\": \\\"obligatoriedad\\\"}]}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":698370765,\"load_duration\":1277464,\"prompt_eval_count\":992,\"prompt_eval_cached_count\":968,\"prompt_eval_duration\":10426000,\"eval_count\":103,\"eval_duration\":678842000}",
+  "response": {
+    "model": "qwen2.5:1.5b",
+    "created_at": "2026-11-12T18:23:49.121837831Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"busca\": [\"pueblo colonial\", \"comida tradicional\"], \"evita\": [\"fiesta\"], \"excluye_destinos\": [\"Tulum\"], \"ubicaciones\": [], \"no_resueltas\": [], \"senales\": [{\"texto\": \"Busco\", \"preferencia\": \"pueblo colonial\", \"tipo\": \"obligatoriedad\"}, {\"texto\": \"Busco\", \"preferencia\": \"comida tradicional\", \"tipo\": \"obligatoriedad\"}]}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 698370765,
+    "load_duration": 1277464,
+    "prompt_eval_count": 992,
+    "prompt_eval_cached_count": 968,
+    "prompt_eval_duration": 10426000,
+    "eval_count": 103,
+    "eval_duration": 678842000
+  },
+  "parsed": {
+    "busca": [
+      "pueblo colonial",
+      "comida tradicional"
+    ],
+    "evita": [
+      "fiesta"
+    ],
+    "excluye_destinos": [
+      "Tulum"
+    ],
+    "ubicaciones": [],
+    "no_resueltas": [],
+    "senales": [
+      {
+        "texto": "Busco",
+        "preferencia": "pueblo colonial",
+        "tipo": "obligatoriedad"
+      },
+      {
+        "texto": "Busco",
+        "preferencia": "comida tradicional",
+        "tipo": "obligatoriedad"
+      }
+    ]
+  },
+  "elapsed_seconds": 0.6991344610005399,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'sin fiesta'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Busco', 'preferencia': 'pueblo colonial', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Busco', 'preferencia': 'comida tradicional', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "passed": false
+}

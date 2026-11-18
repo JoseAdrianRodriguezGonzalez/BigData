@@ -1,0 +1,104 @@
+{
+  "case": {
+    "id": "g08",
+    "group": "development",
+    "query": "preferiria clima frio",
+    "nodes": [
+      [
+        "want",
+        "clima frio"
+      ],
+      [
+        "flexible",
+        "preferiria"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        1,
+        0,
+        "preferiria clima frio"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "clima:frio",
+          "positive",
+          "flexible",
+          "clima frio"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'preferiria', 'preferencia': 'clima frio', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'clima frio'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'preferiria'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'preferiria', 'preferencia': 'clima frio', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'clima frio'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'preferiria'"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'preferiria', 'preferencia': 'clima frio', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'clima frio'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'preferiria'"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.7491890220007917
+}

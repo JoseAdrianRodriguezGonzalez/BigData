@@ -1,0 +1,113 @@
+{
+  "case": {
+    "id": "g09",
+    "group": "regression",
+    "query": "Quiero PLAYAS y excluye tulum",
+    "nodes": [
+      [
+        "want",
+        "PLAYAS"
+      ],
+      [
+        "exclude",
+        "tulum",
+        "excluye tulum"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:playa",
+          "positive",
+          "flexible",
+          "PLAYAS"
+        ]
+      ],
+      "excluded": [
+        "Tulum"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Aparición inexistente"
+    },
+    {
+      "dimension": "literalness",
+      "message": "b: Aparición inexistente"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Evidencia de arista no cubre ambas apariciones"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Aparición inexistente"
+    },
+    {
+      "dimension": "literalness",
+      "message": "b: Aparición inexistente"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Evidencia de arista no cubre ambas apariciones"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Aparición inexistente"
+    },
+    {
+      "dimension": "literalness",
+      "message": "b: Aparición inexistente"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Evidencia de arista no cubre ambas apariciones"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.9465843159996439
+}

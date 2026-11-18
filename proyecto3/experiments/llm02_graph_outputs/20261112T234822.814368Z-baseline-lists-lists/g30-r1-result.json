@@ -1,0 +1,89 @@
+{
+  "case": {
+    "id": "g30",
+    "group": "development",
+    "query": "No me recomiendes Taxco",
+    "nodes": [
+      [
+        "exclude",
+        "Taxco",
+        "No me recomiendes Taxco"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "excluded": [
+        "Taxco"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Taxco'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Taxco'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No me recomiendes', 'preferencia': 'Taxco', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Taxco'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Taxco'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No me recomiendes', 'preferencia': 'Taxco', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Taxco'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Taxco'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No me recomiendes', 'preferencia': 'Taxco', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.6784633620009117
+}

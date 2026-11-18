@@ -1,0 +1,140 @@
+{
+  "case": {
+    "id": "g33",
+    "group": "development",
+    "query": "me gustaria descansar",
+    "nodes": [
+      [
+        "want",
+        "descansar"
+      ],
+      [
+        "flexible",
+        "me gustaria"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        1,
+        0,
+        "me gustaria descansar"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "actividades:descanso",
+          "positive",
+          "flexible",
+          "descansar"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'Me gustaria', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    },
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'Me gustaria', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'descansar'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'descansar'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'me gustaria', 'preferencia': 'descansar', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Me gustaria', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'Me gustaria', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    },
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'Me gustaria', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'descansar'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'descansar'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'me gustaria', 'preferencia': 'descansar', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Me gustaria', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'Me gustaria', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    },
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'Me gustaria', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'descansar'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'descansar'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'me gustaria', 'preferencia': 'descansar', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Me gustaria', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.8015233309997711
+}

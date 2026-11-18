@@ -1,0 +1,92 @@
+{
+  "case": {
+    "id": "g12",
+    "group": "development",
+    "query": "Quiero bosque y sin playas",
+    "nodes": [
+      [
+        "want",
+        "bosque"
+      ],
+      [
+        "avoid",
+        "playas",
+        "sin playas"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ],
+        [
+          "paisaje:playa",
+          "negative",
+          "flexible",
+          "sin playas"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Evidencia de arista no cubre ambas apariciones"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Evidencia de arista no cubre ambas apariciones"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Evidencia de arista no cubre ambas apariciones"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.8455679350008722
+}

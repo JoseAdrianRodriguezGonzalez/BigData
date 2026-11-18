@@ -1,0 +1,171 @@
+{
+  "case": {
+    "id": "g18",
+    "group": "regression",
+    "query": "quiero ir a la playa, pero no quiero ir a tulum, preferiria un hotel cerca de la playa y me gustaria que no hubiera suciedad en las playas",
+    "nodes": [
+      [
+        "want",
+        "playa",
+        "ir a la playa"
+      ],
+      [
+        "exclude",
+        "tulum",
+        "no quiero ir a tulum"
+      ],
+      [
+        "want",
+        "hotel",
+        "un hotel cerca de la playa"
+      ],
+      [
+        "entity",
+        "playa",
+        "playa",
+        1
+      ],
+      [
+        "flexible",
+        "preferiria"
+      ],
+      [
+        "avoid",
+        "suciedad",
+        "no hubiera suciedad en las playas"
+      ],
+      [
+        "entity",
+        "playas"
+      ],
+      [
+        "flexible",
+        "me gustaria"
+      ]
+    ],
+    "edges": [
+      [
+        "near",
+        2,
+        3,
+        "un hotel cerca de la playa"
+      ],
+      [
+        "modifies",
+        4,
+        2,
+        "preferiria un hotel cerca de la playa"
+      ],
+      [
+        "in",
+        5,
+        6,
+        "no hubiera suciedad en las playas"
+      ],
+      [
+        "modifies",
+        7,
+        5,
+        "me gustaria que no hubiera suciedad en las playas"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:playa",
+          "positive",
+          "flexible",
+          "ir a la playa"
+        ]
+      ],
+      "excluded": [
+        "Tulum"
+      ],
+      "unresolved": [
+        "un hotel cerca de la playa",
+        "no hubiera suciedad en las playas"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "literalness",
+      "message": "b: Aparición inexistente"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Evidencia de arista no cubre ambas apariciones"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "literalness",
+      "message": "b: Aparición inexistente"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Evidencia de arista no cubre ambas apariciones"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "literalness",
+      "message": "b: Aparición inexistente"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Evidencia de arista no cubre ambas apariciones"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 4.2503506490029395
+}

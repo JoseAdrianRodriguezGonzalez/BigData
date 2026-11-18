@@ -1,0 +1,107 @@
+{
+  "case": {
+    "id": "h05",
+    "group": "reserved",
+    "query": "Mi prioridad es el clima tropical",
+    "nodes": [
+      [
+        "want",
+        "clima tropical"
+      ],
+      [
+        "priority",
+        "Mi prioridad"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        1,
+        0,
+        "Mi prioridad es el clima tropical"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "clima:tropical",
+          "positive",
+          "flexible",
+          "clima tropical"
+        ]
+      ],
+      "unresolved": [
+        "Mi prioridad es el clima tropical"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'Mi prioridad', 'preferencia': 'clima tropical', 'tipo': 'importancia'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'clima tropical'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'Mi prioridad es el clima tropical'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'Mi prioridad', 'preferencia': 'clima tropical', 'tipo': 'importancia'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'clima tropical'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'Mi prioridad es el clima tropical'"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'Mi prioridad', 'preferencia': 'clima tropical', 'tipo': 'importancia'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'clima tropical'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'Mi prioridad es el clima tropical'"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.821259171996644
+}

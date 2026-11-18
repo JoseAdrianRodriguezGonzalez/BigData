@@ -1,0 +1,298 @@
+"""Segmentación interna literal de #174; la conversión a REC-01 es #175."""
+import json
+from typing import Any
+
+SYSTEM_PROMPT = """Eres un segmentador de consultas turísticas en español.
+Devuelve SOLO un objeto JSON con seis listas: busca, evita, excluye_destinos,
+ubicaciones, no_resueltas y senales. Copia fragmentos EXACTOS de la consulta actual.
+No elijas destinos, categorías, atributos de ontología, pesos ni puntuaciones.
+
+Las listas:
+- "busca": fragmentos concretos de lo que el usuario QUIERE (clima, paisaje,
+  actividades, comida, arquitectura, ambiente, servicios).
+- "evita": fragmentos concretos de lo que el usuario RECHAZA (frases como
+  "nada de...", "sin...", "evito...").
+- "excluye_destinos": nombres de lugares concretos (pueblos, ciudades) que el
+  usuario pide EXCLUIR ("nada de Tulum", "excluye X", "excepto Y").
+- "ubicaciones": nombres de lugares o estados que el usuario BUSCA como destino.
+- "no_resueltas": fragmentos subjetivos, coloquiales o vagos que no sabes
+  clasificar, cada uno con su "razon" en español.
+- "senales": objetos {"texto": frase literal de importancia u obligatoriedad,
+  "preferencia": fragmento EXACTO de busca, evita o ubicaciones al que se refiere,
+  "tipo": "obligatoriedad", "flexibilidad" o "importancia"}.
+
+Reglas:
+- Cada fragmento debe aparecer EXACTAMENTE como está en la consulta.
+- No repitas fragmentos en las cinco listas de contenido. Las referencias en
+  senales sí repiten la preferencia para vincularla. No dupliques la misma señal.
+- Un lugar EXCLUIDO va únicamente en excluye_destinos: excepto Bacalar ->
+  excluye_destinos ["Bacalar"]. No es un atributo rechazado ni ubicación deseada.
+- Si la consulta no menciona nada para una lista, déjala vacía [].
+- No agregues fragmentos que no estén en la consulta. No inventes nada.
+- Rechazos de atributos van en evita CON su negación: "sin fiesta", "No quiero
+  playas". No son ubicaciones. Bosque, mar, montañas y playas no son nombres de lugar.
+- Extrae todas las preferencias concretas, aunque su concepto no esté en un catálogo.
+  Conserva en no_resueltas lo vago (chido, bonito), alternativas indecisas y peticiones
+  incompletas. No conviertas "no sé si A o B" en deseos confirmados de A y B.
+- Si se pide y rechaza una característica, conserva ambos fragmentos con su polaridad;
+  no resuelvas la contradicción ni borres una parte.
+- Conserva mayúsculas, minúsculas y acentos del texto original.
+- Señales: "necesito", "es indispensable", "es obligatorio" indican obligatoriedad;
+  "preferiría", "si se puede", "no es obligatorio" indican flexibilidad;
+  "lo más importante", "mi prioridad" indican importancia. Copia la grafía original.
+  "quiero", "busco" o "prefiero" por sí solos no añaden una señal explícita.
+- Vincula cada señal solo con las preferencias que modifica. Una señal compartida
+  por una enumeración requiere un objeto por preferencia; un cambio de verbo o
+  cláusula limita su alcance. Nunca asignes importancia numérica.
+- Antes de responder revisa: todos los fragmentos están literalmente en la consulta,
+  no faltan negaciones, cada exclusión está en su lista y las señales tienen enlace.
+"""
+
+
+def _ejemplos() -> list[tuple[str, dict[str, Any]]]:
+    return [
+        ("Quiero playas cálidas chidas", {
+            "busca": ["playas", "cálidas"], "evita": [], "excluye_destinos": [],
+            "ubicaciones": [], "no_resueltas": [
+                {"texto": "chidas", "razon": "Expresión subjetiva; no se sabe qué atributo señala"}],
+            "senales": []}),
+        ("Deme algo bonito para vacacionar", {
+            "busca": [], "evita": [], "excluye_destinos": [], "ubicaciones": [],
+            "no_resueltas": [{"texto": "bonito", "razon": "Expresión vaga; no se asocia con seguridad a un atributo"}],
+            "senales": []}),
+        ("Necesito clima frío con bosque, nada de playas y excluye Tulum", {
+            "busca": ["clima frío", "bosque"], "evita": ["nada de playas"],
+            "excluye_destinos": ["Tulum"], "ubicaciones": [], "no_resueltas": [],
+            "senales": [
+                {"texto": "Necesito", "preferencia": "clima frío", "tipo": "obligatoriedad"},
+                {"texto": "Necesito", "preferencia": "bosque", "tipo": "obligatoriedad"}]}),
+        ("Busco algo con cenotes en Bacalar, lo más importante es descansar", {
+            "busca": ["cenotes", "descansar"], "evita": [], "excluye_destinos": [],
+            "ubicaciones": ["Bacalar"], "no_resueltas": [], "senales": [
+                {"texto": "lo más importante", "preferencia": "descansar", "tipo": "importancia"}]}),
+        ("Quiero bosque sin fiesta en Puebla, excepto Atlixco", {
+            "busca": ["bosque"], "evita": ["sin fiesta"], "excluye_destinos": ["Atlixco"],
+            "ubicaciones": ["Puebla"], "no_resueltas": [], "senales": []}),
+        ("Es imprescindible tener laguna; si es posible, prefiero artesanías", {
+            "busca": ["laguna", "artesanías"], "evita": [], "excluye_destinos": [],
+            "ubicaciones": [], "no_resueltas": [], "senales": [
+                {"texto": "Es imprescindible", "preferencia": "laguna", "tipo": "obligatoriedad"},
+                {"texto": "si es posible", "preferencia": "artesanías", "tipo": "flexibilidad"}]}),
+        ("No sé si visitar ruinas o nadar", {
+            "busca": [], "evita": [], "excluye_destinos": [], "ubicaciones": [],
+            "no_resueltas": [{"texto": "No sé si visitar ruinas o nadar", "razon": "Alternativas sin decidir"}],
+            "senales": []}),
+    ]
+
+
+def ejemplos_del_prompt() -> list[tuple[str, dict[str, Any]]]:
+    return _ejemplos()
+
+
+def build_interpretation_messages(consulta: str) -> list[dict[str, str]]:
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    for text, result in _ejemplos():
+        messages.extend([{"role": "user", "content": text},
+                         {"role": "assistant", "content": json.dumps(result, ensure_ascii=False)}])
+    messages.append({"role": "user", "content": consulta})
+    return messages
+
+
+def build_interpretation_prompt(consulta: str) -> str:
+    """Vista de inspección; la invocación real utiliza mensajes separados por rol."""
+    return "\n\n".join(f"{m['role']}: {m['content']}" for m in build_interpretation_messages(consulta))
+
+
+GRAPH_SYSTEM_PROMPT = """Extrae un grafo de la petición turística, SOLO JSON con nodes y edges.
+La entrada contiene original_query y comparison_key. Copia textos/evidencias SOLO
+de original_query; comparison_key ayuda a comparar, nunca reemplaza al original.
+No inventes categorías, pesos, conceptos de ontología ni IDs de destinos.
+
+Nodo: id, kind, text, occurrence, evidence. occurrence es la aparición literal
+base cero del text en original_query. evidence es una frase literal que cubre
+esa aparición. Cada mención tiene una función:
+want = característica buscada; avoid = característica rechazada;
+exclude = nombre propio de destino excluido; location = región/pueblo solicitado;
+entity = término dependiente de una relación, NO petición independiente;
+mandatory/flexible/priority = señal literal; unresolved = expresión vaga o indecisa.
+Mar, playa y bosque no son nombres de destino. No quiero ir a X, excepto X,
+excluye X, fuera de X -> exclude, no avoid. Rechazar suciedad no es rechazar playa.
+En avoid y exclude, evidence incluye las palabras de rechazo/exclusión originales.
+
+Arista: source, target, relation, evidence. evidence copia una frase que cubre
+ambos extremos. modifies: señal -> want/avoid/location. near/in: want/avoid -> entity.
+Hotel cerca de playa: want hotel, entity playa, arista near. No lo aplanes a dos deseos.
+Suciedad en playa rechazada: avoid suciedad, entity playa, arista in.
+Conserva todas las peticiones, negaciones y relaciones, incluso contradicciones.
+Una señal compartida por una lista modifica cada petición; un nuevo verbo delimita alcance.
+Si no hay señal ni relación near/in, edges debe ser []. Nunca crees una arista
+para llenar la lista, nunca source=target. No enlaces entre sí deseos independientes
+ni un deseo con un destino excluido o con una location: son peticiones separadas.
+
+Señales permitidas (copiar grafía original):
+mandatory: necesito, es obligatorio, es indispensable, es imprescindible, obligatoriamente.
+flexible: preferiría/preferiria, me gustaría/me gustaria, si se puede, si es posible,
+no es obligatorio. priority: lo más importante, mi prioridad.
+Quiero, busco y prefiero por sí solos NO son señales. Sin señal, no la inventes.
+No dupliques la misma aparición/función ni aristas. Señales y entity necesitan enlace.
+Las alternativas sin decidir y palabras subjetivas se conservan como unresolved.
+"""
+
+
+CLAUSE_GRAPH_SYSTEM_PROMPT = """Extrae el grafo experimental V2 de una consulta turística en español.
+Devuelve SOLO JSON con roots, modifiers, clauses, nodes, relations y qualifies.
+No inventes conceptos, destinos, pesos ni texto fuera de original_query.
+
+roots contiene solo intenciones compartidas usadas: want, avoid o exclude.
+nodes contiene menciones literales: feature, location, entity o unresolved. Cada una requiere
+id, kind, text, occurrence base cero y evidence literal que cubra text.
+clauses separa cada petición independiente: id, root, target y evidence. target referencia un
+node; exclude solo puede dirigirse a location. modifiers contiene mandatory/flexible/priority
+literales. qualifies enlaza un modifier con UNA clause concreta.
+relations crea una instancia por relación explícita: id, kind near/in, clause, subject, object y
+Una relación debe cubrir literalmente subject y object. Si no puedes asignar alcance sin inventar,
+usa unresolved. Mantén contradicciones como cláusulas separadas.
+"""
+
+
+def graph_examples():
+    """Ejemplos de desarrollo del prompt, separados de los casos de evaluación."""
+    def node(id, kind, text, evidence=None):
+        return {"id": id, "kind": kind, "text": text, "occurrence": 0, "evidence": evidence or text}
+    def edge(source, target, relation, evidence):
+        return {"source": source, "target": target, "relation": relation, "evidence": evidence}
+    return [
+        ("Busco bosque; excluye Tequila", {"nodes": [
+            node("a", "want", "bosque"), node("b", "exclude", "Tequila", "excluye Tequila")], "edges": []}),
+        ("Necesito clima templado, preferiría playa", {"nodes": [
+            node("a", "want", "clima templado"), node("b", "want", "playa"),
+            node("c", "mandatory", "Necesito"), node("d", "flexible", "preferiría")], "edges": [
+                edge("c", "a", "modifies", "Necesito clima templado"),
+                edge("d", "b", "modifies", "preferiría playa")]}),
+        ("Quiero posada cerca del río", {"nodes": [
+            node("a", "want", "posada", "posada cerca del río"), node("b", "entity", "río")],
+            "edges": [edge("a", "b", "near", "posada cerca del río")]}),
+        ("Sin basura en la laguna", {"nodes": [
+            node("a", "avoid", "basura", "Sin basura en la laguna"), node("b", "entity", "laguna")],
+            "edges": [edge("a", "b", "in", "Sin basura en la laguna")]}),
+        ("Quiero algo bonito, no sé si mar o montaña", {"nodes": [
+            node("a", "unresolved", "bonito"), node("b", "unresolved", "no sé si mar o montaña")], "edges": []}),
+        ("No quiero bosque", {"nodes": [
+            node("a", "avoid", "bosque", "No quiero bosque")], "edges": []}),
+        ("No quiero ir a Sayulita", {"nodes": [
+            node("a", "exclude", "Sayulita", "No quiero ir a Sayulita")], "edges": []}),
+        ("Busco playa", {"nodes": [node("a", "want", "playa")], "edges": []}),
+    ]
+
+
+def build_graph_messages(query: str) -> list[dict[str, str]]:
+    from backend.interpretation.text import comparison_key
+    def user(text):
+        return {"role": "user", "content": json.dumps({"original_query": text,
+                "comparison_key": comparison_key(text)}, ensure_ascii=False)}
+    messages = [{"role": "system", "content": GRAPH_SYSTEM_PROMPT}]
+    for text, graph in graph_examples():
+        messages.extend([user(text), {"role": "assistant", "content": json.dumps(graph, ensure_ascii=False)}])
+    return messages + [user(query)]
+
+
+def build_graph_repair_messages(query: str, graph: dict, errors: list[dict]) -> list[dict[str, str]]:
+    """Pide una única reparación auditada del contrato V1 ya parseado."""
+    return [
+        {"role": "system", "content": """Corrige un grafo V1 turístico y devuelve SOLO JSON con nodes y edges.
+La consulta original no cambia. Corrige únicamente IDs, kind, occurrence, evidence o aristas
+indicados por los errores. No inventes texto, destinos, pesos ni conceptos fuera de la consulta.
+Conserva los elementos válidos. Toda evidencia debe ser literal."""},
+        {"role": "user", "content": json.dumps({"original_query": query, "candidate_graph": graph,
+            "validation_errors": errors}, ensure_ascii=False)},
+    ]
+
+
+def build_clause_graph_messages(query: str) -> list[dict[str, str]]:
+    from backend.interpretation.text import comparison_key
+    def user(text):
+        return {"role": "user", "content": json.dumps({"original_query": text,
+            "comparison_key": comparison_key(text)}, ensure_ascii=False)}
+    examples = [
+        ("Quiero playa", {"roots": [{"id": "want", "kind": "want"}], "modifiers": [],
+         "clauses": [{"id": "c1", "root": "want", "target": "f1", "evidence": "Quiero playa"}],
+         "nodes": [{"id": "f1", "kind": "feature", "text": "playa", "occurrence": 0, "evidence": "playa"}],
+         "relations": [], "qualifies": []}),
+        ("Necesito hotel cerca de playa", {"roots": [{"id": "want", "kind": "want"}],
+         "modifiers": [{"id": "m1", "kind": "mandatory", "text": "Necesito", "occurrence": 0, "evidence": "Necesito"}],
+         "clauses": [{"id": "c1", "root": "want", "target": "f1", "evidence": "Necesito hotel cerca de playa"}],
+         "nodes": [{"id": "f1", "kind": "feature", "text": "hotel", "occurrence": 0, "evidence": "hotel cerca de playa"},
+                   {"id": "e1", "kind": "entity", "text": "playa", "occurrence": 0, "evidence": "playa"}],
+         "relations": [{"id": "r1", "kind": "near", "clause": "c1", "subject": "f1", "object": "e1", "evidence": "hotel cerca de playa"}],
+         "qualifies": [{"modifier": "m1", "clause": "c1", "evidence": "Necesito hotel cerca de playa"}]}),
+    ]
+    messages = [{"role": "system", "content": CLAUSE_GRAPH_SYSTEM_PROMPT}]
+    for text, graph in examples:
+        messages.extend([user(text), {"role": "assistant", "content": json.dumps(graph, ensure_ascii=False)}])
+    return messages + [user(query)]
+
+
+SCOPED_GRAPH_SYSTEM_PROMPT = """Extrae un grafo V1.1 de una consulta turística, SOLO JSON con nodes y edges.
+Cada node requiere id, kind, text, occurrence, evidence y clause_id. Cada edge requiere
+id, source, target, relation, evidence y clause_id. Copia texto y evidencia literalmente
+de original_query; no inventes categorías, destinos, pesos ni IDs de ontología.
+
+Cada petición independiente usa un clause_id distinto (c1, c2...). want, avoid, exclude,
+location, entity y unresolved usan su clause_id. mandatory, flexible y priority usan siempre
+clause_id "shared" y se enlazan mediante modifies a una petición concreta. En modifies, el
+clause_id de la arista debe ser el del destino. En near/in, source, target y arista deben tener
+el mismo clause_id. Cada arista tiene un ID único. No mezcles nodos de cláusulas distintas.
+"""
+
+
+def build_scoped_graph_messages(query: str) -> list[dict[str, str]]:
+    from backend.interpretation.text import comparison_key
+    def user(text):
+        return {"role": "user", "content": json.dumps({"original_query": text,
+            "comparison_key": comparison_key(text)}, ensure_ascii=False)}
+    examples = scoped_graph_examples()
+    messages = [{"role": "system", "content": SCOPED_GRAPH_SYSTEM_PROMPT}]
+    for text, graph in examples:
+        messages.extend([user(text), {"role": "assistant", "content": json.dumps(graph, ensure_ascii=False)}])
+    return messages + [user(query)]
+
+
+def scoped_graph_examples():
+    """Deriva ejemplos V1.1 de los ejemplos de desarrollo V1, no de fixtures."""
+    examples = []
+    for text, graph in graph_examples():
+        nodes = [dict(node, clause_id="shared" if node["kind"] in {"mandatory", "flexible", "priority"} else f"c{index + 1}")
+                 for index, node in enumerate(graph["nodes"], 1)]
+        by_id = {node["id"]: node for node in nodes}
+        edges = []
+        for index, edge in enumerate(graph["edges"], 1):
+            source, target = by_id[edge["source"]], by_id[edge["target"]]
+            clause_id = target["clause_id"] if edge["relation"] == "modifies" else source["clause_id"]
+            if edge["relation"] in {"near", "in"}:
+                target["clause_id"] = clause_id
+            edges.append(dict(edge, id=f"r{index}", clause_id=clause_id))
+        examples.append((text, {"nodes": nodes, "edges": edges}))
+    return examples
+
+
+MINIMAL_SYSTEM_PROMPT = """Extrae SOLO JSON con claims y signals de una consulta turística.
+Cada claim tiene kind (want, avoid, exclude, location o unresolved) y quote. Cada signal tiene
+kind (mandatory, flexible o priority) y quote. quote debe ser un fragmento literal, único y
+copiado exactamente de original_query. Quiero, busco y prefiero por sí solos NUNCA son signals.
+No generes IDs, posiciones, evidencia, aristas, destinos,
+features de ontología, pesos ni referencias entre elementos. Si un fragmento se repite y no puedes
+copiar una cita única, usa una cita literal más amplia que siga siendo solo esa petición.
+"""
+
+
+def build_minimal_messages(query: str) -> list[dict[str, str]]:
+    from backend.interpretation.text import comparison_key
+    examples = [
+        ("Quiero playa y evito fiesta", {"claims": [{"kind": "want", "quote": "playa"}, {"kind": "avoid", "quote": "evito fiesta"}], "signals": []}),
+        ("Necesito bosque", {"claims": [{"kind": "want", "quote": "bosque"}], "signals": [{"kind": "mandatory", "quote": "Necesito"}]}),
+        ("Excluye Tulum", {"claims": [{"kind": "exclude", "quote": "Tulum"}], "signals": []}),
+    ]
+    messages = [{"role": "system", "content": MINIMAL_SYSTEM_PROMPT}]
+    for text, result in examples:
+        messages.extend([{"role": "user", "content": json.dumps({"original_query": text, "comparison_key": comparison_key(text)}, ensure_ascii=False)}, {"role": "assistant", "content": json.dumps(result, ensure_ascii=False)}])
+    return messages + [{"role": "user", "content": json.dumps({"original_query": query, "comparison_key": comparison_key(query)}, ensure_ascii=False)}]
