@@ -60,3 +60,10 @@ def test_client_marks_server_errors_retryable_and_client_errors_final():
 def test_client_rejects_missing_content():
     with pytest.raises(OllamaRequestError, match="message.content"):
         OllamaExplanationClient(opener=lambda *_: _Response({})).complete([], EXPLANATION_SCHEMA)
+
+
+def test_client_uses_thinking_when_qwen3_leaves_content_empty():
+    result = OllamaExplanationClient(opener=lambda *_: _Response({
+        "message": {"content": "", "thinking": "{\"ok\":true}"}
+    })).complete([], EXPLANATION_SCHEMA)
+    assert result == '{"ok":true}'

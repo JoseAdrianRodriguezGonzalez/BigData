@@ -67,9 +67,14 @@ class OllamaExplanationClient:
             raise OllamaRequestError("Ollama devolvió una respuesta HTTP no JSON.") from error
 
         try:
-            content = response_payload["message"]["content"]
+            message = response_payload["message"]
+            content = message["content"]
         except (KeyError, TypeError) as error:
             raise OllamaRequestError("Ollama no devolvió message.content.") from error
+        if (not isinstance(content, str) or not content.strip()) and isinstance(message, dict):
+            thinking = message.get("thinking")
+            if isinstance(thinking, str) and thinking.strip():
+                content = thinking
         if not isinstance(content, str) or not content.strip():
             raise OllamaRequestError("Ollama devolvió una explicación vacía.")
         return _strip_special_tokens(content).strip()
