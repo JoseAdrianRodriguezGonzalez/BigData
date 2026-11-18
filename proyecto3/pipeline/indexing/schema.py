@@ -1,4 +1,5 @@
-#Definición de esquemas de documentos, metadatos y resultados
+
+# Definición de esquemas de documentos, metadatos y resultados
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -24,7 +25,19 @@ PAYLOAD_FIELDS = {
 
 @dataclass
 class Hit:
-    # Representa una coincidencia individual retornada por una búsqueda vectorial de reseñas
+    """
+    Representa una coincidencia individual retornada por una búsqueda
+    vectorial de reseñas.
+
+    Contrato de score:
+    - Una puntuación mayor siempre representa un resultado más relevante.
+    - Cosine: similitud coseno.
+    - IP/Dot: producto interno.
+    - L2/Euclidean: distancia euclidiana negativa (o su equivalente),
+      para mantener el criterio de que mayor es mejor.
+
+    Cada backend es responsable de adaptar su puntuación a este contrato.
+    """
     doc_id: str
     score: float
     metadata: dict[str, Any] = field(default_factory=dict)
@@ -39,7 +52,13 @@ class Hit:
 
 @dataclass
 class DestinationHit:
-    # Representa una coincidencia de destino retornada por una búsqueda vectorial de perfiles
+    """
+    Representa una coincidencia de destino retornada por una búsqueda
+    vectorial de perfiles.
+
+    Contrato de score:
+    Una puntuación mayor siempre representa un destino más relevante.
+    """
     destination_id: str
     score: float
     metadata: dict[str, Any] = field(default_factory=dict)
