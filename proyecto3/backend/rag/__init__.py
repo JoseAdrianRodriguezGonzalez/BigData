@@ -11,6 +11,12 @@ from backend.rag.explanation import (
     controlled_explanation,
     parse_and_validate_explanation,
 )
+from backend.rag.fidelity import (
+    FidelityAuditor,
+    FidelityContractError,
+    evaluate_cases,
+    summarize_audits,
+)
 from backend.rag.ollama import OllamaExplanationClient, OllamaRequestError
 from backend.rag.pipeline import DEFAULT_EXPLANATION_MODEL, RagPipeline
 
@@ -26,6 +32,9 @@ __all__ = [
     "EXPLANATION_SCHEMA",
     "ExplanationContractError",
     "ExplanationGenerator",
+    "FidelityAuditor",
+    "FidelityContractError",
+    "evaluate_cases",
     "OllamaExplanationClient",
     "OllamaRequestError",
     "RecoveredEvidence",
@@ -33,4 +42,5 @@ __all__ = [
     "build_explanation_messages",
     "controlled_explanation",
     "parse_and_validate_explanation",
+    "summarize_audits",
 ]
