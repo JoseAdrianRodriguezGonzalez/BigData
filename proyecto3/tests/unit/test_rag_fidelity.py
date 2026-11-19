@@ -1,6 +1,14 @@
+import json
+from pathlib import Path
+
 import pytest
 
-from backend.rag.fidelity import FidelityAuditor, FidelityContractError, summarize_audits
+from backend.rag.fidelity import (
+    FidelityAuditor,
+    FidelityContractError,
+    evaluate_cases,
+    summarize_audits,
+)
 
 
 def _destination(ranking="top"):
@@ -80,3 +88,15 @@ def test_auditor_requires_an_annotation_for_each_claim():
             "text": "La playa es tranquila.", "preference_id": "p_beach",
             "evidence_ids": ["ev_beach"], "status": "supported",
         }]))
+
+
+def test_annotated_fixture_reports_top_and_bottom_fidelity_metrics():
+    fixture_path = Path(__file__).parents[1] / "fixtures" / "rag04_fidelity_cases.json"
+    report = evaluate_cases(json.loads(fixture_path.read_text(encoding="utf-8"))["cases"])
+    assert report["metrics"]["top"] == {
+        "destinations": 2, "total_claims": 2, "supported_claims": 1,
+        "unsupported_claims": 1, "contradicted_claims": 0,
+        "unverifiable_claims": 0, "grounded_ratio": 0.5,
+        "untraced_explanation_sentences": 0,
+    }
+    assert report["metrics"]["bottom"]["contradicted_claims"] == 1

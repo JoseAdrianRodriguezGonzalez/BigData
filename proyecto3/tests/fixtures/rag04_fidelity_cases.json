@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "cases": [
+    {
+      "case_id": "top-supported-beach",
+      "destination": {
+        "destination_id": "dest_001",
+        "ranking": "top",
+        "preferences": [{"preference_id": "p_beach", "evidence_ids": ["ev_beach"]}],
+        "evidences": [{"source_id": "ev_beach", "preference_ids": ["p_beach"], "assertions": ["affirmed"], "text": "La playa es tranquila durante la semana."}]
+      },
+      "explanation": {
+        "destination_id": "dest_001",
+        "ranking": "top",
+        "explanation": "La playa es tranquila durante la semana.",
+        "claims": [{"text": "La playa es tranquila durante la semana.", "preference_id": "p_beach", "evidence_ids": ["ev_beach"], "status": "supported"}]
+      },
+      "annotations": {"claims": [{"verdict": "supported"}]}
+    },
+    {
+      "case_id": "top-invented-attribute",
+      "destination": {
+        "destination_id": "dest_002",
+        "ranking": "top",
+        "preferences": [{"preference_id": "p_beach", "evidence_ids": ["ev_beach"]}],
+        "evidences": [{"source_id": "ev_beach", "preference_ids": ["p_beach"], "assertions": ["affirmed"], "text": "Hay playa tranquila."}]
+      },
+      "explanation": {
+        "destination_id": "dest_002",
+        "ranking": "top",
+        "explanation": "La playa cuenta con un club privado.",
+        "claims": [{"text": "La playa cuenta con un club privado.", "preference_id": "p_beach", "evidence_ids": ["ev_beach"], "status": "supported"}]
+      },
+      "annotations": {"claims": [{"verdict": "unsupported"}]}
+    },
+    {
+      "case_id": "bottom-contradicted-quiet",
+      "destination": {
+        "destination_id": "dest_003",
+        "ranking": "bottom",
+        "preferences": [{"preference_id": "p_quiet", "evidence_ids": ["ev_noise"]}],
+        "evidences": [{"source_id": "ev_noise", "preference_ids": ["p_quiet"], "assertions": ["negated"], "text": "La reseña menciona mucho ruido nocturno."}]
+      },
+      "explanation": {
+        "destination_id": "dest_003",
+        "ranking": "bottom",
+        "explanation": "El destino es silencioso.",
+        "claims": [{"text": "El destino es silencioso.", "preference_id": "p_quiet", "evidence_ids": ["ev_noise"], "status": "supported"}]
+      },
+      "annotations": {"claims": [{"verdict": "contradicted"}]}
+    }
+  ]
+}

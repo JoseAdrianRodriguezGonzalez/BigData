@@ -134,6 +134,22 @@ def summarize_audits(audits: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
     return {"top": _summary(grouped["top"]), "bottom": _summary(grouped["bottom"])}
 
 
+def evaluate_cases(cases: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
+    """Audita casos anotados y devuelve sus hallazgos y métricas agregadas."""
+    auditor = FidelityAuditor()
+    audits = []
+    for case in cases:
+        if not isinstance(case, Mapping):
+            raise FidelityContractError("Cada caso de evaluación debe ser un objeto.")
+        audit = auditor.audit(
+            case.get("destination", {}),
+            case.get("explanation", {}),
+            case.get("annotations"),
+        )
+        audits.append({"case_id": _text(case.get("case_id"), "case_id"), **audit})
+    return {"audits": audits, "metrics": summarize_audits(audits)}
+
+
 def _summary(audits: list[Mapping[str, Any]]) -> dict[str, Any]:
     verdicts = Counter(
         finding["verdict"]
