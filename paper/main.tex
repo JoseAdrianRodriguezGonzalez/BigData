@@ -20,26 +20,26 @@
 %
 \begin{document}
 %
-\title{Contribution Title\thanks{Supported by organization x.}}
+
+\title{Big Data: How to define it?}
 %
 %\titlerunning{Abbreviated paper title}
 % If the paper title is too long for the running head, you can set
 % an abbreviated paper title here
 %
-\author{First Author\inst{1}\orcidID{0000-1111-2222-3333} \and
-Second Author\inst{2,3}\orcidID{1111-2222-3333-4444} \and
-Third Author\inst{3}\orcidID{2222--3333-4444-5555}}
+\author{Rodríguez González José Adrián\inst{1}\orcidID{0009-0009-7068-8852} \and
+Barroso Solorzano Jorge Antonio\inst{1}\and 
+Illescas Flores Marco Uriel\inst{1}\and Valdes Velazquez Hector Emilio \inst{1} \and 
+Lopez Hernandez Angel Rafael \inst{1} \and Ruiz Vazquez Esmeralda Abigail \inst{1} 
+}
 %
-\authorrunning{F. Author et al.}
+\authorrunning{Rodriguez-Gonzalez J-A et al.}
 % First names are abbreviated in the running head.
 % If there are more than two authors, 'et al.' is used.
 %
-\institute{Princeton University, Princeton NJ 08544, USA \and
-Springer Heidelberg, Tiergartenstr. 17, 69121 Heidelberg, Germany
-\email{lncs@springer.com}\\
-\url{http://www.springer.com/gp/computer-science/lncs} \and
-ABC Institute, Rupert-Karls-University Heidelberg, Heidelberg, Germany\\
-\email{\{abc,lncs\}@uni-heidelberg.de}}
+\institute{Universidad de Guanajuato
+\email{\{ja.rodriguez.g,ja.barrososolorzano,mu.illescasflores,\\
+he.valdesvelazquez,ea.ruizvazquez,ar.lopezhernandez\}@ugto.mx}}
 %
 \maketitle              % typeset the header of the contribution
 %
@@ -47,21 +47,100 @@ ABC Institute, Rupert-Karls-University Heidelberg, Heidelberg, Germany\\
 The abstract should briefly summarize the contents of the paper in
 150--250 words.
 
-\keywords{First keyword  \and Second keyword \and Another keyword.}
+\keywords{Big Data  \and AI \and Spark \and Definition}
 \end{abstract}
 
 \section{Introduction}
-\section{Literature Review}
+  For years, there were a huge controversial around the Big Data defintion, the ambiguity about the amount of data can be handled as \textit{Big data},as also, how much time have to take a computational problem to be defined it as well, several authors recall it as \textit{when the amount of data can not be storaged in a normal computer} or \textit{when the amount of time that can take a problem to process a problem} or the \textbf{3-V}'s definition \cite{mahmoudian2023}. But, to review how these definitions born, it is necessary to check the first definitions, and look-up to the actual formality of Big Data. Furthermore, by these definitions, this study will proof some of them, solving challenges that could be considered as Big Data Problems.
+\section{Historical Approach}
+The famous presentation given by John R. Mashley in 1999 \cite{mashey1999bigdata} predefined the term with its title, and treating as the \textit{new wave} of data infrastructure, he said the the storage grew 1.6 per yer times and the disk density grew up exponentially, and this phenom were one the of the consquences that internet brang to the world. Mashley saw the problems that will overcome along the years, the CPUs,disks, memory had to increase its amount of storage and speed to handle these incoming problems. At those times, 4 Gb of RAM were the top amount of storage, in the other hand, CPUs were changing fast as well, making the jump from 32 bits to 64 bits. By that year a storage of 20 GB was the top consideration of big data, and he predicted the amount of storage would increase 4 times in 3 years.
+
+2 years later the author Dough Laney \cite{laney20013d}, convinced that the problem was not a little thing, and the e-commerce surge,rise the amount of data storaged at day. So, as a first attempt to generaliza the problem and approaching it as a multi factorial problem, defined the \textit{3-V} definition:
+\begin{enumerate}
+  \item \textbf{Data Volume}: It referes to the amount of data storaged 
+  \item \textbf{Data Velocity}: It refers the process speed of a considerable amount of data, referring how e-commerces increased the point of interaction with the user.
+  \item \textbf{Data Variety}: This dimension were not treat as well in the first definition \cite{mashey1999bigdata}, and it extends significally the Big Data definition as the diverse sources the data might come. The existence of non-structured data and inconsistent data semantics was another huge problem
+\end{enumerate}
+Dough Laney found possible solutions that companies of the time were using to address the problem. With the Variety data came a new DataBase paradigm called No-SQL \cite{Bajaj2020}. But the controversy came due to the lackness of a quantitative measure of volume and spee But the controversy came due to the lackness of a quantitative measure of volume and speed, however this was the first definition and usage of \textit{V}'s to define Big Data.
+In 2012, the technical report \cite{beyer2012importance},tried to expand the defintion adding the Veracity as another dimension.
+The authors Victor Mayer \cite{mayerschonberger2013bigdata}, exposed how the data at the time of 2013, as the central pivot of technological companies, how every aspect in the world could be translated in data even though the clicks that a user can give to a website and this books sustented the idea of Datafication.
+In 2009, Tom White wrote about a book about hadoop \cite{white2009hadoop}, and its first chapter talks about how the data in recent years hav increased, by the time of 2006, the amount of data storaged in 2006  was of 0.18 zettabytes. And one interesting comparison that he made, was the size of the photos that grandfather's wife took in her whole life was just around 10GB, meanwhile his family took photos the previoues year and took 5 gigabytes. And it shows that possibly, the big data problems are not just affecting huge companies, but small companies or invidivuals too. The book covers techniques to address these problems, revealing that using horizontal growth and divide and conquer techniques, can solve the problem of Load and process big amount of data.
+At this point, it is known that Big Data refers at the huge amounts of data and the challenges that refers into loading and transforming the data, as also, how in recent years the amount of data has just increased involving that \textit{everything is data} and several authors have foreshadowed this \textit{Datafication} age. Also, we have some clue about solving the problems related with BigData, techniques from \cite{white2009hadoop}, talk about MapReduce and its divide and conquer technique, as also the Hadoop framework. 
+In the article \cite{Dayalan2018}, shows the advantages of MapReduce and a simplified algorithm explanation. Both authors correspond to the same problem, how to process huge amount of data?, and this is solved by scaling the storage and processing horizontally and not just vertically, meaning that parallel processing and storage can leverage into the managment of Big Data problems.
+One of the most accepted definitions of big data.
+Several authors have brung its own definition of big data,\cite{DBLP:journals/corr/WardB13a}, and it reveals that the definition is ubiquitious, owing to share the origin between the industry, the media and the academia. And \cite{DeMauro2016}, being the definition most cited of big data, makes a systematic retrieval of definitions between academia and industry, as also it provides a survey of definitions, rresulting in a concrete definition. According to them, \textit{\textbf{Big data} is the information asset charachterized by such a High Volume, Velocity and Variety to require specific Technology and Analytical Methods for its transformation into Value}.
+Nevertheless, how much is big data in storage?, and how much time have to take a process to be called Big Data? and both problems are dependent each other? are there a quantitative response to big data?.
+All of the previous definitions provide a phylosofical and epistemological meaning to Big Data, but how much is big data?
+\subsection{Looking for a quantitative definition}
+THe previous definitions provides the clues to actually grab the response, the problem can lead to looking at Complexity Computational Theory, Complexit I/O and standard benchmarks.
+The standard Benchmark \cite{nist2019bigdata}, points in its section 3.2, that is hard to define universla thresholds for determine Big Data, and it requires a scalable definition, where intersect the \textit{Performance},\textit{Cost} and \textit{Time constraints} and an example that gives, a little dataset may require a distributed system under certain conditions.
+The work of \cite{10.1145/48529.48535}, make a theorical approach to problems where the data can not be storage in a main memory, they defined $N$ as a the records to sortt, $M$, records that can fit into internal memory, $B$, records that can be transferred in a single block and $P$, blocks that can be transferred concurrently, and they analyze the merge sort algorithm and, according to the parameters, they formally found \ref{eq:1}, the big O Complexity will correspond to that formula. This actually extends the definition of Merge sort complexity being of $\mathcal{O}(n \log n)$, and this result is assuming that $P=1$
+\begin{equation}
+  \mathcal{O}\left(\frac{N \log{N/B}}{B \log(M/B)}\right)
+  \label{eq:1}
+\end{equation}
+Another thing to have in mind about making a big data definition is that not just matter the amount of data that can be storage in memory but  the type of processing that it has to make it is important too. In this work, calculates statistics in a data sequence, and to calculate each statistic moment, had to implement stochastic algorithms \cite{ALON1999137} . They found that the first third moments can be aproximated by logarithmic memory and for $k \geq 6$ moments, required polynomical space complexity.
+And finally, as an attempt to find out a Big Data definition, it looks to systematically retrieve some big data articles related with heatlh care, and the researchers defined as $\log n \cdot p \geq 10^{7}$, being $n$ as the amount of statiscal individuals and $p$, the amount of variables per individual\cite{https://doi.org/10.1155/2015/639021}. However the limitation with the definition lies on its lack of formal mathematical definition and that formula is based on heatlhcare. 
+
+Again, despite of having an epistemological definition, it still lacks a uniqeu quantitative definition, and there is a recent research \cite{10.3389/fdata.2024.1441869}, that finds out this problem, and it concludes Big Data is actually a huge spectrum in its definition and will have its own meaning according to the area, industry and year. However, the technological solutions, the phylosofical or \textit{abstract concepts}, large datasets and the denominated \textit{Big Data Ecosystem} is shared among the fields of research
+
+With that in mind, we propose a formula or a method to define Big Data, grabbing some of the previous definitions retrieved in the state of art. This definition will be constructed and tested with three different problems and finding the patterns to define them as \textit{Big Data}
 \section{Methodology}
+We will correspond to the following parameters to define if a $P$ problem, can be determined as a \textit{Big Data problem}.
+\subsection{Indicator's proposal}
+
 \subsection{Datasets}
-\subsection{Methods}
+There were 3 different challenges that may inquire into solve our indicator's hypothesis. The first one attaches 4 different datasets:
+\begin{enumerate}
+  \item RLCP:the dataset contains individual records from a hospital, where includes, first and family name,genre,date of birth and postal code, which were collected from 2005 to 2008. The data pairs are \textit{match} and \textit{no match}, it has $5749132$ instances,\cite{schmidtmann2009record}.
+  \item KDD: It contains DARPA intrusion registers from 1998 and 1999 \cite{10.1145/382912.382923}, and has 22 types of attacks. The dataset contains a several problem of imbalance class and the redundant data as well, the dataset can be found in the site \textit{Machine learning repository},\cite{kdd_cup_1999_data_130}.
+  \item Higgs: It is a classification problem to distinguish between a signal process which produces a Higgs bosons and a background process, this data was generated by a Monte Carlos simulations, the first 21 features are kinematic properties, meanwhile the last seven features are functions from the 21 features. It contains $11,000,000$ instances \cite{higgs_280}.
+  \item Epsilon: This dataset is just arbitrary data in $200$ features and $500,000$ instances. It is a binary classification problem \cite{libsvm_epsilon}.
+\end{enumerate}
+
+For the second challenge, the dataset used was Rest-mex 2025 \cite{CarmonaPacheco}. It contains $208,051$ reviews from $Magic Towns$ in Mexico.
+And for the third challenge, the same Rest-Mex Dataset was used but with a different perspective.
+\section{Methods}
+\subsection{First challenge}
+\begin{figure}[ht]
+ \centering 
+  \includegraphics[width=\linewidth]{figures/BigData-1.png}
+  \caption{The pipeline's diagram used in the first challenge with the 4 different datasets}
+  \label{diagram}
+\end{figure}
+The methods used in the first challenge, it can be seen in the figure \ref{diagram}, and the first part is ingesting the data to the workflow, as it show, the first thing it is to make an auditage, looking for null values, repeated values, wrong data, normalizing the formats to a common standard, therefore as some data can not be storaged in RAM, the datasets can not be processed fully, so it requires a sampling techinque. The techniques proposed were from \textit{random sampling},\textit{balanced sampling},\textit{pattern based sampling} and \textit{hard negative sampling}. Random, balanced and hard negative sampling could be applied to KDD, Epsilon and Higgs and RLCP due to the nature of the dataset, the most accurate for it was pattern based sampling.
+If it was required, the next step was to apply a dimensionality reduction, using techniques such as \textit{PCA},\textit{SVD},\textit{t-SNE} and \textit{UMAP}. The dataset Epsilon required to be reduced due to its huge proportion of features a difference from the other 3 datasets, and PCA was applied to this in particular. 
+Lastly, the data is auditated to supervise if everything went right. And with the data like this can walk through the \textbf{selection model} process. 
+First, the framework Optuna will supervise the experiments, here it implements a bayesian based model for hyperparameter search Tree-Strucuterd Parzen estimator  \cite{watanabe2026treestructuredparzenestimatorunderstanding}. The advantage at using this algorithm instead of the classic grid search, it is the complexity time from it is $O(\log n)$, however, the limitation from the algortihm is that it is widely use to make precision with the hyperparameters, instead of exploting de optimization surface. 
+With these models registered, the process start and it will test the following models
+\begin{itemize}
+  \item Adaboost 
+  \item GradientBoost 
+  \item XGBoost Model 
+  \item CatBoost Model 
+  \item LightGBM model
+  \item Decision Tree 
+  \item Random Forest 
+  \item SVM lineal 
+  \item SVM non-lineal kernel
+  \item Bayes-Gauss
+  \item Bayes Multi model 
+  \item Logistic Regression model 
+  \item Knn model 
+\end{itemize}
+Once that the model is chosen, a last test set were applied to verify the generalization from the model.
+The dataset KDD had to be changed the target due to the difficulty of classifying 22 labels and mostly, that all of them were strongly unbalanced. So the problem it simplified into splitting the labels between \textit{Normal activity} and \textit{Intrussive activity}.
+In this challenge were used several platforms to run the experiment ... but it used python 
+\subsection{Second challenge}.
+For the second challenge, it as used the Spark technology and MapReduce technologies seen in the book  \cite{white2009hadoop}. However the limitation was using the Scala language, where it can not be used embedding models or Deep learning models, due to the self architechture of Spark. TO address this problem was approached by different paths, from using classic techinques in the state of the art such as using One Hot encoding vector based models, such as TfIDF, and using the unqieu embedding model available in scala-spark, Word2Vec. With the proper vectorial representation it could be passed into a Machine Learning model, however, the problem that has the dataset is that it requires to predict the polarity and the type of destination that is reviewed. For the $y_{type}$ target, the unbalanced were pretty neat and it does not require to make someting different for it, but for the polariy, most of the comments were positive. 
+
 \section{Results}
 \section{Discussion}
 \section{Conclusion}
 
 %
 %
-%
+
 %\begin{table}
 %\caption{Table captions should be placed above the
 %tables.}\label{tab1}
@@ -95,7 +174,7 @@ The abstract should briefly summarize the contents of the paper in
 % BibTeX users should specify bibliography style 'splncs04'.
 % References will then be sorted and formatted in the correct style.
 %
-% \bibliographystyle{splncs04}
-% \bibliography{mybibliography}
+ \bibliographystyle{splncs04}
+ \bibliography{references}
 %
 \end{document}

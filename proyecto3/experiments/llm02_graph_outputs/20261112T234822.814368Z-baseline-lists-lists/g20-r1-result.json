@@ -1,0 +1,64 @@
+{
+  "case": {
+    "id": "g20",
+    "group": "development",
+    "query": "Quiero teletransportación",
+    "nodes": [
+      [
+        "want",
+        "teletransportación"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "unresolved": [
+        "teletransportación"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'teletransportación', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'teletransportación', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'teletransportación', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.570176730001549
+}

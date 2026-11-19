@@ -1,0 +1,77 @@
+{
+  "case": {
+    "id": "g22",
+    "group": "development",
+    "query": "Excluye Coatepec",
+    "nodes": [
+      [
+        "exclude",
+        "Coatepec",
+        "Excluye Coatepec"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "excluded": [
+        "Coatepec"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Coatepec'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Coatepec'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Coatepec'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Coatepec'"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Coatepec'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Coatepec'"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.39330992000031983
+}

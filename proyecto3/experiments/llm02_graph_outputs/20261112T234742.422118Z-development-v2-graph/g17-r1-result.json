@@ -1,0 +1,144 @@
+{
+  "case": {
+    "id": "g17",
+    "group": "development",
+    "query": "No quiero suciedad en las playas",
+    "nodes": [
+      [
+        "avoid",
+        "suciedad",
+        "No quiero suciedad en las playas"
+      ],
+      [
+        "entity",
+        "playas"
+      ]
+    ],
+    "edges": [
+      [
+        "in",
+        0,
+        1,
+        "No quiero suciedad en las playas"
+      ]
+    ],
+    "expected": {
+      "unresolved": [
+        "No quiero suciedad en las playas"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'No quiero suciedad en las playas'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    },
+    {
+      "dimension": "scope",
+      "message": "Relaciones o alcance distintos del grafo esperado"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Relaciones near/in ausentes o diferentes"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['suciedad en las playas']"
+    }
+  ],
+  "normalized": {
+    "status": "needs_clarification",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "No quiero suciedad en las playas",
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "suciedad en las playas",
+          "reason": "Sin equivalencia única y contextual en conceptos activos"
+        }
+      ]
+    },
+    "validation": {
+      "status": "needs_clarification",
+      "errors": [],
+      "warnings": [
+        "No hay preferencias reconocidas ni filtros suficientes"
+      ],
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "suciedad en las playas",
+          "reason": "Sin equivalencia única y contextual en conceptos activos"
+        }
+      ],
+      "original_query": "No quiero suciedad en las playas",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [
+      "No hay preferencias reconocidas ni filtros suficientes"
+    ],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "avoid",
+        "span": {
+          "start": 10,
+          "end": 18,
+          "text": "suciedad"
+        }
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "avoid",
+          "text": "suciedad",
+          "occurrence": 0,
+          "evidence": "suciedad en las playas"
+        }
+      ],
+      "edges": []
+    }
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    },
+    {
+      "dimension": "scope",
+      "message": "Relaciones o alcance distintos del grafo esperado"
+    },
+    {
+      "dimension": "relations",
+      "message": "Relaciones near/in ausentes o diferentes"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['suciedad en las playas']"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.4286643089981226
+}

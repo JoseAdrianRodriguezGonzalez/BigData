@@ -1,0 +1,96 @@
+{
+  "case": {
+    "id": "g36",
+    "group": "development",
+    "query": "Necesito Puebla y preferiría Jalisco",
+    "nodes": [
+      [
+        "location",
+        "Puebla"
+      ],
+      [
+        "location",
+        "Jalisco"
+      ],
+      [
+        "mandatory",
+        "Necesito"
+      ],
+      [
+        "flexible",
+        "preferiría"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        2,
+        0,
+        "Necesito Puebla"
+      ],
+      [
+        "modifies",
+        3,
+        1,
+        "preferiría Jalisco"
+      ]
+    ],
+    "expected": {
+      "regions": [
+        [
+          "Puebla",
+          "mandatory"
+        ],
+        [
+          "Jalisco",
+          "flexible"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 1.1150936980011465
+}

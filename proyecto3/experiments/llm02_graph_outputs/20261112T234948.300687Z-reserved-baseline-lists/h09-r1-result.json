@@ -1,0 +1,122 @@
+{
+  "case": {
+    "id": "h09",
+    "group": "reserved",
+    "query": "Michoacán con playas",
+    "nodes": [
+      [
+        "location",
+        "Michoacán"
+      ],
+      [
+        "want",
+        "playas"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:playa",
+          "positive",
+          "flexible",
+          "playas"
+        ]
+      ],
+      "regions": [
+        [
+          "Michoacan",
+          "mandatory"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Michoacán con playas",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "playa",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "playas"
+        }
+      ],
+      "locations": [
+        {
+          "region": "Michoacan",
+          "requirement": "mandatory",
+          "original_text": "Michoacán"
+        }
+      ],
+      "excluded_destinations": [],
+      "unresolved": []
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "playa",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "playas"
+        }
+      ],
+      "locations": [
+        {
+          "region": "Michoacan",
+          "requirement": "mandatory",
+          "original_text": "Michoacán"
+        }
+      ],
+      "excluded_destinations": [],
+      "unresolved": [],
+      "original_query": "Michoacán con playas",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "n0",
+        "kind": "want",
+        "span": {
+          "start": 14,
+          "end": 20,
+          "text": "playas"
+        },
+        "feature_id": "paisaje:playa"
+      },
+      {
+        "node_id": "n1",
+        "kind": "location",
+        "span": {
+          "start": 0,
+          "end": 9,
+          "text": "Michoacán"
+        }
+      }
+    ]
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.40208859799895436
+}

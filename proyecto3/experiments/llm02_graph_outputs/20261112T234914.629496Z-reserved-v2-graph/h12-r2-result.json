@@ -1,0 +1,168 @@
+{
+  "case": {
+    "id": "h12",
+    "group": "reserved",
+    "query": "Quiero descansar o playa, todavía no sé",
+    "nodes": [
+      [
+        "unresolved",
+        "Quiero descansar o playa, todavía no sé"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "unresolved": [
+        "Quiero descansar o playa, todavía no sé"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 2,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'playa'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "no_resueltas: falta 'Quiero descansar o playa, todavía no sé'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    }
+  ],
+  "relation_errors": [],
+  "contract_errors": [
+    {
+      "dimension": "status",
+      "message": "Esperado needs_clarification, recibido ready"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: [('paisaje:playa', 'positive', 'flexible', 'playa')]"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['descansar o playa']"
+    }
+  ],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Quiero descansar o playa, todavía no sé",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "playa",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "playa"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "descansar o playa",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ]
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "playa",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "playa"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "descansar o playa",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ],
+      "original_query": "Quiero descansar o playa, todavía no sé",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "unresolved",
+        "span": {
+          "start": 7,
+          "end": 16,
+          "text": "descansar"
+        }
+      },
+      {
+        "node_id": "b",
+        "kind": "want",
+        "span": {
+          "start": 19,
+          "end": 24,
+          "text": "playa"
+        },
+        "feature_id": "paisaje:playa"
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "unresolved",
+          "text": "descansar",
+          "occurrence": 0,
+          "evidence": "descansar o playa"
+        },
+        {
+          "id": "b",
+          "kind": "want",
+          "text": "playa",
+          "occurrence": 0,
+          "evidence": "playa"
+        }
+      ],
+      "edges": []
+    }
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    },
+    {
+      "dimension": "status",
+      "message": "Esperado needs_clarification, recibido ready"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: [('paisaje:playa', 'positive', 'flexible', 'playa')]"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['descansar o playa']"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.7583464529998309
+}

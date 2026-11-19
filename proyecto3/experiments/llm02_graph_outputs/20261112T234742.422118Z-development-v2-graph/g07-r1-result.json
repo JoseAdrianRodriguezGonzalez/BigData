@@ -1,0 +1,92 @@
+{
+  "case": {
+    "id": "g07",
+    "group": "regression",
+    "query": "Necesito bosque",
+    "nodes": [
+      [
+        "want",
+        "bosque"
+      ],
+      [
+        "mandatory",
+        "Necesito"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        1,
+        0,
+        "Necesito bosque"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:bosque",
+          "positive",
+          "mandatory",
+          "bosque"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "references",
+      "message": "Arista con nodo inexistente o autorreferencia"
+    },
+    {
+      "dimension": "references",
+      "message": "Nodo dependiente sin enlace: a"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "references",
+      "message": "Arista con nodo inexistente o autorreferencia"
+    },
+    {
+      "dimension": "references",
+      "message": "Nodo dependiente sin enlace: a"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "references",
+      "message": "Arista con nodo inexistente o autorreferencia"
+    },
+    {
+      "dimension": "references",
+      "message": "Nodo dependiente sin enlace: a"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.7037178450009378
+}

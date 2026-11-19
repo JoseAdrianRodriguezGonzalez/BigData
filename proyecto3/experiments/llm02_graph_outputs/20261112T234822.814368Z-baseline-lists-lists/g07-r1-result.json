@@ -1,0 +1,111 @@
+{
+  "case": {
+    "id": "g07",
+    "group": "regression",
+    "query": "Necesito bosque",
+    "nodes": [
+      [
+        "want",
+        "bosque"
+      ],
+      [
+        "mandatory",
+        "Necesito"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        1,
+        0,
+        "Necesito bosque"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:bosque",
+          "positive",
+          "mandatory",
+          "bosque"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Necesito bosque",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "bosque",
+          "polarity": "positive",
+          "requirement": "mandatory",
+          "weight": 1.0,
+          "original_text": "bosque"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": []
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "bosque",
+          "polarity": "positive",
+          "requirement": "mandatory",
+          "weight": 1.0,
+          "original_text": "bosque"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [],
+      "original_query": "Necesito bosque",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "n0",
+        "kind": "want",
+        "span": {
+          "start": 9,
+          "end": 15,
+          "text": "bosque"
+        },
+        "feature_id": "paisaje:bosque"
+      },
+      {
+        "node_id": "n1",
+        "kind": "mandatory",
+        "span": {
+          "start": 0,
+          "end": 8,
+          "text": "Necesito"
+        }
+      }
+    ]
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.5656807099985599
+}

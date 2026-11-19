@@ -1,0 +1,112 @@
+{
+  "case": {
+    "id": "h07",
+    "group": "reserved",
+    "query": "Quiero hostal cerca del bosque",
+    "nodes": [
+      [
+        "want",
+        "hostal",
+        "hostal cerca del bosque"
+      ],
+      [
+        "entity",
+        "bosque"
+      ]
+    ],
+    "edges": [
+      [
+        "near",
+        0,
+        1,
+        "hostal cerca del bosque"
+      ]
+    ],
+    "expected": {
+      "unresolved": [
+        "hostal cerca del bosque"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 2,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'hostal'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'bosque'"
+    },
+    {
+      "dimension": "classification",
+      "message": "ubicaciones: inesperado 'hostal'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'hostal'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'bosque'"
+    },
+    {
+      "dimension": "classification",
+      "message": "ubicaciones: inesperado 'hostal'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'hostal'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'bosque'"
+    },
+    {
+      "dimension": "classification",
+      "message": "ubicaciones: inesperado 'hostal'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.614523927000846
+}

@@ -1,0 +1,107 @@
+{
+  "case": {
+    "id": "g19",
+    "group": "development",
+    "query": "Lo más importante es descansar",
+    "nodes": [
+      [
+        "want",
+        "descansar"
+      ],
+      [
+        "priority",
+        "Lo más importante"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        1,
+        0,
+        "Lo más importante es descansar"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "actividades:descanso",
+          "positive",
+          "flexible",
+          "descansar"
+        ]
+      ],
+      "unresolved": [
+        "Lo más importante es descansar"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "signal",
+      "message": "Señal no cubierta por las reglas explícitas: descansar"
+    },
+    {
+      "dimension": "signal",
+      "message": "Señal no cubierta por las reglas explícitas: Lo más importante"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "signal",
+      "message": "Señal no cubierta por las reglas explícitas: descansar"
+    },
+    {
+      "dimension": "signal",
+      "message": "Señal no cubierta por las reglas explícitas: Lo más importante"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "signal",
+      "message": "Señal no cubierta por las reglas explícitas: descansar"
+    },
+    {
+      "dimension": "signal",
+      "message": "Señal no cubierta por las reglas explícitas: Lo más importante"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 1.1278979019989492
+}

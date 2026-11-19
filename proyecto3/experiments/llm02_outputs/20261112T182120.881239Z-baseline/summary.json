@@ -1,0 +1,13 @@
+{
+  "total": 18,
+  "passed": 5,
+  "failed": 13,
+  "cases_with_error_dimension": {
+    "extraction": 10,
+    "literalness": 3,
+    "classification": 10,
+    "unsupported": 5,
+    "duplicates": 4
+  },
+  "run_dir": "/home/laviria/Documentos/temporal/Uni_Jorge/BigData/proyecto3/experiments/llm02_outputs/20261112T182120.881239Z-baseline"
+}

@@ -1,6 +1,8 @@
 # Datos y datasets
 data/
 
+# Cache files
+*.cache
 # Artefactos generados
 artifacts/
 
@@ -13,6 +15,7 @@ experiments/**/results/
 # Caché de Python
 __pycache__/
 *.py[cod]
+*.cache
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/

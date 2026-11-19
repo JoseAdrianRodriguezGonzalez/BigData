@@ -1,0 +1,94 @@
+{
+  "case": {
+    "id": "h10",
+    "group": "reserved",
+    "query": "No quiero clima cálido",
+    "nodes": [
+      [
+        "avoid",
+        "clima cálido",
+        "No quiero clima cálido"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "clima:calido",
+          "negative",
+          "flexible",
+          "No quiero clima cálido"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'No quiero clima cálido'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'No quiero'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No quiero', 'preferencia': 'clima cálido', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'No quiero clima cálido'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'No quiero'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No quiero', 'preferencia': 'clima cálido', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'No quiero clima cálido'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'No quiero'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No quiero', 'preferencia': 'clima cálido', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.8677732060023118
+}

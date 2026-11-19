@@ -1,0 +1,183 @@
+{
+  "case": {
+    "id": "g23",
+    "group": "development",
+    "query": "Quiero algo chido con bosque",
+    "nodes": [
+      [
+        "unresolved",
+        "chido"
+      ],
+      [
+        "want",
+        "bosque"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ]
+      ],
+      "unresolved": [
+        "chido"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'bosque'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'algo chido'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "no_resueltas: falta 'chido'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    },
+    {
+      "dimension": "scope",
+      "message": "Relaciones o alcance distintos del grafo esperado"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Relaciones near/in ausentes o diferentes"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "status",
+      "message": "Esperado ready, recibido needs_clarification"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: []"
+    }
+  ],
+  "normalized": {
+    "status": "needs_clarification",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Quiero algo chido con bosque",
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "algo chido con bosque",
+          "reason": "Relación near no representable en REC-01 v1.0"
+        }
+      ]
+    },
+    "validation": {
+      "status": "needs_clarification",
+      "errors": [],
+      "warnings": [
+        "No hay preferencias reconocidas ni filtros suficientes"
+      ],
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "algo chido con bosque",
+          "reason": "Relación near no representable en REC-01 v1.0"
+        }
+      ],
+      "original_query": "Quiero algo chido con bosque",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [
+      "No hay preferencias reconocidas ni filtros suficientes"
+    ],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "want",
+        "span": {
+          "start": 7,
+          "end": 17,
+          "text": "algo chido"
+        }
+      },
+      {
+        "node_id": "b",
+        "kind": "entity",
+        "span": {
+          "start": 22,
+          "end": 28,
+          "text": "bosque"
+        }
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "want",
+          "text": "algo chido",
+          "occurrence": 0,
+          "evidence": "algo chido con bosque"
+        },
+        {
+          "id": "b",
+          "kind": "entity",
+          "text": "bosque",
+          "occurrence": 0,
+          "evidence": "bosque"
+        }
+      ],
+      "edges": [
+        {
+          "source": "a",
+          "target": "b",
+          "relation": "near",
+          "evidence": "algo chido con bosque"
+        }
+      ]
+    }
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    },
+    {
+      "dimension": "scope",
+      "message": "Relaciones o alcance distintos del grafo esperado"
+    },
+    {
+      "dimension": "relations",
+      "message": "Relaciones near/in ausentes o diferentes"
+    },
+    {
+      "dimension": "status",
+      "message": "Esperado ready, recibido needs_clarification"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: []"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 1.0351411379997444
+}

@@ -1,0 +1,123 @@
+{
+  "case": {
+    "id": "g29",
+    "group": "development",
+    "query": "Busco cenotes en YUCATÁN",
+    "nodes": [
+      [
+        "want",
+        "cenotes"
+      ],
+      [
+        "location",
+        "YUCATÁN",
+        "en YUCATÁN"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:cenotes",
+          "positive",
+          "flexible",
+          "cenotes"
+        ]
+      ],
+      "regions": [
+        [
+          "Yucatan",
+          "mandatory"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Busco cenotes en YUCATÁN",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "cenotes",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "cenotes"
+        }
+      ],
+      "locations": [
+        {
+          "region": "Yucatan",
+          "requirement": "mandatory",
+          "original_text": "YUCATÁN"
+        }
+      ],
+      "excluded_destinations": [],
+      "unresolved": []
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "paisaje",
+          "attribute": "cenotes",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "cenotes"
+        }
+      ],
+      "locations": [
+        {
+          "region": "Yucatan",
+          "requirement": "mandatory",
+          "original_text": "YUCATÁN"
+        }
+      ],
+      "excluded_destinations": [],
+      "unresolved": [],
+      "original_query": "Busco cenotes en YUCATÁN",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "n0",
+        "kind": "want",
+        "span": {
+          "start": 6,
+          "end": 13,
+          "text": "cenotes"
+        },
+        "feature_id": "paisaje:cenotes"
+      },
+      {
+        "node_id": "n1",
+        "kind": "location",
+        "span": {
+          "start": 17,
+          "end": 24,
+          "text": "YUCATÁN"
+        }
+      }
+    ]
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.39737477699964074
+}

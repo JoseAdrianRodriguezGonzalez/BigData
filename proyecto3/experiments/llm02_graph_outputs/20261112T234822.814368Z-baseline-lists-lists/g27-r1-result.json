@@ -1,0 +1,79 @@
+{
+  "case": {
+    "id": "g27",
+    "group": "development",
+    "query": "Quiero bebida fría",
+    "nodes": [
+      [
+        "want",
+        "bebida fría"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "unresolved": [
+        "bebida fría"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "needs_clarification",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Quiero bebida fría",
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "bebida fría",
+          "reason": "Sin equivalencia única y contextual en conceptos activos"
+        }
+      ]
+    },
+    "validation": {
+      "status": "needs_clarification",
+      "errors": [],
+      "warnings": [
+        "No hay preferencias reconocidas ni filtros suficientes"
+      ],
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "bebida fría",
+          "reason": "Sin equivalencia única y contextual en conceptos activos"
+        }
+      ],
+      "original_query": "Quiero bebida fría",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [
+      "No hay preferencias reconocidas ni filtros suficientes"
+    ],
+    "trace": [
+      {
+        "node_id": "n0",
+        "kind": "want",
+        "span": {
+          "start": 7,
+          "end": 18,
+          "text": "bebida fría"
+        }
+      }
+    ]
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.3691865319997305
+}
