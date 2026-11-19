@@ -15,7 +15,7 @@
         "explanation": "La playa es tranquila durante la semana.",
         "claims": [{"text": "La playa es tranquila durante la semana.", "preference_id": "p_beach", "evidence_ids": ["ev_beach"], "status": "supported"}]
       },
-      "annotations": {"claims": [{"verdict": "supported"}]}
+      "annotations": {"claims": [{"verdict": "supported", "category": "none"}]}
     },
     {
       "case_id": "top-invented-attribute",
@@ -31,7 +31,7 @@
         "explanation": "La playa cuenta con un club privado.",
         "claims": [{"text": "La playa cuenta con un club privado.", "preference_id": "p_beach", "evidence_ids": ["ev_beach"], "status": "supported"}]
       },
-      "annotations": {"claims": [{"verdict": "unsupported"}]}
+      "annotations": {"claims": [{"verdict": "unsupported", "category": "invented_attribute"}]}
     },
     {
       "case_id": "bottom-contradicted-quiet",
@@ -47,7 +47,7 @@
         "explanation": "El destino es silencioso.",
         "claims": [{"text": "El destino es silencioso.", "preference_id": "p_quiet", "evidence_ids": ["ev_noise"], "status": "supported"}]
       },
-      "annotations": {"claims": [{"verdict": "contradicted"}]}
+      "annotations": {"claims": [{"verdict": "contradicted", "category": "polarity_error"}]}
     }
   ]
 }

@@ -47,12 +47,13 @@ def test_auditor_detects_evidence_assigned_to_another_preference():
     assert "evidence_for_other_preference" in result["claim_findings"][0]["reasons"]
 
 
-def test_auditor_detects_claim_contradicted_by_negated_evidence():
+def test_auditor_marks_negated_evidence_for_semantic_review():
     result = FidelityAuditor().audit(_destination(), _explanation([{
         "text": "El destino es silencioso.", "preference_id": "p_quiet",
         "evidence_ids": ["ev_noise"], "status": "supported",
     }]), {"claims": [{"verdict": "contradicted"}]})
-    assert result["claim_findings"][0]["automatic_verdict"] == "contradicted"
+    assert result["claim_findings"][0]["automatic_verdict"] == "supported"
+    assert "negated_evidence_requires_semantic_review" in result["claim_findings"][0]["reasons"]
 
 
 def test_annotation_records_invented_attribute_not_detectable_by_ids():
@@ -98,5 +99,7 @@ def test_annotated_fixture_reports_top_and_bottom_fidelity_metrics():
         "unsupported_claims": 1, "contradicted_claims": 0,
         "unverifiable_claims": 0, "grounded_ratio": 0.5,
         "untraced_explanation_sentences": 0,
+        "error_categories": {"invented_attribute": 1},
     }
     assert report["metrics"]["bottom"]["contradicted_claims"] == 1
+    assert report["metrics"]["bottom"]["error_categories"] == {"polarity_error": 1}

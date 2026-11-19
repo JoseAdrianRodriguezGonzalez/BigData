@@ -4,9 +4,9 @@ RAG-04 audits an explanation against the exact RAG-01 destination context used t
 generate it. Every claim has an immutable human annotation with one verdict:
 `supported`, `unsupported`, `contradicted`, or `unverifiable`.
 
-The auditor verifies mechanically that cited evidence exists, belongs to the cited
-preference, and agrees with the claim polarity. Semantic issues such as invented
-attributes and excessive generalizations are captured by the annotated verdicts,
+The auditor verifies mechanically that cited evidence exists and belongs to the
+cited preference. Semantic issues such as polarity, invented attributes, and
+excessive generalizations are captured by annotated verdicts and error categories,
 not by an opaque LLM judge. Reports are separated into Top and Bottom metrics.
 
 The baseline fixture deliberately includes one invented attribute and one claim

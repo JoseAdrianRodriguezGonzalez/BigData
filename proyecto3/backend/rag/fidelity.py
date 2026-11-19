@@ -106,8 +106,8 @@ class FidelityAuditor:
             automatic = "unsupported"
             reasons.append("factual_claim_without_evidence")
         elif claim_status == "supported" and "negated" in assertions and "affirmed" not in assertions:
-            automatic = "contradicted"
-            reasons.append("supported_claim_uses_negated_evidence")
+            # A supported claim can accurately describe a negation; its semantics need annotation.
+            reasons.append("negated_evidence_requires_semantic_review")
         elif claim_status == "contradicted" and "negated" not in assertions:
             automatic = "unsupported"
             reasons.append("contradicted_claim_lacks_negated_evidence")
@@ -119,6 +119,7 @@ class FidelityAuditor:
             "preference_id": preference_id,
             "automatic_verdict": automatic,
             "verdict": expected,
+            "category": annotation.get("category", "unclassified"),
             "reasons": reasons,
         }
 
@@ -158,6 +159,12 @@ def _summary(audits: list[Mapping[str, Any]]) -> dict[str, Any]:
     )
     total = sum(verdicts.values())
     untraced = sum(len(audit.get("untraced_explanation_sentences", [])) for audit in audits)
+    categories = Counter(
+        finding.get("category")
+        for audit in audits
+        for finding in audit.get("claim_findings", [])
+        if finding.get("category") not in {None, "none", "unclassified"}
+    )
     return {
         "destinations": len(audits),
         "total_claims": total,
@@ -167,6 +174,7 @@ def _summary(audits: list[Mapping[str, Any]]) -> dict[str, Any]:
         "unverifiable_claims": verdicts["unverifiable"],
         "grounded_ratio": verdicts["supported"] / total if total else 0.0,
         "untraced_explanation_sentences": untraced,
+        "error_categories": dict(sorted(categories.items())),
     }
 
 
