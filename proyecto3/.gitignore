@@ -38,3 +38,6 @@ borrar/
 experiments/llm01_outputs/
 experiments/rag04_outputs/
 __pycache__/
+
+# Models 
+*.gguf
