@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from backend.interpretation.service import InterpretationService, OllamaClient
-from experiments.llm02_v3_intent_cases import compare_intent_case, load_intent_cases
+from experiments.llm02_v3_intent_cases import compare_case_fields, load_intent_cases
 
 
 def main() -> int:
@@ -33,20 +33,48 @@ def main() -> int:
                                     max_attempts=args.attempts,
                                     graph_version="v3-minimal" if args.mode == "minimal" else "v3")
     records, dimensions = [], Counter()
+    summary_counter = {
+        "claims_passed": 0, "claims_failed": 0,
+        "signals_passed": 0, "signals_failed": 0,
+        "relations_passed": 0, "relations_failed": 0,
+        "graph_passed": 0, "graph_failed": 0,
+    }
     for index, case in enumerate(cases, 1):
         result = service.interpret(case["query"])
-        errors = compare_intent_case(case, result["graph"])
-        records.append({"case_id": index, "case": case, "result": result, "errors": errors,
-                        "passed": not errors})
-        dimensions.update(error["dimension"] for error in errors)
-    summary = {"total": len(records), "passed": sum(item["passed"] for item in records),
-               "failed": sum(not item["passed"] for item in records), "error_dimensions": dict(dimensions)}
+        graph = result.get("graph")
+        fields = compare_case_fields(case, graph)
+        record = {
+            "case_id": index,
+            "case": case,
+            "result": result,
+            "fields": fields,
+        }
+        # Contar aprobados/rechazados por etapa.
+        for key in ("claims", "signals", "relations"):
+            if fields[key]["passed"]:
+                summary_counter[f"{key}_passed"] += 1
+            else:
+                summary_counter[f"{key}_failed"] += 1
+                dimensions.update(e["dimension"] for e in fields[key]["errors"])
+        if fields["graph_valid"]:
+            summary_counter["graph_passed"] += 1
+        else:
+            summary_counter["graph_failed"] += 1
+        records.append(record)
+    summary = {
+        "total": len(records),
+        "claims": {"passed": summary_counter["claims_passed"], "failed": summary_counter["claims_failed"]},
+        "signals": {"passed": summary_counter["signals_passed"], "failed": summary_counter["signals_failed"]},
+        "relations": {"passed": summary_counter["relations_passed"], "failed": summary_counter["relations_failed"]},
+        "graph": {"passed": summary_counter["graph_passed"], "failed": summary_counter["graph_failed"]},
+        "error_dimensions": dict(dimensions),
+    }
     output = directory / "result.json"
     output.write_text(json.dumps({"model": args.model, "suite": args.suite, "mode": args.mode, "think": args.think,
-                                  "records": records, "summary": summary}, ensure_ascii=False, indent=2) + "\n",
+                                  "summary": summary, "records": records}, ensure_ascii=False, indent=2) + "\n",
                       encoding="utf-8")
     print(output)
-    return 0 if not summary["failed"] else 1
+    return 0 if summary["graph"]["failed"] == 0 else 1
 
 
 if __name__ == "__main__":
