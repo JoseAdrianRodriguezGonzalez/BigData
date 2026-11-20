@@ -175,7 +175,7 @@ def _run_stack_query(query):
     # Ejecutar RAG para generar explicaciones
     print("Generando explicaciones con RAG...")
     rag_result = rag_pipeline.run(resultado, ml_response)
-
+    print(rag_result)
     # Crear un mapa de explicaciones por destino
     explanations_by_dest = {}
     if rag_result.get("destinations"):
