@@ -94,14 +94,17 @@ def test_generic_prompt_examples_are_valid_without_using_ontology_terms():
         assert validate_generic_graph(graph, query)["valid"]
 
 
-def test_generic_relation_is_preserved_as_unresolved_for_rec():
+def test_generic_relation_is_preserved_as_unsupported_for_rec():
     result = PreferenceNormalizer().normalize_generic_graph(
         "Quiero piramide arriba del cerro", _pyramid_graph()
     )
     assert result["contract"]["preferences"] == []
-    assert result["contract"]["unresolved"] == [{
-        "original_text": "Quiero piramide arriba del cerro",
-        "reason": "Relación preposicional conservada; REC-01 no la puede puntuar",
+    assert result["contract"]["unresolved"] == []
+    assert result["contract"]["unsupported_conditions"] == [{
+        "original_text": "piramide arriba del cerro",
+        "reason": "Relación preposicional entendida pero no puntuable por REC",
+        "intent": "want",
+        "requirement": "flexible",
     }]
     assert result["generic_graph"]["relations"][0]["predicate"] == "arriba del"
 
@@ -123,6 +126,60 @@ def test_generic_graph_projects_a_location_relation_as_a_rec_filter():
     result = PreferenceNormalizer().normalize_generic_graph(query, graph)
     assert result["contract"]["locations"]
     assert result["contract"]["locations"][0]["original_text"] == "Oaxaca"
+    assert result["contract"]["unsupported_conditions"] == []
+
+
+def test_generic_graph_maps_calidas_to_clima_without_clima_anchor():
+    result = PreferenceNormalizer().normalize_generic_graph(
+        "Quiero playas cálidas chidas", {
+            "clauses": [
+                {"id": "c1", "intent": "want", "target": "n1", "evidence": "playas"},
+                {"id": "c2", "intent": "want", "target": "n2", "evidence": "cálidas"}
+            ],
+            "nodes": [
+                {"id": "n1", "kind": "concept", "text": "playas", "occurrence": 0, "evidence": "playas"},
+                {"id": "n2", "kind": "concept", "text": "cálidas", "occurrence": 0, "evidence": "cálidas"},
+                {"id": "n3", "kind": "unresolved", "text": "chidas", "occurrence": 0, "evidence": "chidas"}
+            ],
+            "relations": [], "modifiers": [], "qualifies": []
+        }
+    )
+    attrs = {p["attribute"] for p in result["contract"]["preferences"]}
+    assert "playa" in attrs
+    assert "calido" in attrs
+    assert result["contract"]["unresolved"] == [{"original_text": "chidas", "reason": "Expresión no resuelta por el extractor"}]
+    assert result["contract"]["unsupported_conditions"] == []
+
+
+def test_generic_graph_mandatory_unsupported_condition_needs_clarification():
+    result = PreferenceNormalizer().normalize_generic_graph(
+        "Necesito una pirámide arriba del cerro", {
+            "clauses": [
+                {"id": "c1", "intent": "want", "target": "n1", "evidence": "Necesito una pirámide arriba del cerro"}
+            ],
+            "nodes": [
+                {"id": "n1", "kind": "concept", "text": "pirámide", "occurrence": 0, "evidence": "pirámide"},
+                {"id": "n2", "kind": "entity", "text": "cerro", "occurrence": 0, "evidence": "cerro"}
+            ],
+            "relations": [
+                {"id": "r1", "clause": "c1", "predicate": "arriba del", "predicate_occurrence": 0,
+                 "arguments": ["n1", "n2"], "evidence": "pirámide arriba del cerro"}
+            ],
+            "modifiers": [{"id": "m1", "kind": "mandatory", "text": "Necesito", "occurrence": 0, "evidence": "Necesito"}],
+            "qualifies": [{"modifier": "m1", "clause": "c1", "evidence": "Necesito una pirámide arriba del cerro"}]
+        }
+    )
+    assert result["status"] == "needs_clarification"
+    assert result["contract"]["unsupported_conditions"] == [{
+        "original_text": "pirámide arriba del cerro",
+        "reason": "Relación preposicional entendida pero no puntuable por REC",
+        "intent": "want",
+        "requirement": "mandatory",
+    }]
+    assert result["contract"]["unresolved"] == [{
+        "original_text": "Necesito una pirámide arriba del cerro",
+        "reason": "Expresión no resuelta por el extractor",
+    }]
 
 
 def test_minimal_intent_materializes_independent_claims_without_relations():

@@ -1,0 +1,132 @@
+{
+  "description": "Casos V3 -> REC schema 2.0 para validacion de relaciones preposicionales como condiciones no soportadas.",
+  "cases": [
+    {
+      "id": "v3-rec-01",
+      "query": "Quiero piramide arriba del cerro",
+      "claims": [{"intent": "want", "quote": "piramide"}],
+      "signals": [],
+      "relations": [{"subject": "piramide", "predicate": "arriba del", "references": ["cerro"], "evidence": "piramide arriba del cerro"}],
+      "expected_contract": {
+        "schema_version": "2.0",
+        "original_query": "Quiero piramide arriba del cerro",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [],
+        "unsupported_conditions": [{
+          "original_text": "piramide arriba del cerro",
+          "reason": "Relacion preposicional entendida pero no puntuable por REC",
+          "intent": "want",
+          "requirement": "flexible"
+        }],
+        "status": "needs_clarification"
+      },
+      "expected_generic_graph": {
+        "has_relation": true,
+        "relation_predicate": "arriba del",
+        "relation_arguments": 2
+      }
+    },
+    {
+      "id": "v3-rec-02",
+      "query": "Busco galerias de arte en Oaxaca",
+      "claims": [{"intent": "want", "quote": "galerias de arte"}],
+      "signals": [],
+      "relations": [{"subject": "galerias de arte", "predicate": "en", "references": ["Oaxaca"], "evidence": "galerias de arte en Oaxaca"}],
+      "expected_contract": {
+        "schema_version": "2.0",
+        "original_query": "Busco galerias de arte en Oaxaca",
+        "preferences": [],
+        "locations": [{"region": "Oaxaca", "requirement": "mandatory", "original_text": "Oaxaca"}],
+        "excluded_destinations": [],
+        "unresolved": [],
+        "unsupported_conditions": [],
+        "status": "ready"
+      },
+      "expected_generic_graph": {
+        "has_relation": true,
+        "relation_predicate": "en",
+        "is_location_filter": true
+      }
+    },
+    {
+      "id": "v3-rec-03",
+      "query": "Quiero playas calidas chidas",
+      "claims": [{"intent": "want", "quote": "playas"}, {"intent": "want", "quote": "calidas"}],
+      "signals": [],
+      "relations": [],
+      "expected_contract": {
+        "schema_version": "2.0",
+        "original_query": "Quiero playas calidas chidas",
+        "preferences": [
+          {"category": "paisaje", "attribute": "playa", "polarity": "positive", "requirement": "flexible", "weight": 1.0, "original_text": "playas"},
+          {"category": "clima", "attribute": "calido", "polarity": "positive", "requirement": "flexible", "weight": 1.0, "original_text": "calidas"}
+        ],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [{"original_text": "chidas", "reason": "Expresion no resuelta por el extractor"}],
+        "unsupported_conditions": [],
+        "status": "ready"
+      },
+      "expected_generic_graph": {
+        "has_relation": false,
+        "has_clima_preference": true
+      }
+    },
+    {
+      "id": "v3-rec-04",
+      "query": "Necesito una piramide arriba del cerro",
+      "claims": [{"intent": "want", "quote": "piramide"}],
+      "signals": [{"kind": "mandatory", "quote": "Necesito", "target": "piramide"}],
+      "relations": [{"subject": "piramide", "predicate": "arriba del", "references": ["cerro"], "evidence": "piramide arriba del cerro"}],
+      "expected_contract": {
+        "schema_version": "2.0",
+        "original_query": "Necesito una piramide arriba del cerro",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [{"original_text": "Necesito una piramide arriba del cerro", "reason": "Expresion no resuelta por el extractor"}],
+        "unsupported_conditions": [{
+          "original_text": "piramide arriba del cerro",
+          "reason": "Relacion preposicional entendida pero no puntuable por REC",
+          "intent": "want",
+          "requirement": "mandatory"
+        }],
+        "status": "needs_clarification"
+      },
+      "expected_generic_graph": {
+        "has_relation": true,
+        "relation_predicate": "arriba del",
+        "requirement": "mandatory"
+      }
+    },
+    {
+      "id": "v3-rec-05",
+      "query": "Quiero playa cerca de hotel",
+      "claims": [{"intent": "want", "quote": "playa"}],
+      "signals": [],
+      "relations": [{"subject": "playa", "predicate": "cerca de", "references": ["hotel"], "evidence": "playa cerca de hotel"}],
+      "expected_contract": {
+        "schema_version": "2.0",
+        "original_query": "Quiero playa cerca de hotel",
+        "preferences": [],
+        "locations": [],
+        "excluded_destinations": [],
+        "unresolved": [],
+        "unsupported_conditions": [{
+          "original_text": "playa cerca de hotel",
+          "reason": "Relacion preposicional entendida pero no puntuable por REC",
+          "intent": "want",
+          "requirement": "flexible"
+        }],
+        "status": "needs_clarification"
+      },
+      "expected_generic_graph": {
+        "has_relation": true,
+        "relation_predicate": "cerca de",
+        "relation_arguments": 2
+      }
+    }
+  ]
+}

@@ -48,25 +48,24 @@ class PreferenceNormalizer:
 
     def _resolve_feature(self, node):
         candidates = []
-        for fid in self.aliases.get(_key(node["text"]), set()):
+        text_key = _key(node["text"])
+        for fid in self.aliases.get(text_key, set()):
             concept = self.concepts[fid]
             evidence = node["evidence"]
             if any(_contains(evidence, x) for x in concept.get("exclusions", [])):
                 continue
             requirements = concept.get("context_requirements", [])
-            # La ontología tiene contextos singulares (playa, museo), pero también
-            # sinónimos explícitos plurales (playas, museos). Aceptar esos contextos
-            # en plural sin modificar el original ni aplicar stemming general.
             if requirements and not any(_contains(evidence, form) for x in requirements
                                         for form in (x, x + "s", x + "es")):
                 continue
-            # "cálida" puede describir agua/comida: no suponer clima sin ancla.
-            if concept["category"] == "clima" and not any(_contains(evidence, x) for x in ("clima", "temperatura", "temperaturas")):
-                continue
             candidates.append(fid)
+        # Variantes de género/número de "calido" no listadas en la ontología activa.
+        if not candidates and text_key in {"calido", "calida", "calidos", "calidas"}:
+            if "clima:calido" in self.concepts:
+                candidates.append("clima:calido")
         return candidates[0] if len(candidates) == 1 else None
 
-    def normalize(self, query: str, graph) -> dict:
+    def normalize(self, query: str, graph, unsupported_conditions: list | None = None) -> dict:
         checked = validate_graph(graph, query)
         if not checked["valid"]:
             return {"status": "invalid", "contract": None, "validation": None,
@@ -74,7 +73,7 @@ class PreferenceNormalizer:
         nodes = {n["id"]: n for n in checked["graph"]["nodes"]}
         contract = {"schema_version": SCHEMA_VERSION, "original_query": query,
                     "preferences": [], "locations": [], "excluded_destinations": [], "unresolved": [],
-                    "unsupported_conditions": []}
+                    "unsupported_conditions": unsupported_conditions or []}
         warnings, trace = [], []
         unresolved_seen = set()
         force_clarification = False
@@ -188,12 +187,19 @@ class PreferenceNormalizer:
         result = self.normalize(query, graph)
         result["minimal"] = data
         return result
-        result = self.normalize(query, graph)
-        result["minimal"] = data
-        return result
+
+    def _clause_requirement(self, clause_id: str, graph: dict) -> str:
+        """Determina el requisito de una cláusula desde sus modificadores ligados."""
+        modifiers_by_id = {item["id"]: item for item in graph["modifiers"]}
+        for link in graph["qualifies"]:
+            if link.get("clause") == clause_id:
+                mod = modifiers_by_id.get(link.get("modifier"))
+                if mod and mod.get("kind") == "mandatory":
+                    return "mandatory"
+        return "flexible"
 
     def normalize_generic_graph(self, query: str, graph) -> dict:
-        """Proyecta solo cláusulas independientes y conserva relaciones V3 completas."""
+        """Proyecta cláusulas independientes y conserva relaciones V3 como condiciones no soportadas."""
         checked = validate_generic_graph(graph, query)
         if not checked["valid"]:
             return {"status": "invalid", "contract": None, "validation": None,
@@ -202,12 +208,9 @@ class PreferenceNormalizer:
         nodes = {item["id"]: item for item in graph["nodes"]}
         clauses = {item["id"]: item for item in graph["clauses"]}
         related_clauses = {item["clause"] for item in graph["relations"]}
-        related_texts = {
-            text for relation in graph["relations"]
-            for text in (relation["evidence"], clauses[relation["clause"]]["evidence"])
-        }
         projection = {"nodes": [], "edges": []}
         projected_targets = {}
+        unsupported_conditions = []
 
         def add(kind, node):
             node_id = f"n{len(projection['nodes'])}"
@@ -216,10 +219,31 @@ class PreferenceNormalizer:
                                         "evidence": node["evidence"]})
             return node_id
 
+        # Construir condiciones no soportadas para relaciones V3 válidas.
+        for index, relation in enumerate(graph["relations"]):
+            clause = clauses.get(relation["clause"])
+            if clause is None:
+                continue
+            subject_node = nodes.get(relation["arguments"][0])
+            argument_nodes = [nodes.get(arg) for arg in relation["arguments"][1:]]
+            if subject_node is None or any(n is None for n in argument_nodes):
+                continue
+            # "en <lugar>" es un filtro geográfico, no una condición no soportada.
+            if (relation["predicate"].casefold() == "en"
+                    and len(relation["arguments"]) == 2
+                    and nodes.get(relation["arguments"][1]) is not None
+                    and nodes[relation["arguments"][1]]["kind"] == "location"):
+                continue
+            unsupported_conditions.append({
+                "original_text": relation["evidence"],
+                "reason": "Relación preposicional entendida pero no puntuable por REC",
+                "intent": clause["intent"],
+                "requirement": self._clause_requirement(clause["id"], graph),
+            })
+
         for clause in graph["clauses"]:
             node = nodes[clause["target"]]
             if clause["id"] in related_clauses:
-                # "en <lugar>" es un filtro geográfico, no una condición diferida.
                 location_relations = [relation for relation in graph["relations"]
                                       if relation["clause"] == clause["id"]
                                       and relation["predicate"].casefold() == "en"
@@ -230,28 +254,24 @@ class PreferenceNormalizer:
                     for relation in location_relations:
                         add("location", nodes[relation["arguments"][1]])
                     continue
-                add("unresolved", {"text": clause["evidence"], "occurrence": 0,
-                                   "evidence": clause["evidence"]})
+                # Cláusula ligada a una relación no geográfica: ya está en unsupported_conditions.
                 continue
             kind = "exclude" if clause["intent"] == "exclude" else ("location" if node["kind"] == "location" else clause["intent"])
             projected_targets[clause["id"]] = add(kind, node)
         for node in graph["nodes"]:
             if node["kind"] == "unresolved":
                 add("unresolved", node)
-        modifiers = {item["id"]: item for item in graph["modifiers"]}
+        modifiers_by_id = {item["id"]: item for item in graph["modifiers"]}
         for link in graph["qualifies"]:
             target = projected_targets.get(link["clause"])
-            modifier = modifiers[link["modifier"]]
-            if target is None:
+            modifier = modifiers_by_id.get(link["modifier"])
+            if target is None or modifier is None:
                 add("unresolved", {"text": link["evidence"], "occurrence": 0,
                                    "evidence": link["evidence"]})
                 continue
             source = add(modifier["kind"], modifier)
             projection["edges"].append({"source": source, "target": target,
                                         "relation": "modifies", "evidence": link["evidence"]})
-        result = self.normalize(query, projection)
-        for item in result["contract"]["unresolved"]:
-            if item["original_text"] in related_texts:
-                item["reason"] = "Relación preposicional conservada; REC-01 no la puede puntuar"
+        result = self.normalize(query, projection, unsupported_conditions)
         result["generic_graph"] = graph
         return result

@@ -8,4 +8,9 @@ REC receives independently mappable clauses as scoreable preferences. A clause w
 validated generic relation is preserved in the REC 2.0 `unsupported_conditions` field,
 including its original wording, intent, and requirement. It is not an ambiguity, is not
 scored, and must be disclosed as unsupported; REC does not receive the complete graph.
+The relation predicate, arguments, and evidence remain available in `result["generic_graph"]`.
+
+Relations of the form `en <lugar>` where `<lugar>` resolves to an official region are
+projected as REC `locations` filters instead of `unsupported_conditions`.
+
 V1 remains the default interpretation graph unless the service is configured for V3.
