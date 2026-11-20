@@ -413,67 +413,127 @@ exclusiones de destino no son relaciones. Devuelve SOLO el JSON corregido."""},
     ]
 
 
-GENERIC_INTENT_SYSTEM_PROMPT = """Extrae intención turística mínima en español. Devuelve SOLO JSON con
-claims, relations y signals; no generes IDs, nodos, aristas, offsets, occurrence ni campos extra.
+V3_CLAIMS_SYSTEM_PROMPT = """Extrae intención turística mínima en español. Devuelve SOLO JSON con
+claims y signals; no generes IDs, nodos, aristas, relations, offsets ni occurrence.
 
 Cada claim tiene intent (want, avoid, exclude, location o unresolved) y quote. quote copia un
 fragmento literal exacto de original_query. Cada deseo, rechazo, exclusión o ubicación
 independiente requiere su propio claim. "no quiero ir a Tulum" es exclude con quote "Tulum".
 Una ubicación solicitada como "en Oaxaca" es location. "playa con clima cálido" son dos claims
 want, no una relation. Conserva frases cuyo significado depende de todas sus palabras como un solo
-quote, por ejemplo "mucha arena".
-
-Cada relation tiene subject, predicate, references y evidence. subject debe coincidir exactamente
-con quote de un claim want o avoid. predicate es solo una preposición o locución literal: en,
-cerca de, arriba de, debajo de, entre, frente a, al lado de, junto a, a orillas de, detrás de,
+quote, por ejemplo "mucha arena". No inventes conceptos, destinos ni relaciones.
 
 Cada signal tiene kind (mandatory, flexible o priority), quote y target. target debe coincidir
 exactamente con quote de un claim. Copia texto, mayúsculas, minúsculas y acentos de original_query.
-No inventes conceptos, destinos ni relaciones. Usa [] para listas vacías."""
+No dupliques señales del mismo tipo sobre el mismo claim. Usa [] para listas vacías."""
 
 
-def generic_intent_examples():
+V3_RELATIONS_SYSTEM_PROMPT = """Decide relaciones preposicionales explícitas entre claims existentes. Devuelve SOLO JSON con
+relations; no crees claims, signals, IDs, nodos ni occurrence.
+
+Cada relation tiene subject, predicate, references y evidence. subject debe coincidir exactamente
+con quote de un claim want o avoid ya extraído. predicate es solo una preposición o locución
+literal: en, cerca de, arriba de, debajo de, entre, frente a, al lado de, junto a, a orillas de,
+detrás de, desde, hasta, sobre o bajo. references contiene uno o más fragmentos literales que
+aparecen en la consulta; evidence cubre subject, predicate y references.
+
+NUNCA uses como predicate: y, e, pero, quiero, busco, prefiero, ir a, no quiero ni un verbo.
+Una exclusión como "no quiero ir a Tulum" no es una relation. Una enumeración con "y" son claims
+independientes, no una relation. Si "entre" expresa indecisión entre destinos, no crees relation.
+Si no hay relación espacial o contextual explícita, devuelve relations: []. No inventes relaciones."""
+
+
+def generic_claim_examples():
     return [
         ("Quiero playas y mucha arena y no quiero ir a Tulum", {
             "claims": [
                 {"intent": "want", "quote": "playas"},
                 {"intent": "want", "quote": "mucha arena"},
                 {"intent": "exclude", "quote": "Tulum"},
-            ], "relations": [], "signals": [],
-        }),
-        ("Busco una cabaña entre el bosque y el río", {
-            "claims": [{"intent": "want", "quote": "una cabaña"}],
-            "relations": [{"subject": "una cabaña", "predicate": "entre",
-                           "references": ["el bosque", "el río"],
-                           "evidence": "una cabaña entre el bosque y el río"}], "signals": [],
+            ], "signals": [],
         }),
         ("Busco galerías de arte en Oaxaca", {
             "claims": [{"intent": "want", "quote": "galerías de arte"},
                        {"intent": "location", "quote": "Oaxaca"}],
-            "relations": [], "signals": [],
+            "signals": [],
+        }),
+        ("Me gustaría un alojamiento frente al mar, obligatoriamente", {
+            "claims": [{"intent": "want", "quote": "un alojamiento"}],
+            "signals": [{"kind": "mandatory", "quote": "obligatoriamente",
+                         "target": "un alojamiento"}],
         }),
     ]
 
 
-def build_generic_intent_messages(query: str) -> list[dict[str, str]]:
+def generic_relation_examples():
+    return [
+        ("Busco una cabaña entre el bosque y el río", {
+            "claims": [{"intent": "want", "quote": "una cabaña"}],
+            "relations": [{"subject": "una cabaña", "predicate": "entre",
+                           "references": ["el bosque", "el río"],
+                           "evidence": "una cabaña entre el bosque y el río"}],
+        }),
+        ("Quiero un hotel cerca de la playa", {
+            "claims": [{"intent": "want", "quote": "un hotel"}],
+            "relations": [{"subject": "un hotel", "predicate": "cerca de",
+                           "references": ["la playa"],
+                           "evidence": "un hotel cerca de la playa"}],
+        }),
+        ("Me interesan los sitios arqueológicos.", {
+            "claims": [{"intent": "want", "quote": "los sitios arqueológicos"}],
+            "relations": [],
+        }),
+    ]
+
+
+def build_v3_claim_messages(query: str) -> list[dict[str, str]]:
     from backend.interpretation.text import comparison_key
 
     def user(text):
         return {"role": "user", "content": json.dumps({"original_query": text,
                 "comparison_key": comparison_key(text)}, ensure_ascii=False)}
 
-    messages = [{"role": "system", "content": GENERIC_INTENT_SYSTEM_PROMPT}]
-    for text, result in generic_intent_examples():
+    messages = [{"role": "system", "content": V3_CLAIMS_SYSTEM_PROMPT}]
+    for text, result in generic_claim_examples():
         messages.extend([user(text), {"role": "assistant", "content": json.dumps(result, ensure_ascii=False)}])
     return messages + [user(query)]
 
 
-def build_generic_intent_repair_messages(query: str, candidate: object, errors: list[dict]) -> list[dict[str, str]]:
+def build_v3_relation_messages(query: str, claims: list[dict]) -> list[dict[str, str]]:
+    from backend.interpretation.text import comparison_key
+
+    def user(text):
+        return {"role": "user", "content": json.dumps({"original_query": text,
+                "comparison_key": comparison_key(text)}, ensure_ascii=False)}
+
+    messages = [{"role": "system", "content": V3_RELATIONS_SYSTEM_PROMPT}]
+    for text, result in generic_relation_examples():
+        messages.extend([user(text), {"role": "assistant", "content": json.dumps(result, ensure_ascii=False)}])
+    messages.append({"role": "user", "content": json.dumps({
+        "original_query": query,
+        "comparison_key": comparison_key(query),
+        "claims": claims,
+    }, ensure_ascii=False)})
+    return messages
+
+
+def build_v3_claim_repair_messages(query: str, candidate: object, errors: list[dict]) -> list[dict[str, str]]:
     return [
-        {"role": "system", "content": """Corrige una intención turística mínima y devuelve SOLO JSON con
-claims, relations y signals. Conserva únicamente citas literales de original_query. No generes
-IDs, nodos, aristas ni offsets. Los deseos unidos por y son claims separados; una exclusión es
-exclude; y, e y verbos no son predicates. Conserva los claims válidos y corrige solo los errores."""},
+        {"role": "system", "content": """Corrige claims y signals de una intención turística mínima y
+devuelve SOLO JSON con claims y signals. Conserva únicamente citas literales de original_query. No
+generes IDs, nodos, aristas ni offsets. Los deseos unidos por y son claims separados; una exclusión
+es exclude; y, e y verbos no son predicates. Conserva los claims válidos y corrige solo los errores."""},
         {"role": "user", "content": json.dumps({"original_query": query,
             "candidate_intent": candidate, "validation_errors": errors}, ensure_ascii=False)},
+    ]
+
+
+def build_v3_relation_repair_messages(query: str, candidate: object, errors: list[dict]) -> list[dict[str, str]]:
+    return [
+        {"role": "system", "content": """Corrige relaciones preposicionales de una intención turística
+mínima y devuelve SOLO JSON con relations. No crees claims ni signals. subject debe coincidir con un
+claim ya extraído. y, e, pero, quiero, busco, prefiero, ir a y verbos no son predicates. Corrige solo
+los errores indicados; conserva las relaciones válidas."""},
+        {"role": "user", "content": json.dumps({"original_query": query,
+            "candidate_relations": candidate, "validation_errors": errors}, ensure_ascii=False)},
     ]
