@@ -252,11 +252,11 @@ def benchmark_search(model_name):
     model_dir = MODELS_DIR / model_name
 
     documents = np.load(
-        model_dir / "document_embeddings.npy"
+        model_dir / "document_embeddings_ml04.npy"
     )
 
     queries = np.load(
-        model_dir / "query_embeddings.npy"
+        model_dir / "query_embeddings_ml04.npy"
     )
 
     if documents.shape[1] != queries.shape[1]:

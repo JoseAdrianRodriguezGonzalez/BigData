@@ -471,3 +471,22 @@ flowchart TD
 El siguiente diagrama, engloba el pipeline completo 
 ![Diagrama](./assets/arquitectura.png)
 
+
+
+
+# Ejecucion 
+
+Por el momento, primero debemos de ejecutar dentro de proyecto3 
+```bash 
+python -m pipeline.run_all 
+```
+
+Luego, ejecuta:
+```bash 
+python -m pipeline.ml02
+```
+
+Ya que tienes ambos, ahora si se puede ejecutar 
+```bash 
+python -m cli.CLI
+```

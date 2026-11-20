@@ -41,6 +41,7 @@ class MongoVectorStore(VectorStore):
             "MONGODB_URI",
             "mongodb://127.0.0.1:27017/?directConnection=true",
         )
+        print(collection_name)
         self.db_name = db_name
         self.collection_name = collection_name
         self.index_name = index_name
@@ -138,8 +139,8 @@ class MongoVectorStore(VectorStore):
                 self.uri,
                 serverSelectionTimeoutMS=3000,
             )
-            self._db = self._client[self.db_name]
-            self._col = self._db[self.collection_name]
+        self._db = self._client[self.db_name]
+        self._col = self._db[self.collection_name]
 
         return self._col
 
@@ -189,8 +190,14 @@ class MongoVectorStore(VectorStore):
 
         self.dim = dim
         self.metric = metric
-
         col = self._get_collection()
+        if self.collection_name not in self._db.list_collection_names():
+            try:
+                self._db.create_collection(self.collection_name)
+            except Exception:
+            # Puede haber sido creada concurrentemente.
+                if self.collection_name not in self._db.list_collection_names():
+                    raise
         mongo_metric = self.MONGO_METRICS[metric]
 
         index_model = {

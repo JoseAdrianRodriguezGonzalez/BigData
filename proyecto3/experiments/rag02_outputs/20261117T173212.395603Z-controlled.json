@@ -1,0 +1,25 @@
+{
+  "fixture": "tests/fixtures/rag02_context_cases.json",
+  "model": "qwen2.5:1.5b",
+  "results": [
+    {
+      "outcome": "pass",
+      "output": {
+        "destination_id": "dest_001",
+        "ranking": "top",
+        "status": "grounded",
+        "explanation": "El destino aparece en el primer lugar debido a la evidencia que respalda la preferencia por una playa tranquila.",
+        "claims": [
+          {
+            "text": "La evidencia respalda la preferencia por una playa tranquila.",
+            "preference_id": "p1",
+            "evidence_ids": [
+              "ev_playa"
+            ],
+            "status": "supported"
+          }
+        ]
+      }
+    }
+  ]
+}

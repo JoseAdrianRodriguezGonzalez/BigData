@@ -17,7 +17,7 @@ from pipeline.embeddings.config import (
     NORMALIZE_EMBEDDINGS,
     RESULTS_DIR,
 )
-from pipeline.embeddings.queries import get_queries
+from pipeline.embeddings.queries_ml04 import get_queries
 
 
 CORPUS_PATH = RESULTS_DIR / "corpus" / "corpus_documents.parquet"
@@ -174,23 +174,23 @@ def compare_model(model_config, corpus, queries, device):
     model_dir.mkdir(parents=True, exist_ok=True)
 
     np.save(
-        model_dir / "document_embeddings.npy",
+        model_dir / "document_embeddings_ml04.npy",
         document_embeddings,
     )
 
     np.save(
-        model_dir / "query_embeddings.npy",
+        model_dir / "query_embeddings_ml04.npy",
         query_embeddings,
     )
 
     # Guardar metadatos para conservar el orden de los vectores
     corpus.drop(columns=["text"]).to_parquet(
-        model_dir / "document_metadata.parquet",
+        model_dir / "document_metadata_ml04.parquet",
         index=False,
     )
 
     pd.DataFrame(queries).to_json(
-        model_dir / "query_metadata.json",
+        model_dir / "query_metadata_ml04.json",
         orient="records",
         force_ascii=False,
         indent=2,

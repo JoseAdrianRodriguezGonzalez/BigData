@@ -7,13 +7,13 @@ from pipeline.embeddings.config import (
     CANDIDATE_MODELS,
     RESULTS_DIR,
 )
-from pipeline.embeddings.queries import get_queries
+from pipeline.embeddings.queries_ml04 import get_queries
 
 
 CORPUS_PATH = RESULTS_DIR / "corpus" / "corpus_documents.parquet"
 MODELS_DIR = RESULTS_DIR / "models"
 OUTPUT_DIR = RESULTS_DIR / "evaluation"
-OUTPUT_PATH = OUTPUT_DIR / "relevance_candidates.csv"
+OUTPUT_PATH = OUTPUT_DIR / "relevance_candidates_ml04.csv"
 
 TOP_K = 10
 
@@ -45,15 +45,15 @@ def main():
         print(f"\nProcesando: {model_name}")
 
         document_embeddings = np.load(
-            model_dir / "document_embeddings.npy"
+            model_dir / "document_embeddings_ml04.npy"
         )
 
         query_embeddings = np.load(
-            model_dir / "query_embeddings.npy"
+            model_dir / "query_embeddings_ml04.npy"
         )
 
         metadata = pd.read_parquet(
-            model_dir / "document_metadata.parquet"
+            model_dir / "document_metadata_ml04.parquet"
         )
 
         # Comprobar dimensiones y alineación.

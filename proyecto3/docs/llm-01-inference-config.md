@@ -47,7 +47,7 @@ Justificación encadenada (cada punto respaldado por evidencia previa):
 |---|---|---|
 | `temperature` | **0.2** | Prosa natural manteniendo reproducibilidad alta para RAG-04 (#190–#193: mismas evidencias → explicaciones comparables) |
 | `max_output_tokens` | 512 | 3–5 oraciones ≈ 200 tokens + margen; evita generar párrafos largos innecesarios |
-| `format` | ninguno (texto libre) | La explicación es prosa, no estructura |
+| `format` | **JSON Schema** | RAG-02 conserva las citas por afirmación; la app muestra el campo `explanation` como prosa |
 | `num_ctx` | 8192 | Evidencias actuales ≈ 330–830 tokens (#171); **revalidar cuando RAG-01.3 (#181) fije el presupuesto real de contexto** |
 | Stop tokens | defaults | La terminación natural del modelo basta |
 | Prompt de sistema | limpieza de atributos: prohibición explícita de inventar atributos, citar solo evidencias | #170: comportamiento correcto ya logrado con esa instrucción; es la base del prompt de RAG-02.1 (#184) |
@@ -64,10 +64,10 @@ Justificación encadenada (cada punto respaldado por evidencia previa):
 |---|---|---|
 | `temperature` | 0.0 | 0.2 |
 | `max_output_tokens` | 512 | 512 |
-| `format` | JSON Schema (structured) | ninguno (prosa) |
+| `format` | JSON Schema (structured) | JSON Schema (prosa dentro de `explanation` + citas verificables) |
 | `num_ctx` | 8192 | 8192 |
 | Prompt de sistema | rol interpretador + reglas de clasificación | rol explicador + prohibición de inventar |
-| Salida esperada | objeto JSON | texto español de 3–5 oraciones |
+| Salida esperada | objeto JSON | objeto JSON con explicación española de 3–5 oraciones |
 
 Con el modelo único, la única diferencia real entre endpoints es la de la tabla; los URL separados del compose existen precisamente para que cada perfil evolucione sin tocar al otro (y para el upgrade híbrido si llegara a activarse).
 

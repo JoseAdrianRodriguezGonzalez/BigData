@@ -16,7 +16,11 @@ Esta guía se dividirá en las 7 capas OSI, el objeto final es que un modelo se 
 Para la capa 1 fisica , consiste en la etapa física de la conexión, es decir, tener un cable ethernet, una ponchadora, conectores RJ45, probadores de cables y finalmente tener un cable ethernet.
 
 ### Como ponchar un cable?
+<<<<<<< HEAD
 ![Tutorial](./network/how-to-crimp-rj45-connector.jpg)
+=======
+![Tutorial](./how-to-crimp-rj45-connector.jpg)
+>>>>>>> 2293dca1678ff5ea5673c39efa051a64bd6a2358
 
 La imagen que se muestra es el mejor tutorial, solamente que se necesita otra imaggen pare describir el paso 4 
 
@@ -29,7 +33,11 @@ La imagen que se muestra es el mejor tutorial, solamente que se necesita otra im
 
 
 > [!WARNING]
+<<<<<<< HEAD
 > Después, para el paso 3, la recomendación es que antes tomes de referencia la imagen ![conexion](./network/rj45.png), esto indica como debes de colocar los cables en los conectores del RJ45, asegurate que los dientes de metal esten mirando hacia arriba. Dependiendo de lo que vayas a conectar debes de seguir uno u otro patrón, aunque en hardware moderno, ya no hay problema con eso, y por lo general maneja el estándar T-568B
+=======
+> Después, para el paso 3, la recomendación es que antes tomes de referencia la imagen ![conexion](./rj45.png), esto indica como debes de colocar los cables en los conectores del RJ45, asegurate que los dientes de metal esten mirando hacia arriba. Dependiendo de lo que vayas a conectar debes de seguir uno u otro patrón, aunque en hardware moderno, ya no hay problema con eso, y por lo general maneja el estándar T-568B
+>>>>>>> 2293dca1678ff5ea5673c39efa051a64bd6a2358
 
 4. Ya que te aseguraste de ordenar y emparejarlos, recorta los cables al punto que queden nivelados todos, ya que si un cables es más grande que otro, puede hacer que no empaten bien con los dientes.
 
@@ -267,6 +275,7 @@ Después verifica el puerto de escucha:
 ```bash
 sudo ss -lntp | grep ':22'
 ```
+<<<<<<< HEAD
 
 Obtenemos las direcciones ip, ya sea con el bash script de `netdiag.sh`.
 Para mandar algo, o hacer una conexion, uno hace lo siguiente
@@ -322,6 +331,43 @@ Si bien, por el proyecto 2, los integrantes del equipo deben de tener las mismas
 echo "$SHELL"
 ```
 Con esto, se juntarán las distribuciones anteriormente descritas, _arch_,_gentoo_, _nixos_
+
+## Windows 
+Es necesario que tengas instalado WSL. Al tener ya tu distribución, no debería de haber problema en toda la instalación siguiente, solamente lo que debes de mantener es que Windows tiene una red virtualizada mediante NAT para WSL, por lo que la IP de WSL no es la misma que windows, y para eso, debes de seguir los siguientes pasos 
+```Powershell
+notepad $env:USERPROFILE\.wslconfig
+```
+
+Y agregas 
+```INI
+[wsl2]
+networkingMode=mirrored
+```
+
+Ahora, desde powershell 
+```Powershell
+wsl --update 
+wsl --shutdown
+```
+
+Despues vuelve a iniciar la distro, voy a ponerlo con el ejemplo de debian 
+```powershell 
+wsl -d Debian 
+```
+
+Ahora compruebas la conectividad ya dentro de wsl 
+```bash 
+ip -br addr 
+hostname -I 
+```
+
+En powershell, previamente haz un `ipconfig` , y te debe de aparecer la IP de windows, y en wsl debe de aparecer mirrored esa misma dirección. Ahora, esto se debe de probar pero con una computadora aparte, el que puedas hacer ping a otra computadora.
+También, debes de establecer el firewall, ya que hay una configuracion por medio de Hyper-V Firewall.
+```Powershell
+New-NetFirewallHyperVRule -Name "SparkWorker" -DisplayName "Spark Worker RPC" -Direction Inbound -VMCreatorId {40E0AC32-46A5-438A-A0B2-2B479E8F2E90} -Protocol TCP -LocalPorts 7078
+```
+
+Lo demas es lo mismo que uno hace en cualquier sistema operativo descrito en la guia, y como se puede observar, si usas debian, en vez de usar `pacman` o `emerge` usa apt para instalar, lo demas es igual, solamente que cuando hagas las modificacion de `nano "$SPARK_HOME/conf/spark-env.sh"`,debes de agregar `export SPARK_WORKER_PORT=7078`, ya que es de los puertos que estas abriendo en windows
 
 ## Arch linux 
 
@@ -563,3 +609,5 @@ El ultmo comando que se necesita si todo sale bien, es el siguiente
 ```bash 
 spark-submit   --class Main   --master spark://192.168.1.102:7077   --deploy-mode client   --driver-memory 6G   --executor-memory 4G   --executor-cores 2   --total-executor-cores 12   --conf spark.driver.host=192.168.1.102   --conf spark.driver.bindAddress=0.0.0.0   --conf spark.sql.parquet.columnarReaderBatchSize=512   --conf spark.sql.inMemoryColumnarStorage.batchSize=1000   --conf spark.sql.files.maxPartitionBytes=67108864  --conf spark.blockManager.port=41000 --conf spark.port.maxRetries=31 target/out/jvm/scala-2.12.18/training/training_2.12-0.1.0.jar 
 ```
+=======
+>>>>>>> 2293dca1678ff5ea5673c39efa051a64bd6a2358
