@@ -73,7 +73,8 @@ class PreferenceNormalizer:
                     "errors": checked["errors"], "warnings": [], "trace": []}
         nodes = {n["id"]: n for n in checked["graph"]["nodes"]}
         contract = {"schema_version": SCHEMA_VERSION, "original_query": query,
-                    "preferences": [], "locations": [], "excluded_destinations": [], "unresolved": []}
+                    "preferences": [], "locations": [], "excluded_destinations": [], "unresolved": [],
+                    "unsupported_conditions": []}
         warnings, trace = [], []
         unresolved_seen = set()
         force_clarification = False
@@ -153,7 +154,7 @@ class PreferenceNormalizer:
         # Se conserva el resultado normalizado del validador (deduplicación incluida),
         # separado de su envoltura status/errors/warnings.
         if validation["status"] != "invalid":
-            for key in ("preferences", "locations", "excluded_destinations", "unresolved"):
+            for key in ("preferences", "locations", "excluded_destinations", "unresolved", "unsupported_conditions"):
                 contract[key] = validation[key]
         return {"status": "needs_clarification" if force_clarification else validation["status"],
                 "contract": contract, "validation": validation, "errors": validation.get("errors", []),
@@ -198,10 +199,6 @@ class PreferenceNormalizer:
         nodes = {item["id"]: item for item in graph["nodes"]}
         clauses = {item["id"]: item for item in graph["clauses"]}
         related_clauses = {item["clause"] for item in graph["relations"]}
-        related_texts = {
-            text for relation in graph["relations"]
-            for text in (relation["evidence"], clauses[relation["clause"]]["evidence"])
-        }
         projection = {"nodes": [], "edges": []}
         projected_targets = {}
 
@@ -215,8 +212,7 @@ class PreferenceNormalizer:
         for clause in graph["clauses"]:
             node = nodes[clause["target"]]
             if clause["id"] in related_clauses:
-                add("unresolved", {"text": clause["evidence"], "occurrence": 0,
-                                   "evidence": clause["evidence"]})
+                # La cláusula se conserva como condición entendida, no como ambigüedad.
                 continue
             kind = "exclude" if clause["intent"] == "exclude" else ("location" if node["kind"] == "location" else clause["intent"])
             projected_targets[clause["id"]] = add(kind, node)
@@ -235,8 +231,33 @@ class PreferenceNormalizer:
             projection["edges"].append({"source": source, "target": target,
                                         "relation": "modifies", "evidence": link["evidence"]})
         result = self.normalize(query, projection)
-        for item in result["contract"]["unresolved"]:
-            if item["original_text"] in related_texts:
-                item["reason"] = "Relación preposicional conservada; REC-01 no la puede puntuar"
+        if result["contract"] is not None:
+            modifiers = {item["id"]: item for item in graph["modifiers"]}
+            qualifications: dict[str, list[dict]] = {}
+            for item in graph["qualifies"]:
+                qualifications.setdefault(item["clause"], []).append(item)
+            for relation in graph["relations"]:
+                clause = clauses[relation["clause"]]
+                kinds = {
+                    modifiers[item["modifier"]]["kind"]
+                    for item in qualifications.get(clause["id"], [])
+                }
+                # Mandatory wins conservatively if the graph contains conflicting qualifiers.
+                requirement = "mandatory" if "mandatory" in kinds else "flexible"
+                contract = result["contract"]
+                contract["unsupported_conditions"].append({
+                    "original_text": relation["evidence"],
+                    "reason": f"Relación '{relation['predicate']}' comprendida, pero no soportada por REC",
+                    "intent": clause["intent"],
+                    "requirement": requirement,
+                })
+            validation = validate_preferences(result["contract"])
+            result["validation"] = validation
+            result["status"] = ("needs_clarification" if result["status"] == "needs_clarification"
+                                 else validation["status"])
+            result["errors"] = validation["errors"]
+            result["warnings"] = result["warnings"] + [
+                warning for warning in validation["warnings"] if warning not in result["warnings"]
+            ]
         result["generic_graph"] = graph
         return result

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "original_query": "Quiero playas cálidas chidas",
   "preferences": [
     {
@@ -23,6 +23,7 @@
   ],
   "locations": [],
   "excluded_destinations": [],
+  "unsupported_conditions": [],
   "unresolved": [
     {"original_text": "chidas", "reason": "Expresión subjetiva; no se asignó un atributo"}
   ]

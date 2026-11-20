@@ -15,7 +15,7 @@ from pipeline.preprocessing.documents.town_map import (
 )
 
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "2.0"
 
 def validate_preferences(payload: str | dict[str, Any]) -> dict[str, Any]:
     """Devuelve status=ready/needs_clarification/invalid y datos seguros.
@@ -40,6 +40,7 @@ def validate_preferences(payload: str | dict[str, Any]) -> dict[str, Any]:
         "locations": list,
         "excluded_destinations": list,
         "unresolved": list,
+        "unsupported_conditions": list,
     }
     for key, expected_type in required.items():
         if key not in payload or not isinstance(payload[key], expected_type):
@@ -57,6 +58,7 @@ def validate_preferences(payload: str | dict[str, Any]) -> dict[str, Any]:
     allowed = {c["feature_id"] for c in ontology.list_concepts()}
     validated: list[dict[str, Any]] = []
     unresolved: list[dict[str, str]] = []
+    unsupported_conditions: list[dict[str, str]] = []
     seen_ids: set[str] = set()
     seen_preferences: dict[tuple[str, str], dict[str, Any]] = {}
     contradictions: set[str] = set()
@@ -148,12 +150,33 @@ def validate_preferences(payload: str | dict[str, Any]) -> dict[str, Any]:
         if check_text(item.get("original_text"), f"{path}.original_text"):
             unresolved.append({"original_text": item["original_text"], "reason": item["reason"]})
 
+    for index, item in enumerate(payload["unsupported_conditions"]):
+        path = f"unsupported_conditions[{index}]"
+        fields = {"original_text", "reason", "intent", "requirement"}
+        if not isinstance(item, dict) or fields - item.keys():
+            errors.append(f"{path}: requiere original_text, reason, intent y requirement")
+            continue
+        valid_text = check_text(item["original_text"], f"{path}.original_text")
+        if not isinstance(item["reason"], str) or not item["reason"].strip():
+            errors.append(f"{path}.reason: debe ser texto no vacío")
+        if item["intent"] not in ("want", "avoid", "exclude"):
+            errors.append(f"{path}.intent: debe ser want, avoid o exclude")
+        if item["requirement"] not in ("mandatory", "flexible"):
+            errors.append(f"{path}.requirement: debe ser mandatory o flexible")
+        if (valid_text and isinstance(item["reason"], str) and item["reason"].strip()
+                and item["intent"] in ("want", "avoid", "exclude")
+                and item["requirement"] in ("mandatory", "flexible")):
+            unsupported_conditions.append({key: item[key] for key in fields})
+
     if errors:
         return _invalid(*errors)
     if contradictions:
         warnings.append("Preferencias contradictorias: " + ", ".join(sorted(contradictions)))
     has_signal = bool(validated or payload["locations"] or payload["excluded_destinations"])
-    status = "needs_clarification" if contradictions or not has_signal else "ready"
+    mandatory_unsupported = any(x["requirement"] == "mandatory" for x in unsupported_conditions)
+    status = "needs_clarification" if contradictions or mandatory_unsupported or not has_signal else "ready"
+    if unsupported_conditions:
+        warnings.append("Hay condiciones comprendidas que REC no puede puntuar ni garantizar.")
     if not has_signal:
         warnings.append("No hay preferencias reconocidas ni filtros suficientes")
     return {
@@ -164,6 +187,7 @@ def validate_preferences(payload: str | dict[str, Any]) -> dict[str, Any]:
         "locations": deepcopy(payload["locations"]),
         "excluded_destinations": deepcopy(payload["excluded_destinations"]),
         "unresolved": unresolved,
+        "unsupported_conditions": unsupported_conditions,
         "original_query": query,
         "schema_version": SCHEMA_VERSION,
     }
@@ -172,4 +196,5 @@ def validate_preferences(payload: str | dict[str, Any]) -> dict[str, Any]:
 def _invalid(*errors: str) -> dict[str, Any]:
     # Fallo cerrado: jamás entregar candidatos puntuables si el contrato es inválido.
     return {"status": "invalid", "errors": list(errors), "warnings": [],
-            "preferences": [], "locations": [], "excluded_destinations": [], "unresolved": []}
+            "preferences": [], "locations": [], "excluded_destinations": [], "unresolved": [],
+            "unsupported_conditions": []}

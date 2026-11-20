@@ -154,7 +154,11 @@ def _run_stack_query(query):
                 print(f"  ⚠ '{item.get('original_text', '')}' — {item.get('reason', '')}")
             print("Se procesarán las preferencias que sí se entendieron.")
 
-    if not contract.get("preferences"):
+    unsupported = contract.get("unsupported_conditions", [])
+    for item in unsupported:
+        print(f"⚠ No se puede garantizar esta condición: '{item.get('original_text', '')}'")
+
+    if not contract.get("preferences") and not unsupported:
         print("Ninguna preferencia se pudo mapear a la ontología, usando búsqueda vectorial directa...")
         _run_fallback_query(query)
         return

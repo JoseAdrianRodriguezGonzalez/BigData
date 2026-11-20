@@ -72,6 +72,7 @@ class RecommendationEngine:
                 "status": validated["status"],
                 "errors": validated.get("errors", []),
                 "warnings": validated.get("warnings", []),
+                "unsupported_conditions": validated.get("unsupported_conditions", []),
                 "top": [], "bottom": [], "scores": [],
                 "original_query": validated.get("original_query"),
             }
@@ -101,6 +102,7 @@ class RecommendationEngine:
             "top": ranked["top"],
             "bottom": ranked["bottom"],
             "warnings": validated.get("warnings", []) + ranked["warnings"],
+            "unsupported_conditions": validated.get("unsupported_conditions", []),
             "metadata": {"weights": asdict(self.weights), "destination_count": len(destinations)},
         }
 
