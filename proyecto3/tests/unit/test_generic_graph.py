@@ -1,4 +1,9 @@
+import json
+
 from backend.interpretation.generic_graph import validate_generic_graph
+from backend.interpretation.normalizer import PreferenceNormalizer
+from backend.interpretation.prompts import generic_graph_examples
+from backend.interpretation.service import InterpretationService
 from backend.interpretation.text import locate_span
 
 
@@ -46,3 +51,47 @@ def test_literal_spans_allow_whitespace_and_unicode_canonical_equivalence():
     cold = locate_span(query, "clima frío")
     assert query[span["start"]:span["end"]] == "playas calidas  chidas"
     assert query[cold["start"]:cold["end"]] == "clima fri\u0301o"
+
+
+def test_generic_prompt_examples_are_valid_without_using_ontology_terms():
+    for query, graph in generic_graph_examples():
+        assert validate_generic_graph(graph, query)["valid"]
+
+
+def test_generic_relation_is_preserved_as_unresolved_for_rec():
+    result = PreferenceNormalizer().normalize_generic_graph(
+        "Quiero piramide arriba del cerro", _pyramid_graph()
+    )
+    assert result["contract"]["preferences"] == []
+    assert result["contract"]["unresolved"] == [{
+        "original_text": "Quiero piramide arriba del cerro",
+        "reason": "Relación preposicional conservada; REC-01 no la puede puntuar",
+    }]
+    assert result["generic_graph"]["relations"][0]["predicate"] == "arriba del"
+
+
+def test_generic_graph_maps_independent_concepts_without_changing_v1():
+    graph = {
+        "clauses": [{"id": "c1", "intent": "want", "target": "n1", "evidence": "Quiero playa"}],
+        "nodes": [{"id": "n1", "kind": "concept", "text": "playa", "occurrence": 0, "evidence": "playa"}],
+        "relations": [], "modifiers": [], "qualifies": [],
+    }
+    result = PreferenceNormalizer().normalize_generic_graph("Quiero playa", graph)
+    assert result["status"] == "ready"
+    assert result["contract"]["preferences"][0]["attribute"] == "playa"
+
+
+class _Client:
+    def __init__(self, graph):
+        self.graph = graph
+
+    def generate(self, *_):
+        return {"raw_body": json.dumps({"message": {"content": json.dumps(self.graph)}})}
+
+
+def test_service_accepts_v3_and_returns_the_generic_graph():
+    result = InterpretationService(client=_Client(_pyramid_graph()), max_attempts=1, graph_version="v3").interpret(
+        "Quiero piramide arriba del cerro"
+    )
+    assert result["status"] == "needs_clarification"
+    assert result["generic_graph"]["relations"][0]["arguments"] == ["n1", "n2"]

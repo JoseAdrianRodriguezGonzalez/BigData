@@ -296,3 +296,67 @@ def build_minimal_messages(query: str) -> list[dict[str, str]]:
     for text, result in examples:
         messages.extend([{"role": "user", "content": json.dumps({"original_query": text, "comparison_key": comparison_key(text)}, ensure_ascii=False)}, {"role": "assistant", "content": json.dumps(result, ensure_ascii=False)}])
     return messages + [{"role": "user", "content": json.dumps({"original_query": query, "comparison_key": comparison_key(query)}, ensure_ascii=False)}]
+
+
+GENERIC_GRAPH_SYSTEM_PROMPT = """Extrae un grafo V3 de una consulta turística en español.
+Devuelve SOLO JSON con clauses, nodes, relations, modifiers y qualifies. Copia cada texto,
+
+Una clause expresa una petición: intent (want, avoid o exclude) y target. Los nodes son
+concept, entity, location o unresolved. Una relation conserva una preposición o locución
+literal con predicate y arguments: el primer argumento es el target de su clause; los demás
+son sus referentes. arguments puede tener más de dos elementos: "entre bosque y río" tiene
+tres. No crees nodos para preposiciones.
+
+Conserva relaciones como "en", "cerca de", "arriba de", "entre", "frente a", "desde" o
+"hasta" sin sustituirlas por otra relación. Si no puedes extraer una relación con evidencia
+literal, conserva la frase como unresolved. Una consulta no vacía nunca puede devolver nodes
+vacío. Las señales mandatory, flexible y priority se enlazan con qualifies a una clause."""
+
+
+def generic_graph_examples():
+    def node(identifier, kind, text, evidence=None):
+        return {"id": identifier, "kind": kind, "text": text, "occurrence": 0,
+                "evidence": evidence or text}
+    return [
+        ("Quiero piramide arriba del cerro", {
+            "clauses": [{"id": "c1", "intent": "want", "target": "n1", "evidence": "Quiero piramide arriba del cerro"}],
+            "nodes": [node("n1", "concept", "piramide"), node("n2", "entity", "cerro")],
+            "relations": [{"id": "r1", "clause": "c1", "predicate": "arriba del", "predicate_occurrence": 0,
+                           "arguments": ["n1", "n2"], "evidence": "piramide arriba del cerro"}],
+            "modifiers": [], "qualifies": [],
+        }),
+        ("Busco hostal entre bosque y rio", {
+            "clauses": [{"id": "c1", "intent": "want", "target": "n1", "evidence": "Busco hostal entre bosque y rio"}],
+            "nodes": [node("n1", "concept", "hostal"), node("n2", "entity", "bosque"), node("n3", "entity", "rio")],
+            "relations": [{"id": "r1", "clause": "c1", "predicate": "entre", "predicate_occurrence": 0,
+                           "arguments": ["n1", "n2", "n3"], "evidence": "hostal entre bosque y rio"}],
+            "modifiers": [], "qualifies": [],
+        }),
+        ("Quiero playas calidas chidas", {
+            "clauses": [{"id": "c1", "intent": "want", "target": "n1", "evidence": "Quiero playas calidas chidas"}],
+            "nodes": [node("n1", "concept", "playas"), node("n2", "unresolved", "chidas")],
+            "relations": [], "modifiers": [], "qualifies": [],
+        }),
+    ]
+
+
+def build_generic_graph_messages(query: str) -> list[dict[str, str]]:
+    from backend.interpretation.text import comparison_key
+    def user(text):
+        return {"role": "user", "content": json.dumps({"original_query": text,
+                "comparison_key": comparison_key(text)}, ensure_ascii=False)}
+    messages = [{"role": "system", "content": GENERIC_GRAPH_SYSTEM_PROMPT}]
+    for text, graph in generic_graph_examples():
+        messages.extend([user(text), {"role": "assistant", "content": json.dumps(graph, ensure_ascii=False)}])
+    return messages + [user(query)]
+
+
+def build_generic_graph_repair_messages(query: str, graph: dict, errors: list[dict]) -> list[dict[str, str]]:
+    return [
+        {"role": "system", "content": """Corrige un grafo V3 y devuelve SOLO JSON con clauses, nodes,
+relations, modifiers y qualifies. Conserva texto y preposiciones literales de original_query.
+No vacíes nodes para reparar un error. Si una relación no puede estructurarse literalmente,
+usa un nodo unresolved con la frase original."""},
+        {"role": "user", "content": json.dumps({"original_query": query,
+            "candidate_graph": graph, "validation_errors": errors}, ensure_ascii=False)},
+    ]

@@ -6,11 +6,12 @@ import urllib.error
 import urllib.request
 
 from backend.interpretation.normalizer import PreferenceNormalizer
-from backend.interpretation.prompts import build_clause_graph_messages, build_graph_messages, build_graph_repair_messages, build_minimal_messages, build_scoped_graph_messages
+from backend.interpretation.prompts import build_clause_graph_messages, build_generic_graph_messages, build_generic_graph_repair_messages, build_graph_messages, build_graph_repair_messages, build_minimal_messages, build_scoped_graph_messages
 from backend.interpretation.query_graph import GRAPH_SCHEMA, validate_graph
 from backend.interpretation.clause_graph import CLAUSE_GRAPH_SCHEMA, validate_clause_graph
 from backend.interpretation.scoped_graph import SCOPED_GRAPH_SCHEMA, validate_scoped_graph
 from backend.interpretation.minimal import MINIMAL_SCHEMA, validate_minimal
+from backend.interpretation.generic_graph import GENERIC_GRAPH_SCHEMA, validate_generic_graph
 
 
 class InferenceFailure(Exception):
@@ -53,8 +54,8 @@ class InterpretationService:
     def __init__(self, client=None, normalizer=None, max_attempts=2, graph_version="v1"):
         if type(max_attempts) is not int or max_attempts not in (1, 2):
             raise ValueError("Se permite un intento y, como máximo, un reintento")
-        if graph_version not in {"v0", "v1", "v1.1", "v2"}:
-            raise ValueError("graph_version debe ser v0, v1, v1.1 o v2")
+        if graph_version not in {"v0", "v1", "v1.1", "v2", "v3"}:
+            raise ValueError("graph_version debe ser v0, v1, v1.1, v2 o v3")
         self.client = client or OllamaClient()
         self.normalizer = normalizer or PreferenceNormalizer()
         self.max_attempts = max_attempts
@@ -69,9 +70,30 @@ class InterpretationService:
         for index in range(1, self.max_attempts + 1):
             retryable, graph, normalized = True, None, None
             try:
-                repairing = self.graph_version == "v1" and repair is not None
-                messages = build_graph_repair_messages(query, repair["graph"], repair["errors"]) if repairing else (build_clause_graph_messages(query) if self.graph_version == "v2" else (build_scoped_graph_messages(query) if self.graph_version == "v1.1" else (build_minimal_messages(query) if self.graph_version == "v0" else build_graph_messages(query))))
-                schema = CLAUSE_GRAPH_SCHEMA if self.graph_version == "v2" else (SCOPED_GRAPH_SCHEMA if self.graph_version == "v1.1" else (MINIMAL_SCHEMA if self.graph_version == "v0" else GRAPH_SCHEMA))
+                repairing = self.graph_version in {"v1", "v3"} and repair is not None
+                if repairing:
+                    messages = (build_generic_graph_repair_messages(query, repair["graph"], repair["errors"])
+                                if self.graph_version == "v3" else build_graph_repair_messages(query, repair["graph"], repair["errors"]))
+                elif self.graph_version == "v3":
+                    messages = build_generic_graph_messages(query)
+                elif self.graph_version == "v2":
+                    messages = build_clause_graph_messages(query)
+                elif self.graph_version == "v1.1":
+                    messages = build_scoped_graph_messages(query)
+                elif self.graph_version == "v0":
+                    messages = build_minimal_messages(query)
+                else:
+                    messages = build_graph_messages(query)
+                if self.graph_version == "v3":
+                    schema = GENERIC_GRAPH_SCHEMA
+                elif self.graph_version == "v2":
+                    schema = CLAUSE_GRAPH_SCHEMA
+                elif self.graph_version == "v1.1":
+                    schema = SCOPED_GRAPH_SCHEMA
+                elif self.graph_version == "v0":
+                    schema = MINIMAL_SCHEMA
+                else:
+                    schema = GRAPH_SCHEMA
                 attempt = self.client.generate(messages, schema)
                 try:
                     response = json.loads(attempt["raw_body"])
@@ -98,11 +120,11 @@ class InterpretationService:
                         except ValueError:
                             errors = [{"dimension": "parse", "message": "Contenido no es JSON válido"}]
                         else:
-                            checked = validate_clause_graph(graph, query) if self.graph_version == "v2" else (validate_scoped_graph(graph, query) if self.graph_version == "v1.1" else (validate_minimal(graph, query) if self.graph_version == "v0" else validate_graph(graph, query)))
+                            checked = validate_generic_graph(graph, query) if self.graph_version == "v3" else (validate_clause_graph(graph, query) if self.graph_version == "v2" else (validate_scoped_graph(graph, query) if self.graph_version == "v1.1" else (validate_minimal(graph, query) if self.graph_version == "v0" else validate_graph(graph, query))))
                             errors = checked["errors"]
                             if not errors:
                                 try:
-                                    normalized = self.normalizer.normalize_clause_graph(query, graph) if self.graph_version == "v2" else (self.normalizer.normalize_scoped_graph(query, graph) if self.graph_version == "v1.1" else (self.normalizer.normalize_minimal(query, graph) if self.graph_version == "v0" else self.normalizer.normalize(query, graph)))
+                                    normalized = self.normalizer.normalize_generic_graph(query, graph) if self.graph_version == "v3" else (self.normalizer.normalize_clause_graph(query, graph) if self.graph_version == "v2" else (self.normalizer.normalize_scoped_graph(query, graph) if self.graph_version == "v1.1" else (self.normalizer.normalize_minimal(query, graph) if self.graph_version == "v0" else self.normalizer.normalize(query, graph))))
                                 except (OSError, ValueError) as exc:
                                     errors = [{"dimension": "normalization", "message": str(exc)}]
                                     retryable = False
@@ -112,7 +134,7 @@ class InterpretationService:
             except InferenceFailure as exc:
                 attempt, retryable = exc.record, exc.retryable
                 errors = [{"dimension": "transport", "message": str(exc)}]
-            attempt.update(index=index, attempt_type="repair" if self.graph_version == "v1" and repair is not None else "initial", graph=graph, errors=errors, normalized=normalized)
+            attempt.update(index=index, attempt_type="repair" if self.graph_version in {"v1", "v3"} and repair is not None else "initial", graph=graph, errors=errors, normalized=normalized)
             if attempt["attempt_type"] == "repair":
                 attempt["repair_of"] = repair["index"]
             # El callback debe persistir antes de reintentar. Un error al persistir
@@ -124,7 +146,7 @@ class InterpretationService:
                 return {**normalized, "attempts": attempts, "graph": graph}
             if not retryable:
                 break
-            if self.graph_version == "v1" and isinstance(graph, dict):
+            if self.graph_version in {"v1", "v3"} and isinstance(graph, dict):
                 repair = {"index": index, "graph": graph, "errors": errors}
         return {"status": "invalid", "contract": None, "graph": None, "attempts": attempts,
                 "errors": attempts[-1]["errors"], "warnings": ["No se obtuvo interpretación válida; no se entregan preferencias puntuables"]}
