@@ -48,7 +48,7 @@ class RagPipeline:
 
         if limited["status"] != "ready":
             return {
-                "schema_version": "1.0",
+                "schema_version": "2.0",
                 "status": limited["status"],
                 "original_query": limited["original_query"],
                 "warnings": limited["warnings"],
@@ -72,7 +72,7 @@ class RagPipeline:
 
         status = "partial" if any(item["context_status"] != "ready" for item in destinations) else "ready"
         return {
-            "schema_version": "1.0",
+            "schema_version": "2.0",
             "status": status,
             "original_query": limited["original_query"],
             "warnings": limited["warnings"],
@@ -82,7 +82,7 @@ class RagPipeline:
 
 def _invalid(original_query: Any, code: str, _detail: str) -> dict[str, Any]:
     return {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "status": "invalid",
         "original_query": original_query if isinstance(original_query, str) else None,
         "warnings": [],

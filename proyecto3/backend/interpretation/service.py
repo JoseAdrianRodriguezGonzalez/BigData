@@ -43,7 +43,7 @@ class InferenceFailure(Exception):
 
 
 class OllamaClient:
-    def __init__(self, url="http://localhost:11434/api/chat", model="qwen3-travel-style-Q4_K_M.gguf:latest",
+    def __init__(self, url="http://localhost:11434/api/chat", model="qwen2.5:1.5b",
                  timeout=120, max_tokens=1536, think=None):
         if timeout <= 0 or max_tokens < 1:
             raise ValueError("timeout y max_tokens deben ser positivos")
@@ -135,6 +135,13 @@ class InterpretationService:
                 else:
                     schema = GRAPH_SCHEMA
                 attempt = self.client.generate(messages, schema)
+                
+                print("\n" + "=" * 70)
+                print(f"CONSULTA: {query}")
+                print(f"MODELO: {self.client.model}")
+                print(f"VERSIÓN DEL GRAFO: {self.graph_version}")
+                print(f"INTENTO: {index} ({attempt_type})")
+                print("=" * 70)
                 try:
                     response = json.loads(attempt["raw_body"])
                 except (ValueError, TypeError):
@@ -203,8 +210,12 @@ class InterpretationService:
         return {"status": "invalid", "contract": None, "graph": None, "attempts": attempts,
                 "errors": attempts[-1]["errors"], "warnings": ["No se obtuvo interpretación válida; no se entregan preferencias puntuables"]}
 
+    
+
     def _interpret_v3_minimal(self, query, *, record_attempt=None):
-        """Flujo V3 de dos tareas: claims/signals y relations, con materialización determinista en Python."""
+        """Flujo V3 de dos tareas: claims/signals y relations,
+        con materialización determinista en Python.
+        """
         attempts = []
 
         def record(attempt):
@@ -217,152 +228,450 @@ class InterpretationService:
         claim_data = None
         claim_graph = None
         claim_nodes = None
+        repair_claim = None
+
         for index in range(1, self.max_attempts + 1):
             repairing = claim_attempt is not None
             attempt_type = "claims_repair" if repairing else "claims_initial"
+
             if repairing:
-                messages = build_v3_claim_repair_messages(query, repair_claim["candidate"], repair_claim["errors"])
+                messages = build_v3_claim_repair_messages(
+                    query,
+                    repair_claim["candidate"],
+                    repair_claim["errors"],
+                )
             else:
                 messages = build_v3_claim_messages(query)
+
             attempt = self.client.generate(messages, CLAIMS_SCHEMA)
+
+            # Parsear la respuesta HTTP de Ollama.
             try:
                 response = json.loads(attempt["raw_body"])
-            except (ValueError, TypeError):
-                errors = [{"dimension": "parse", "message": "Contenido no es JSON válido"}]
-                attempt.update(index=index, attempt_type=attempt_type, graph=None,
-                               errors=errors, normalized=None, intent=response if isinstance(response, dict) else None)
+
+            except (ValueError, TypeError, KeyError):
+                errors = [
+                    {
+                        "dimension": "parse",
+                        "message": "La respuesta HTTP no contiene JSON válido",
+                    }
+                ]
+
+                raw_body = attempt.get("raw_body", "")
+
+                attempt.update(
+                    index=index,
+                    attempt_type=attempt_type,
+                    graph=None,
+                    errors=errors,
+                    normalized=None,
+                    intent=None,
+                )
+
                 record(attempt)
-                repair_claim = {"index": index, "candidate": response if isinstance(response, dict) else attempt["raw_body"], "errors": errors}
+
+                repair_claim = {
+                    "index": index,
+                    "candidate": raw_body,
+                    "errors": errors,
+                }
+
                 claim_attempt = attempt
                 continue
+
             attempt["response"] = response
-            message = response.get("message") if isinstance(response, dict) else None
-            content = message.get("content") if isinstance(message, dict) else None
-            if (not isinstance(content, str) or not content.strip()) and isinstance(message, dict):
-                thinking = message.get("thinking")
-                if isinstance(thinking, str) and thinking.strip():
-                    content = thinking
-                    attempt["content_source"] = "thinking"
+
+            # Extraer exclusivamente message.content.
+            message = (
+                response.get("message")
+                if isinstance(response, dict)
+                else None
+            )
+
+            content = (
+                message.get("content")
+                if isinstance(message, dict)
+                else None
+            )
+
+            # Validar el contenido generado.
             if not isinstance(content, str):
-                errors = [{"dimension": "protocol", "message": "Falta message.content textual"}]
+                errors = [
+                    {
+                        "dimension": "protocol",
+                        "message": "Falta message.content textual",
+                    }
+                ]
+
+                candidate = response
+
             elif not content.strip():
-                errors = [{"dimension": "empty", "message": "Respuesta del modelo vacía"}]
+                errors = [
+                    {
+                        "dimension": "empty",
+                        "message": "Respuesta del modelo vacía",
+                    }
+                ]
+
+                candidate = response
+
             else:
+                # Parsear el JSON generado por el modelo.
                 try:
                     data = json.loads(content)
+
                 except ValueError:
-                    errors = [{"dimension": "parse", "message": "Contenido no es JSON válido"}]
-                    attempt.update(index=index, attempt_type=attempt_type, graph=None,
-                                   errors=errors, normalized=None, intent=data if isinstance(data, dict) else None)
+                    errors = [
+                        {
+                            "dimension": "parse",
+                            "message": "Contenido de message.content no es JSON válido",
+                        }
+                    ]
+
+                    attempt.update(
+                        index=index,
+                        attempt_type=attempt_type,
+                        graph=None,
+                        errors=errors,
+                        normalized=None,
+                        intent=None,
+                    )
+
                     record(attempt)
-                    repair_claim = {"index": index, "candidate": content, "errors": errors}
+
+                    repair_claim = {
+                        "index": index,
+                        "candidate": content,
+                        "errors": errors,
+                    }
+
                     claim_attempt = attempt
                     continue
+
+                # Materializar claims y signals.
                 claim_data = data
-                claim_graph, claim_nodes = materialize_v3_claims(
-                    data.get("claims", []), data.get("signals", []), query)
-                errors = [] if claim_graph is not None else claim_nodes  # type: ignore[assignment]
+
+                if not isinstance(data, dict):
+                    errors = [
+                        {
+                            "dimension": "protocol",
+                            "message": "La respuesta debe ser un objeto JSON",
+                        }
+                    ]
+
+                    claim_graph = None
+                    claim_nodes = None
+
+                else:
+                    claim_graph, claim_nodes = materialize_v3_claims(
+                        data.get("claims", []),
+                        data.get("signals", []),
+                        query,
+                    )
+
+                    errors = (
+                        []
+                        if claim_graph is not None
+                        else claim_nodes
+                    )
+
                 if not errors:
-                    attempt.update(index=index, attempt_type=attempt_type, graph=claim_graph,
-                                   errors=[], normalized=None, intent=data)
+                    attempt.update(
+                        index=index,
+                        attempt_type=attempt_type,
+                        graph=claim_graph,
+                        errors=[],
+                        normalized=None,
+                        intent=data,
+                    )
+
                     record(attempt)
                     claim_attempt = attempt
                     break
-                attempt.update(index=index, attempt_type=attempt_type, graph=claim_graph,
-                               errors=errors, normalized=None, intent=data)
+
+                attempt.update(
+                    index=index,
+                    attempt_type=attempt_type,
+                    graph=claim_graph,
+                    errors=errors,
+                    normalized=None,
+                    intent=data,
+                )
+
                 record(attempt)
-                repair_claim = {"index": index, "candidate": data, "errors": errors}
+
+                repair_claim = {
+                    "index": index,
+                    "candidate": data,
+                    "errors": errors,
+                }
+
                 claim_attempt = attempt
 
         if claim_graph is None:
-            return {"status": "invalid", "contract": None, "graph": None, "attempts": attempts,
-                    "errors": attempts[-1]["errors"],
-                    "warnings": ["No se obtuvieron claims válidos; no se entregan preferencias puntuables"]}
+            return {
+                "status": "invalid",
+                "contract": None,
+                "graph": None,
+                "attempts": attempts,
+                "errors": attempts[-1]["errors"],
+                "warnings": [
+                    "No se obtuvieron claims válidos; "
+                    "no se entregan preferencias puntuables"
+                ],
+            }
 
         # --- Tarea B: relations ---
         relation_attempt = None
         relation_data = None
         final_graph = None
+        repair_rel = None
+
         for index in range(1, self.max_attempts + 1):
             repairing = relation_attempt is not None
             attempt_type = "relations_repair" if repairing else "relations_initial"
+
             if repairing:
-                messages = build_v3_relation_repair_messages(query, repair_rel["candidate"], repair_rel["errors"])
+                messages = build_v3_relation_repair_messages(
+                    query,
+                    repair_rel["candidate"],
+                    repair_rel["errors"],
+                )
             else:
-                messages = build_v3_relation_messages(query, claim_data.get("claims", []) if claim_data else [])
+                messages = build_v3_relation_messages(
+                    query,
+                    claim_data.get("claims", []) if claim_data else [],
+                )
+
             attempt = self.client.generate(messages, RELATIONS_SCHEMA)
+
+            # Parsear la respuesta HTTP de Ollama.
             try:
                 response = json.loads(attempt["raw_body"])
-            except (ValueError, TypeError):
-                errors = [{"dimension": "parse", "message": "Contenido no es JSON válido"}]
-                attempt.update(index=index, attempt_type=attempt_type, graph=claim_graph,
-                               errors=errors, normalized=None, intent=response if isinstance(response, dict) else None)
+
+            except (ValueError, TypeError, KeyError):
+                errors = [
+                    {
+                        "dimension": "parse",
+                        "message": "La respuesta HTTP no contiene JSON válido",
+                    }
+                ]
+
+                raw_body = attempt.get("raw_body", "")
+
+                attempt.update(
+                    index=index,
+                    attempt_type=attempt_type,
+                    graph=claim_graph,
+                    errors=errors,
+                    normalized=None,
+                    intent=None,
+                )
+
                 record(attempt)
-                repair_rel = {"index": index, "candidate": response if isinstance(response, dict) else attempt["raw_body"], "errors": errors}
+
+                repair_rel = {
+                    "index": index,
+                    "candidate": raw_body,
+                    "errors": errors,
+                }
+
                 relation_attempt = attempt
                 continue
+
             attempt["response"] = response
-            message = response.get("message") if isinstance(response, dict) else None
-            content = message.get("content") if isinstance(message, dict) else None
-            if (not isinstance(content, str) or not content.strip()) and isinstance(message, dict):
-                thinking = message.get("thinking")
-                if isinstance(thinking, str) and thinking.strip():
-                    content = thinking
-                    attempt["content_source"] = "thinking"
+
+            # Extraer exclusivamente message.content.
+            message = (
+                response.get("message")
+                if isinstance(response, dict)
+                else None
+            )
+
+            content = (
+                message.get("content")
+                if isinstance(message, dict)
+                else None
+            )
+
+            # Validar el contenido generado.
             if not isinstance(content, str):
-                errors = [{"dimension": "protocol", "message": "Falta message.content textual"}]
+                errors = [
+                    {
+                        "dimension": "protocol",
+                        "message": "Falta message.content textual",
+                    }
+                ]
+
+                candidate = response
+
             elif not content.strip():
-                errors = [{"dimension": "empty", "message": "Respuesta del modelo vacía"}]
+                errors = [
+                    {
+                        "dimension": "empty",
+                        "message": "Respuesta del modelo vacía",
+                    }
+                ]
+
+                candidate = response
+
             else:
+                # Parsear el JSON generado por el modelo.
                 try:
                     data = json.loads(content)
+
                 except ValueError:
-                    errors = [{"dimension": "parse", "message": "Contenido no es JSON válido"}]
-                    attempt.update(index=index, attempt_type=attempt_type, graph=claim_graph,
-                                   errors=errors, normalized=None, intent=data if isinstance(data, dict) else None)
+                    errors = [
+                        {
+                            "dimension": "parse",
+                            "message": "Contenido de message.content no es JSON válido",
+                        }
+                    ]
+
+                    attempt.update(
+                        index=index,
+                        attempt_type=attempt_type,
+                        graph=claim_graph,
+                        errors=errors,
+                        normalized=None,
+                        intent=None,
+                    )
+
                     record(attempt)
-                    repair_rel = {"index": index, "candidate": content, "errors": errors}
+
+                    repair_rel = {
+                        "index": index,
+                        "candidate": content,
+                        "errors": errors,
+                    }
+
                     relation_attempt = attempt
                     continue
+
+                # Materializar relaciones.
                 relation_data = data
-                final_graph, rel_errors = materialize_v3_relations(claim_graph, data.get("relations", []), query, claim_nodes)
-                errors = rel_errors
+
+                if not isinstance(data, dict):
+                    errors = [
+                        {
+                            "dimension": "protocol",
+                            "message": "La respuesta debe ser un objeto JSON",
+                        }
+                    ]
+
+                    final_graph = None
+
+                else:
+                    final_graph, rel_errors = materialize_v3_relations(
+                        claim_graph,
+                        data.get("relations", []),
+                        query,
+                        claim_nodes,
+                    )
+
+                    errors = rel_errors
+
                 if not errors:
-                    attempt.update(index=index, attempt_type=attempt_type, graph=final_graph,
-                                   errors=[], normalized=None, intent=data)
+                    attempt.update(
+                        index=index,
+                        attempt_type=attempt_type,
+                        graph=final_graph,
+                        errors=[],
+                        normalized=None,
+                        intent=data,
+                    )
+
                     record(attempt)
                     relation_attempt = attempt
                     break
-                attempt.update(index=index, attempt_type=attempt_type, graph=final_graph,
-                               errors=errors, normalized=None, intent=data)
+
+                attempt.update(
+                    index=index,
+                    attempt_type=attempt_type,
+                    graph=final_graph,
+                    errors=errors,
+                    normalized=None,
+                    intent=data,
+                )
+
                 record(attempt)
-                repair_rel = {"index": index, "candidate": data, "errors": errors}
+
+                repair_rel = {
+                    "index": index,
+                    "candidate": data,
+                    "errors": errors,
+                }
+
                 relation_attempt = attempt
 
         if final_graph is None:
-            return {"status": "invalid", "contract": None, "graph": claim_graph, "attempts": attempts,
-                    "errors": attempts[-1]["errors"],
-                    "warnings": ["No se obtuvieron relaciones válidas; no se entregan preferencias puntuables"]}
+            return {
+                "status": "invalid",
+                "contract": None,
+                "graph": claim_graph,
+                "attempts": attempts,
+                "errors": attempts[-1]["errors"],
+                "warnings": [
+                    "No se obtuvieron relaciones válidas; "
+                    "no se entregan preferencias puntuables"
+                ],
+            }
 
         # --- Validación V3 canónica ---
         checked = validate_generic_graph(final_graph, query)
         errors = checked["errors"]
         normalized = None
+
         if not errors:
             try:
-                normalized = self.normalizer.normalize_generic_graph(query, final_graph)
+                normalized = self.normalizer.normalize_generic_graph(
+                    query,
+                    final_graph,
+                )
+
             except (OSError, ValueError) as exc:
-                errors = [{"dimension": "normalization", "message": str(exc)}]
+                errors = [
+                    {
+                        "dimension": "normalization",
+                        "message": str(exc),
+                    }
+                ]
+
             if normalized is not None and normalized["status"] == "invalid":
-                errors = [{"dimension": "contract", "message": str(normalized["errors"])}]
+                errors = [
+                    {
+                        "dimension": "contract",
+                        "message": str(normalized["errors"]),
+                    }
+                ]
 
         if errors:
-            attempt = {"index": len(attempts) + 1, "attempt_type": "validation",
-                       "graph": final_graph, "errors": errors, "normalized": normalized,
-                       "intent": relation_data}
-            record(attempt)
-            return {"status": "invalid", "contract": None, "graph": final_graph, "attempts": attempts,
-                    "errors": errors,
-                    "warnings": ["No se obtuvo interpretación válida; no se entregan preferencias puntuables"]}
+            attempt = {
+                "index": len(attempts) + 1,
+                "attempt_type": "validation",
+                "graph": final_graph,
+                "errors": errors,
+                "normalized": normalized,
+                "intent": relation_data,
+            }
 
-        return {**normalized, "attempts": attempts, "graph": final_graph}
+            record(attempt)
+
+            return {
+                "status": "invalid",
+                "contract": None,
+                "graph": final_graph,
+                "attempts": attempts,
+                "errors": errors,
+                "warnings": [
+                    "No se obtuvo interpretación válida; "
+                    "no se entregan preferencias puntuables"
+                ],
+            }
+
+        return {
+            **normalized,
+            "attempts": attempts,
+            "graph": final_graph,
+        }
+
