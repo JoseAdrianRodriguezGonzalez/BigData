@@ -36,6 +36,7 @@ env/
 Thumbs.db
 borrar/
 experiments/llm01_outputs/
+experiments/llm02_generic_graph_outputs/
 experiments/rag04_outputs/
 __pycache__/
 
