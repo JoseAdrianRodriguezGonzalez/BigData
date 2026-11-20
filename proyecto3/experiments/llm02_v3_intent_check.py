@@ -18,6 +18,7 @@ from experiments.llm02_v3_intent_cases import compare_intent_case, load_intent_c
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--suite", choices=("help", "reserved"), default="reserved")
+    parser.add_argument("--mode", choices=("minimal", "direct"), default="minimal")
     parser.add_argument("--model", default="hf.co/Lepopardo/qwen3-travel-style:Q4_K_M")
     parser.add_argument("--url", default="http://localhost:11434/api/chat")
     parser.add_argument("--attempts", type=int, choices=(1, 2), default=2)
@@ -29,7 +30,8 @@ def main() -> int:
     directory = args.output_dir / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
     directory.mkdir(parents=True, exist_ok=False)
     service = InterpretationService(OllamaClient(url=args.url, model=args.model, think=args.think),
-                                    max_attempts=args.attempts, graph_version="v3")
+                                    max_attempts=args.attempts,
+                                    graph_version="v3-minimal" if args.mode == "minimal" else "v3")
     records, dimensions = [], Counter()
     for index, case in enumerate(cases, 1):
         result = service.interpret(case["query"])
@@ -40,7 +42,7 @@ def main() -> int:
     summary = {"total": len(records), "passed": sum(item["passed"] for item in records),
                "failed": sum(not item["passed"] for item in records), "error_dimensions": dict(dimensions)}
     output = directory / "result.json"
-    output.write_text(json.dumps({"model": args.model, "suite": args.suite, "think": args.think,
+    output.write_text(json.dumps({"model": args.model, "suite": args.suite, "mode": args.mode, "think": args.think,
                                   "records": records, "summary": summary}, ensure_ascii=False, indent=2) + "\n",
                       encoding="utf-8")
     print(output)

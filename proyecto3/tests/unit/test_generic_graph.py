@@ -1,6 +1,7 @@
 import json
 
 from backend.interpretation.generic_graph import canonicalize_generic_graph_literals, validate_generic_graph
+from backend.interpretation.generic_intent import materialize_generic_intent
 from backend.interpretation.normalizer import PreferenceNormalizer
 from backend.interpretation.prompts import generic_graph_examples
 from backend.interpretation.service import InterpretationService
@@ -119,6 +120,26 @@ def test_generic_graph_projects_a_location_relation_as_a_rec_filter():
     assert result["contract"]["locations"][0]["original_text"] == "Oaxaca"
 
 
+def test_minimal_intent_materializes_independent_claims_without_relations():
+    query = "Quiero playa con clima calido"
+    intent = {"claims": [{"intent": "want", "quote": "playa"},
+                         {"intent": "want", "quote": "clima calido"}],
+              "relations": [], "signals": []}
+    graph, errors = materialize_generic_intent(intent, query)
+    assert errors == []
+    assert validate_generic_graph(graph, query)["valid"]
+    assert graph["relations"] == []
+    assert [item["text"] for item in graph["nodes"]] == ["playa", "clima calido"]
+
+
+def test_minimal_intent_requires_a_claim_for_relation_subject():
+    intent = {"claims": [], "relations": [{"subject": "hotel", "predicate": "cerca de",
+             "references": ["playa"], "evidence": "hotel cerca de playa"}], "signals": []}
+    graph, errors = materialize_generic_intent(intent, "Quiero hotel cerca de playa")
+    assert graph is None
+    assert errors[0]["dimension"] == "references"
+
+
 class _Client:
     def __init__(self, graph):
         self.graph = graph
@@ -167,6 +188,25 @@ def test_service_repairs_non_parseable_v3_output():
     ).interpret("Quiero piramide arriba del cerro")
     assert [attempt["attempt_type"] for attempt in result["attempts"]] == ["initial", "repair"]
     assert result["attempts"][0]["errors"][0]["dimension"] == "parse"
+    assert result["status"] == "needs_clarification"
+
+
+def test_service_materializes_minimal_v3_intent():
+    intent = {"claims": [{"intent": "want", "quote": "playa"}], "relations": [], "signals": []}
+    result = InterpretationService(client=_RawSequenceClient([json.dumps(intent)]), max_attempts=1,
+                                   graph_version="v3-minimal").interpret("Quiero playa")
+    assert result["status"] == "ready"
+    assert result["attempts"][0]["intent"] == intent
+    assert result["graph"]["clauses"][0]["intent"] == "want"
+
+
+def test_service_repairs_a_minimal_intent_with_an_unknown_relation_subject():
+    invalid = {"claims": [], "relations": [{"subject": "hotel", "predicate": "cerca de",
+               "references": ["playa"], "evidence": "hotel cerca de playa"}], "signals": []}
+    valid = {"claims": [{"intent": "want", "quote": "hotel"}], "relations": [], "signals": []}
+    result = InterpretationService(client=_RawSequenceClient([json.dumps(invalid), json.dumps(valid)]),
+                                   graph_version="v3-minimal").interpret("Quiero hotel cerca de playa")
+    assert [item["attempt_type"] for item in result["attempts"]] == ["initial", "repair"]
     assert result["status"] == "needs_clarification"
 
 

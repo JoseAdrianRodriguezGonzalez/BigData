@@ -11,6 +11,8 @@ from backend.interpretation.prompts import (
     build_generic_graph_messages,
     build_generic_graph_parse_repair_messages,
     build_generic_graph_repair_messages,
+    build_generic_intent_messages,
+    build_generic_intent_repair_messages,
     build_graph_messages,
     build_graph_repair_messages,
     build_minimal_messages,
@@ -25,6 +27,7 @@ from backend.interpretation.generic_graph import (
     canonicalize_generic_graph_literals,
     validate_generic_graph,
 )
+from backend.interpretation.generic_intent import GENERIC_INTENT_SCHEMA, materialize_generic_intent
 
 
 class InferenceFailure(Exception):
@@ -76,8 +79,8 @@ class InterpretationService:
     def __init__(self, client=None, normalizer=None, max_attempts=2, graph_version="v1"):
         if type(max_attempts) is not int or max_attempts not in (1, 2):
             raise ValueError("Se permite un intento y, como máximo, un reintento")
-        if graph_version not in {"v0", "v1", "v1.1", "v2", "v3"}:
-            raise ValueError("graph_version debe ser v0, v1, v1.1, v2 o v3")
+        if graph_version not in {"v0", "v1", "v1.1", "v2", "v3", "v3-minimal"}:
+            raise ValueError("graph_version debe ser v0, v1, v1.1, v2, v3 o v3-minimal")
         self.client = client or OllamaClient()
         self.normalizer = normalizer or PreferenceNormalizer()
         self.max_attempts = max_attempts
@@ -90,17 +93,21 @@ class InterpretationService:
         attempts = []
         repair = None
         for index in range(1, self.max_attempts + 1):
-            retryable, graph, normalized = True, None, None
+            retryable, graph, normalized, intent, errors = True, None, None, None, []
             try:
-                repairing = self.graph_version in {"v1", "v3"} and repair is not None
+                repairing = self.graph_version in {"v1", "v3", "v3-minimal"} and repair is not None
                 attempt_type = "repair" if repairing else "initial"
                 if repairing:
-                    if self.graph_version == "v3":
+                    if self.graph_version == "v3-minimal":
+                        messages = build_generic_intent_repair_messages(query, repair["candidate"], repair["errors"])
+                    elif self.graph_version == "v3":
                         messages = (build_generic_graph_parse_repair_messages(query, repair["content"])
                                     if repair["kind"] == "parse"
                                     else build_generic_graph_repair_messages(query, repair["graph"], repair["errors"]))
                     else:
                         messages = build_graph_repair_messages(query, repair["graph"], repair["errors"])
+                elif self.graph_version == "v3-minimal":
+                    messages = build_generic_intent_messages(query)
                 elif self.graph_version == "v3":
                     messages = build_generic_graph_messages(query)
                 elif self.graph_version == "v2":
@@ -111,7 +118,9 @@ class InterpretationService:
                     messages = build_minimal_messages(query)
                 else:
                     messages = build_graph_messages(query)
-                if self.graph_version == "v3":
+                if self.graph_version == "v3-minimal":
+                    schema = GENERIC_INTENT_SCHEMA
+                elif self.graph_version == "v3":
                     schema = GENERIC_GRAPH_SCHEMA
                 elif self.graph_version == "v2":
                     schema = CLAUSE_GRAPH_SCHEMA
@@ -143,20 +152,29 @@ class InterpretationService:
                         errors = [{"dimension": "truncation", "message": "Respuesta truncada"}]
                     else:
                         try:
-                            graph = json.loads(content)
+                            data = json.loads(content)
                         except ValueError:
                             errors = [{"dimension": "parse", "message": "Contenido no es JSON válido"}]
-                            if self.graph_version == "v3":
+                            if self.graph_version == "v3-minimal":
+                                repair = {"index": index, "kind": "intent", "candidate": content,
+                                          "errors": errors}
+                            elif self.graph_version == "v3":
                                 repair = {"index": index, "kind": "parse", "content": content,
                                           "errors": errors}
                         else:
-                            if self.graph_version == "v3":
-                                graph = canonicalize_generic_graph_literals(graph, query)
-                            checked = validate_generic_graph(graph, query) if self.graph_version == "v3" else (validate_clause_graph(graph, query) if self.graph_version == "v2" else (validate_scoped_graph(graph, query) if self.graph_version == "v1.1" else (validate_minimal(graph, query) if self.graph_version == "v0" else validate_graph(graph, query))))
-                            errors = checked["errors"]
+                            if self.graph_version == "v3-minimal":
+                                intent = data
+                                graph, errors = materialize_generic_intent(intent, query)
+                            else:
+                                graph = data
+                                if self.graph_version == "v3":
+                                    graph = canonicalize_generic_graph_literals(graph, query)
+                            if not errors:
+                                checked = validate_generic_graph(graph, query) if self.graph_version in {"v3", "v3-minimal"} else (validate_clause_graph(graph, query) if self.graph_version == "v2" else (validate_scoped_graph(graph, query) if self.graph_version == "v1.1" else (validate_minimal(graph, query) if self.graph_version == "v0" else validate_graph(graph, query))))
+                                errors = checked["errors"]
                             if not errors:
                                 try:
-                                    normalized = self.normalizer.normalize_generic_graph(query, graph) if self.graph_version == "v3" else (self.normalizer.normalize_clause_graph(query, graph) if self.graph_version == "v2" else (self.normalizer.normalize_scoped_graph(query, graph) if self.graph_version == "v1.1" else (self.normalizer.normalize_minimal(query, graph) if self.graph_version == "v0" else self.normalizer.normalize(query, graph))))
+                                    normalized = self.normalizer.normalize_generic_graph(query, graph) if self.graph_version in {"v3", "v3-minimal"} else (self.normalizer.normalize_clause_graph(query, graph) if self.graph_version == "v2" else (self.normalizer.normalize_scoped_graph(query, graph) if self.graph_version == "v1.1" else (self.normalizer.normalize_minimal(query, graph) if self.graph_version == "v0" else self.normalizer.normalize(query, graph))))
                                 except (OSError, ValueError) as exc:
                                     errors = [{"dimension": "normalization", "message": str(exc)}]
                                     retryable = False
@@ -167,6 +185,8 @@ class InterpretationService:
                 attempt, retryable = exc.record, exc.retryable
                 errors = [{"dimension": "transport", "message": str(exc)}]
             attempt.update(index=index, attempt_type=attempt_type, graph=graph, errors=errors, normalized=normalized)
+            if intent is not None:
+                attempt["intent"] = intent
             if attempt["attempt_type"] == "repair":
                 attempt["repair_of"] = repair["index"]
             # El callback debe persistir antes de reintentar. Un error al persistir
@@ -178,7 +198,9 @@ class InterpretationService:
                 return {**normalized, "attempts": attempts, "graph": graph}
             if not retryable:
                 break
-            if self.graph_version in {"v1", "v3"} and isinstance(graph, dict):
+            if self.graph_version == "v3-minimal" and intent is not None:
+                repair = {"index": index, "kind": "intent", "candidate": intent, "errors": errors}
+            elif self.graph_version in {"v1", "v3"} and isinstance(graph, dict):
                 repair = {"index": index, "kind": "graph", "graph": graph, "errors": errors}
         return {"status": "invalid", "contract": None, "graph": None, "attempts": attempts,
                 "errors": attempts[-1]["errors"], "warnings": ["No se obtuvo interpretación válida; no se entregan preferencias puntuables"]}
