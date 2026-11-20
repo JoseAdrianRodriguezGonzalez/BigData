@@ -23,13 +23,15 @@ def main() -> int:
     parser.add_argument("--model", default="hf.co/Lepopardo/qwen3-travel-style:Q4_K_M")
     parser.add_argument("--url", default="http://localhost:11434/api/chat")
     parser.add_argument("--attempts", type=int, choices=(1, 2), default=2)
+    parser.add_argument("--think", action=argparse.BooleanOptionalAction, default=False,
+                        help="Solicita a Qwen3 una respuesta final estructurada sin thinking.")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "experiments" / "llm02_generic_graph_outputs")
     args = parser.parse_args()
     fixture = json.loads(CASES_PATH.read_text(encoding="utf-8"))
     cases = [case for case in fixture["cases"] if case["group"] == args.group]
     directory = args.output_dir / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
     directory.mkdir(parents=True, exist_ok=False)
-    service = InterpretationService(client=OllamaClient(url=args.url, model=args.model), max_attempts=args.attempts, graph_version="v3")
+    service = InterpretationService(client=OllamaClient(url=args.url, model=args.model, think=args.think), max_attempts=args.attempts, graph_version="v3")
     records, dimensions = [], Counter()
     for case in cases:
         result = service.interpret(case["query"])

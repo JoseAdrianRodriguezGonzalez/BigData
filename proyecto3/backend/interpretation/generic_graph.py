@@ -5,12 +5,20 @@ from copy import deepcopy
 from typing import Any
 
 from backend.interpretation.query_graph import SIGNALS
-from backend.interpretation.text import comparison_key, locate_span
+from backend.interpretation.text import comparison_key, locate_span, recover_case_literal
 
 
 INTENTS = {"want", "avoid", "exclude"}
 NODE_KINDS = {"concept", "entity", "location", "unresolved"}
 MODIFIER_KINDS = {"mandatory", "flexible", "priority"}
+# V3 es independiente de la ontología, pero no acepta verbos o conectores como
+# relaciones. Las locuciones se mantienen literalmente para futuros consumidores.
+RELATION_PREDICATES = {
+    "en", "cerca de", "cerca del", "cerca de la", "arriba de", "arriba del",
+    "debajo de", "debajo del", "entre", "frente a", "frente al", "al lado de",
+    "al lado del", "junto a", "a orillas de", "a orillas del", "detras de",
+    "detras del", "desde", "hasta", "sobre", "bajo",
+}
 
 
 def _object(properties: dict[str, Any]) -> dict[str, Any]:
@@ -120,6 +128,8 @@ def validate_generic_graph(graph: Any, query: str) -> dict[str, Any]:
         relation_ids.add(relation["id"])
         clause = clauses.get(relation["clause"])
         arguments = [nodes.get(node_id) for node_id in relation["arguments"]]
+        if comparison_key(relation["predicate"], accent_insensitive=True) not in RELATION_PREDICATES:
+            error("predicate", f"Predicado V3 no es una preposición o locución admitida: {relation['predicate']}")
         if clause is None or any(node is None for node in arguments) or relation["arguments"][0] != clause["target"]:
             error("references", "Relación sin cláusula, argumentos o sujeto válido")
             continue
@@ -134,6 +144,11 @@ def validate_generic_graph(graph: Any, query: str) -> dict[str, Any]:
     for node_id, node in nodes.items():
         if node["kind"] == "entity" and node_id not in referenced_entities:
             error("references", f"Entidad dependiente sin relación: {node_id}")
+
+    for clause in clauses.values():
+        target = nodes.get(clause["target"])
+        if clause["intent"] == "exclude" and target is not None and target["kind"] != "location":
+            error("scope", "Una exclusión V3 debe apuntar a una ubicación o destino")
 
     for link in graph["qualifies"]:
         if (not isinstance(link, dict) or set(link) != {"modifier", "clause", "evidence"}
@@ -154,6 +169,39 @@ def validate_generic_graph(graph: Any, query: str) -> dict[str, Any]:
         if node.get("id") in spans:
             node["span"] = spans[node["id"]]
     return {"valid": not errors, "errors": errors, "graph": enriched if not errors else None}
+
+
+def canonicalize_generic_graph_literals(graph: Any, query: str) -> Any:
+    """Restaura grafía del usuario tras cambios de caso inocuos del modelo.
+
+    No acepta paráfrasis: solo sustituye una coincidencia única, ignorando mayúsculas.
+    """
+    if not isinstance(graph, dict):
+        return graph
+    result = deepcopy(graph)
+
+    def restore(item, field, occurrence=None):
+        if not isinstance(item, dict) or not isinstance(item.get(field), str):
+            return
+        try:
+            item[field] = recover_case_literal(query, item[field], occurrence)["text"]
+        except ValueError:
+            pass
+
+    for item in result.get("nodes", []):
+        restore(item, "text", item.get("occurrence"))
+        restore(item, "evidence")
+    for item in result.get("modifiers", []):
+        restore(item, "text", item.get("occurrence"))
+        restore(item, "evidence")
+    for item in result.get("clauses", []):
+        restore(item, "evidence")
+    for item in result.get("relations", []):
+        restore(item, "predicate", item.get("predicate_occurrence"))
+        restore(item, "evidence")
+    for item in result.get("qualifies", []):
+        restore(item, "evidence")
+    return result
 
 
 def _covers(container: dict[str, int] | None, item: dict[str, int] | None) -> bool:

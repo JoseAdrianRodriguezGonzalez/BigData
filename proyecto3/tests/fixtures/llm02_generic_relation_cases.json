@@ -27,6 +27,22 @@
         "relations": [{"id": "r1", "clause": "c1", "predicate": "entre", "predicate_occurrence": 0, "arguments": ["n1", "n2", "n3"], "evidence": "hostal entre bosque y rio"}],
         "modifiers": [], "qualifies": []
       }
+    },
+    {
+      "id": "r04", "group": "reserved", "query": "quiero playas y mucha arena y no quiero ir a tulum",
+      "graph": {
+        "clauses": [
+          {"id": "c1", "intent": "want", "target": "n1", "evidence": "quiero playas"},
+          {"id": "c2", "intent": "want", "target": "n2", "evidence": "mucha arena"},
+          {"id": "c3", "intent": "exclude", "target": "n3", "evidence": "no quiero ir a tulum"}
+        ],
+        "nodes": [
+          {"id": "n1", "kind": "concept", "text": "playas", "occurrence": 0, "evidence": "playas"},
+          {"id": "n2", "kind": "concept", "text": "mucha arena", "occurrence": 0, "evidence": "mucha arena"},
+          {"id": "n3", "kind": "location", "text": "tulum", "occurrence": 0, "evidence": "tulum"}
+        ],
+        "relations": [], "modifiers": [], "qualifies": []
+      }
     }
   ]
 }

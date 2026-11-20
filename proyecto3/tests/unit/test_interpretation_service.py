@@ -190,6 +190,12 @@ def test_retry_limit_and_runtime_parameters_are_explicit(monkeypatch):
     assert requests[0]["options"] == {"temperature": 0.0, "num_ctx": 8192, "num_predict": 1536}
 
 
+def test_ollama_client_can_disable_thinking(monkeypatch):
+    requests = install_transport(monkeypatch, [response()])
+    InterpretationService(client=OllamaClient(think=False)).interpret(CASE["query"])
+    assert requests[0]["think"] is False
+
+
 def test_normalizer_resource_failure_is_not_repaired_by_another_llm_call(monkeypatch):
     requests = install_transport(monkeypatch, [response()])
     class MissingOntology:
