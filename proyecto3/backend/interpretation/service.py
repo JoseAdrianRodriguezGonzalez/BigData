@@ -21,7 +21,7 @@ class InferenceFailure(Exception):
 
 
 class OllamaClient:
-    def __init__(self, url="http://localhost:11434/api/chat", model="qwen2.5:1.5b",
+    def __init__(self, url="http://localhost:11434/api/chat", model="qwen3-travel-style-Q4_K_M.gguf:latest",
                  timeout=120, max_tokens=1536):
         if timeout <= 0 or max_tokens < 1:
             raise ValueError("timeout y max_tokens deben ser positivos")
@@ -121,6 +121,7 @@ class InterpretationService:
                 record_attempt(deepcopy(attempt))
             attempts.append(attempt)
             if not errors:
+                print("es por esto que devuelve")
                 return {**normalized, "attempts": attempts, "graph": graph}
             if not retryable:
                 break

@@ -12,7 +12,7 @@ from pipeline.embeddings.config import (
     CANDIDATE_MODELS,
     RESULTS_DIR,
 )
-from pipeline.embeddings.queries import get_queries
+from pipeline.embeddings.queries_ml04 import get_queries
 
 
 CORPUS_PATH = RESULTS_DIR / "corpus" / "corpus_documents.parquet"
@@ -63,18 +63,18 @@ def find_concepts(expected_concepts, texts):
 def load_model_data(model_config):
     """Carga los embeddings y metadatos de un modelo."""
 
-    model_dir = MODELS_DIR / model_config.name
+    model_dir = RESULTS_DIR /"models"/ model_config.name
 
     document_embeddings = np.load(
-        model_dir / "document_embeddings.npy"
+        model_dir / "document_embeddings_ml04.npy"
     )
 
     query_embeddings = np.load(
-        model_dir / "query_embeddings.npy"
+        model_dir / "query_embeddings_ml04.npy"
     )
 
     metadata = pd.read_parquet(
-        model_dir / "document_metadata.parquet"
+        model_dir / "document_metadata_ml04.parquet"
     )
 
     return document_embeddings, query_embeddings, metadata
