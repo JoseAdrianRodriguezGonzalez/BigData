@@ -299,20 +299,35 @@ def build_minimal_messages(query: str) -> list[dict[str, str]]:
 
 
 GENERIC_GRAPH_SYSTEM_PROMPT = """Extrae un grafo V3 de una consulta turística en español.
-Devuelve SOLO JSON con clauses, nodes, relations, modifiers y qualifies. Copia cada texto,
+Devuelve SOLO un objeto JSON con clauses, nodes, relations, modifiers y qualifies. No añadas
+texto fuera del JSON ni inventes palabras, destinos, IDs o categorías.
 
-Una clause expresa una petición: intent (want, avoid o exclude) y target. Los nodes son
-concept, entity, location o unresolved. Una relation conserva una preposición o locución
-literal con predicate y arguments: el primer argumento es el target de su clause; los demás
-son sus referentes. arguments puede tener más de dos elementos: "entre bosque y río" tiene
-tres. No crees nodos para preposiciones.
+Campos obligatorios:
+- clause: id, intent (want/avoid/exclude), target y evidence.
+- node: id, kind (concept/entity/location/unresolved), text, occurrence y evidence.
+- relation: id, clause, predicate, predicate_occurrence, arguments y evidence.
+- modifier: id, kind (mandatory/flexible/priority), text, occurrence y evidence.
+- qualifies: modifier, clause y evidence.
+Cada ID referido debe existir. occurrence cuenta desde cero la aparición literal de text.
+text y evidence deben copiar exactamente mayúsculas, minúsculas y acentos de original_query.
+evidence debe ser un fragmento literal que cubra el elemento al que respalda.
 
-Conserva relaciones como "en", "cerca de", "arriba de", "entre", "frente a", "desde" o
-"hasta" sin sustituirlas por otra relación. Extrae cada concepto concreto independiente:
-"playas calidas" contiene playas y calidas; los calificativos subjetivos como "chidas" van a
-unresolved. Si no puedes extraer una relación con evidencia literal, conserva la frase como
-unresolved. Una consulta no vacía nunca puede devolver nodes vacío. Las señales mandatory,
-flexible y priority se enlazan con qualifies a una clause."""
+Una clause expresa una petición. concept es una petición independiente; entity solo es un
+referente de una relación; location es un lugar solicitado o excluido; unresolved conserva lo
+ambiguo. Una relation conserva una preposición o locución literal: en, cerca de, arriba de,
+debajo de, entre, frente a, al lado de, junto a, a orillas de, desde, hasta, sobre o bajo.
+El primer argumento es el target de su clause y los demás son referentes. "entre bosque y río"
+tiene tres argumentos. No crees nodos para preposiciones.
+
+NUNCA uses como predicate: y, e, pero, quiero, busco, prefiero, ir a, no quiero ni un verbo.
+Una exclusión como "no quiero ir a Tulum" es exclude con target location, no una relation.
+Una enumeración contiene clauses independientes, no relaciones. Una frase compuesta cuyo
+significado depende de todas sus palabras (por ejemplo, "museos de arte" o "mucha arena")
+es un solo concept. "en" seguido de una región o destino solicitado se representa como un
+node location y una clause independiente, no como una relación que impida filtrar la ubicación.
+Si no puedes estructurar una relación literalmente, conserva la frase como unresolved.
+Una consulta no vacía nunca puede devolver nodes vacío. Las señales mandatory, flexible y
+priority se enlazan con qualifies a una clause; no dupliques señales del mismo tipo y alcance."""
 
 
 def generic_graph_examples():
@@ -339,6 +354,24 @@ def generic_graph_examples():
             "nodes": [node("n1", "concept", "playas"), node("n2", "concept", "calidas"), node("n3", "unresolved", "chidas")],
             "relations": [], "modifiers": [], "qualifies": [],
         }),
+        ("Quiero senderos y miradores; descarta Mazatlán", {
+            "clauses": [
+                {"id": "c1", "intent": "want", "target": "n1", "evidence": "Quiero senderos"},
+                {"id": "c2", "intent": "want", "target": "n2", "evidence": "miradores"},
+                {"id": "c3", "intent": "exclude", "target": "n3", "evidence": "descarta Mazatlán"},
+            ],
+            "nodes": [node("n1", "concept", "senderos"), node("n2", "concept", "miradores"),
+                      node("n3", "location", "Mazatlán", "Mazatlán")],
+            "relations": [], "modifiers": [], "qualifies": [],
+        }),
+        ("Busco galerías de arte en Oaxaca", {
+            "clauses": [
+                {"id": "c1", "intent": "want", "target": "n1", "evidence": "Busco galerías de arte"},
+                {"id": "c2", "intent": "want", "target": "n2", "evidence": "en Oaxaca"},
+            ],
+            "nodes": [node("n1", "concept", "galerías de arte"), node("n2", "location", "Oaxaca", "Oaxaca")],
+            "relations": [], "modifiers": [], "qualifies": [],
+        }),
     ]
 
 
@@ -356,9 +389,25 @@ def build_generic_graph_messages(query: str) -> list[dict[str, str]]:
 def build_generic_graph_repair_messages(query: str, graph: dict, errors: list[dict]) -> list[dict[str, str]]:
     return [
         {"role": "system", "content": """Corrige un grafo V3 y devuelve SOLO JSON con clauses, nodes,
-relations, modifiers y qualifies. Conserva texto y preposiciones literales de original_query.
-No vacíes nodes para reparar un error. Si una relación no puede estructurarse literalmente,
+relations, modifiers y qualifies. Conserva texto, mayúsculas, minúsculas, acentos y preposiciones
+literales de original_query.
+No vacíes nodes para reparar un error. Conserva cada deseo, rechazo y exclusión independiente;
+una enumeración con "y" requiere una clause y node por cada deseo. Si candidate_graph usa "y",
+"e" o un verbo como predicate, elimina esa relation y crea las clauses independientes que falten.
+Una exclusión debe tener target location. Si una relación no puede estructurarse literalmente,
 usa un nodo unresolved con la frase original."""},
         {"role": "user", "content": json.dumps({"original_query": query,
             "candidate_graph": graph, "validation_errors": errors}, ensure_ascii=False)},
+    ]
+
+
+def build_generic_graph_parse_repair_messages(query: str, content: str) -> list[dict[str, str]]:
+    """Repara una salida V3 cruda que no alcanzó a convertirse en JSON."""
+    return [
+        {"role": "system", "content": """Convierte la salida candidata en un único JSON V3 válido con
+clauses, nodes, relations, modifiers y qualifies. Conserva únicamente texto literal de
+original_query. No inventes elementos. Corrige sintaxis, IDs y referencias; y, verbos y
+exclusiones de destino no son relaciones. Devuelve SOLO el JSON corregido."""},
+        {"role": "user", "content": json.dumps({"original_query": query,
+            "candidate_output": content}, ensure_ascii=False)},
     ]

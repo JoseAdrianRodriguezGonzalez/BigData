@@ -5,6 +5,7 @@ from backend.interpretation.query_graph import validate_graph
 from backend.interpretation.clause_graph import clause_graph_to_v1, validate_clause_graph
 from backend.interpretation.scoped_graph import scoped_graph_to_v1, validate_scoped_graph
 from backend.interpretation.minimal import minimal_to_v1, validate_minimal
+from backend.interpretation.generic_graph import validate_generic_graph
 from backend.interpretation.text import comparison_key
 from backend.recommendation.preferences import SCHEMA_VERSION, validate_preferences
 from pipeline.feature_extraction.ontology_loader import load_ontology
@@ -186,4 +187,71 @@ class PreferenceNormalizer:
                     "errors": errors, "warnings": [], "trace": []}
         result = self.normalize(query, graph)
         result["minimal"] = data
+        return result
+        result = self.normalize(query, graph)
+        result["minimal"] = data
+        return result
+
+    def normalize_generic_graph(self, query: str, graph) -> dict:
+        """Proyecta solo cláusulas independientes y conserva relaciones V3 completas."""
+        checked = validate_generic_graph(graph, query)
+        if not checked["valid"]:
+            return {"status": "invalid", "contract": None, "validation": None,
+                    "errors": checked["errors"], "warnings": [], "trace": []}
+        graph = checked["graph"]
+        nodes = {item["id"]: item for item in graph["nodes"]}
+        clauses = {item["id"]: item for item in graph["clauses"]}
+        related_clauses = {item["clause"] for item in graph["relations"]}
+        related_texts = {
+            text for relation in graph["relations"]
+            for text in (relation["evidence"], clauses[relation["clause"]]["evidence"])
+        }
+        projection = {"nodes": [], "edges": []}
+        projected_targets = {}
+
+        def add(kind, node):
+            node_id = f"n{len(projection['nodes'])}"
+            projection["nodes"].append({"id": node_id, "kind": kind,
+                                        "text": node["text"], "occurrence": node["occurrence"],
+                                        "evidence": node["evidence"]})
+            return node_id
+
+        for clause in graph["clauses"]:
+            node = nodes[clause["target"]]
+            if clause["id"] in related_clauses:
+                # "en <lugar>" es un filtro geográfico, no una condición diferida.
+                location_relations = [relation for relation in graph["relations"]
+                                      if relation["clause"] == clause["id"]
+                                      and relation["predicate"].casefold() == "en"
+                                      and len(relation["arguments"]) == 2
+                                      and nodes[relation["arguments"][1]]["kind"] == "location"]
+                if location_relations:
+                    projected_targets[clause["id"]] = add(clause["intent"], node)
+                    for relation in location_relations:
+                        add("location", nodes[relation["arguments"][1]])
+                    continue
+                add("unresolved", {"text": clause["evidence"], "occurrence": 0,
+                                   "evidence": clause["evidence"]})
+                continue
+            kind = "exclude" if clause["intent"] == "exclude" else ("location" if node["kind"] == "location" else clause["intent"])
+            projected_targets[clause["id"]] = add(kind, node)
+        for node in graph["nodes"]:
+            if node["kind"] == "unresolved":
+                add("unresolved", node)
+        modifiers = {item["id"]: item for item in graph["modifiers"]}
+        for link in graph["qualifies"]:
+            target = projected_targets.get(link["clause"])
+            modifier = modifiers[link["modifier"]]
+            if target is None:
+                add("unresolved", {"text": link["evidence"], "occurrence": 0,
+                                   "evidence": link["evidence"]})
+                continue
+            source = add(modifier["kind"], modifier)
+            projection["edges"].append({"source": source, "target": target,
+                                        "relation": "modifies", "evidence": link["evidence"]})
+        result = self.normalize(query, projection)
+        for item in result["contract"]["unresolved"]:
+            if item["original_text"] in related_texts:
+                item["reason"] = "Relación preposicional conservada; REC-01 no la puede puntuar"
+        result["generic_graph"] = graph
         return result

@@ -1,6 +1,6 @@
 import json
 
-from backend.interpretation.generic_graph import validate_generic_graph
+from backend.interpretation.generic_graph import canonicalize_generic_graph_literals, validate_generic_graph
 from backend.interpretation.normalizer import PreferenceNormalizer
 from backend.interpretation.prompts import generic_graph_examples
 from backend.interpretation.service import InterpretationService
@@ -46,12 +46,41 @@ def test_empty_v3_graph_is_not_a_successful_extraction():
     assert result["errors"][0]["dimension"] == "empty_extraction"
 
 
+def test_v3_rejects_a_conjunction_as_a_relation_predicate():
+    graph = _pyramid_graph()
+    graph["relations"][0].update(predicate="y", predicate_occurrence=0,
+                                  evidence="piramide arriba del cerro")
+    result = validate_generic_graph(graph, "Quiero piramide arriba del cerro")
+    assert any(error["dimension"] == "predicate" for error in result["errors"])
+
+
+def test_v3_requires_exclusions_to_target_locations():
+    graph = {
+        "clauses": [{"id": "c1", "intent": "exclude", "target": "n1", "evidence": "Excluye Tulum"}],
+        "nodes": [{"id": "n1", "kind": "concept", "text": "Tulum", "occurrence": 0, "evidence": "Tulum"}],
+        "relations": [], "modifiers": [], "qualifies": [],
+    }
+    result = validate_generic_graph(graph, "Excluye Tulum")
+    assert any(error["dimension"] == "scope" for error in result["errors"])
+
+
 def test_literal_spans_allow_whitespace_and_unicode_canonical_equivalence():
     query = "Quiero playas calidas  chidas y clima fri\u0301o"
     span = locate_span(query, "playas calidas chidas")
     cold = locate_span(query, "clima frío")
     assert query[span["start"]:span["end"]] == "playas calidas  chidas"
     assert query[cold["start"]:cold["end"]] == "clima fri\u0301o"
+
+
+def test_v3_restores_original_case_before_literal_validation():
+    graph = {
+        "clauses": [{"id": "c1", "intent": "exclude", "target": "n1", "evidence": "Excluye Tulum"}],
+        "nodes": [{"id": "n1", "kind": "location", "text": "Tulum", "occurrence": 0, "evidence": "Tulum"}],
+        "relations": [], "modifiers": [], "qualifies": [],
+    }
+    repaired = canonicalize_generic_graph_literals(graph, "excluye tulum")
+    assert repaired["nodes"][0]["text"] == "tulum"
+    assert validate_generic_graph(repaired, "excluye tulum")["valid"]
 
 
 def test_generic_prompt_examples_are_valid_without_using_ontology_terms():
@@ -82,6 +111,14 @@ def test_generic_graph_maps_independent_concepts_without_changing_v1():
     assert result["contract"]["preferences"][0]["attribute"] == "playa"
 
 
+def test_generic_graph_projects_a_location_relation_as_a_rec_filter():
+    query = "Busco galerías de arte en Oaxaca"
+    graph = next(graph for text, graph in generic_graph_examples() if text == query)
+    result = PreferenceNormalizer().normalize_generic_graph(query, graph)
+    assert result["contract"]["locations"]
+    assert result["contract"]["locations"][0]["original_text"] == "Oaxaca"
+
+
 class _Client:
     def __init__(self, graph):
         self.graph = graph
@@ -98,6 +135,14 @@ class _SequenceClient:
         return {"raw_body": json.dumps({"message": {"content": json.dumps(next(self.graphs))}})}
 
 
+class _RawSequenceClient:
+    def __init__(self, contents):
+        self.contents = iter(contents)
+
+    def generate(self, *_):
+        return {"raw_body": json.dumps({"message": {"content": next(self.contents)}})}
+
+
 def test_service_accepts_v3_and_returns_the_generic_graph():
     result = InterpretationService(client=_Client(_pyramid_graph()), max_attempts=1, graph_version="v3").interpret(
         "Quiero piramide arriba del cerro"
@@ -112,6 +157,16 @@ def test_service_rejects_empty_v3_repair_before_accepting_a_graph():
         "Quiero piramide arriba del cerro"
     )
     assert [attempt["attempt_type"] for attempt in result["attempts"]] == ["initial", "repair"]
+    assert result["status"] == "needs_clarification"
+
+
+def test_service_repairs_non_parseable_v3_output():
+    broken = '{"clauses": [], "nodes": []'
+    result = InterpretationService(
+        client=_RawSequenceClient([broken, json.dumps(_pyramid_graph())]), graph_version="v3"
+    ).interpret("Quiero piramide arriba del cerro")
+    assert [attempt["attempt_type"] for attempt in result["attempts"]] == ["initial", "repair"]
+    assert result["attempts"][0]["errors"][0]["dimension"] == "parse"
     assert result["status"] == "needs_clarification"
 
 
