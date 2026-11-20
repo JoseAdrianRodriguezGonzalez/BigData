@@ -1,292 +1,286 @@
+
+
 import sys
-from pathlib import Path
-
-project_root = Path(__file__).resolve().parent.parent
-if str(project_root) not in sys.path:
-    sys.path.insert(0, str(project_root))
-
+import os
 import urllib.request
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import questionary
+
 from lingua import LanguageDetectorBuilder, Language
 
 from pipeline.embeddings.embedding_store import EMBEDDINGS_DIR
 from pipeline.embeddings.model_loader import load_ml02_model
 from pipeline.paths import ARTIFACTS_DIR
 
-from backend.infrastructure.cli_semantic_provider import CLISemanticProvider
-from backend.infrastructure.profile_repository import LocalProfileRepository
-from backend.interpretation.service import InterpretationService
-from backend.rag.budget import ContextBudget
-from backend.rag.pipeline import RagPipeline
-from backend.recommendation.engine import RecommendationEngine, ScoringWeights
+from backend.fallback.semantic_retriever import SemanticFallbackRetriever
+from backend.fallback.explanation_generator import FallbackExplanationGenerator
+
+
+# ============================================================
+# CONFIGURACIÓN
+# ============================================================
+
+project_root = Path(__file__).resolve().parent.parent
+
+if str(project_root) not in sys.path:
+    sys.path.insert(0, str(project_root))
+
 
 detector = LanguageDetectorBuilder.from_all_languages().build()
+
 model, config = load_ml02_model()
+
 docs_path = ARTIFACTS_DIR / "data03_docs.parquet"
 docs = pd.read_parquet(docs_path)
+
 vectors_path = EMBEDDINGS_DIR / "documents" / "vectors.npy"
 doc_embeddings = np.load(vectors_path)
+
 if config.get("normalized", True):
-    norms = np.linalg.norm(doc_embeddings, axis=1, keepdims=True)
+    norms = np.linalg.norm(
+        doc_embeddings,
+        axis=1,
+        keepdims=True,
+    )
     norms = np.where(norms == 0, 1, norms)
     doc_embeddings = doc_embeddings / norms
 
 
-def _check_ollama():
+fallback_retriever = SemanticFallbackRetriever(
+    model=model,
+    docs=docs,
+    doc_embeddings=doc_embeddings,
+    normalized=config.get("normalized", True),
+)
+
+
+# ============================================================
+# VALIDACIONES
+# ============================================================
+
+def _check_ollama() -> bool:
+    """Comprueba si el servidor local de Ollama está disponible."""
+
     try:
-        urllib.request.urlopen("http://localhost:11434", timeout=3)
-        return True
+        with urllib.request.urlopen(
+            "http://localhost:11434",
+            timeout=3,
+        ):
+            return True
+
     except Exception:
         return False
 
 
-def _load_stack():
-    if not _check_ollama():
-        return None
-
-    repo = LocalProfileRepository()
-    repo.load(ARTIFACTS_DIR)
-    provider = CLISemanticProvider(model, docs, doc_embeddings, config)
-
-    interpreter = InterpretationService()
-    engine = RecommendationEngine(repo, provider, ScoringWeights(semantic=0.5, structured=0.5))
-
-    rag_pipeline = RagPipeline.with_ollama(
-        ContextBudget(model_context_tokens=4096, prompt_tokens=1024, completion_tokens=1024)
-    )
-
-    return {
-        "interpreter": interpreter,
-        "engine": engine,
-        "rag_pipeline": rag_pipeline,
-    }
-
-
-_stack = _load_stack()
-
-
 def validator(text: str):
     if not text.replace(" ", ""):
-        return "No pongas solo espacios vacios"
+        return "No pongas solo espacios vacíos."
+
     if len(text.replace(" ", "")) < 15:
-        return "Escribe mas porfavor"
-    if not (detector.detect_language_of(text) == Language.SPANISH):
-        return "Escribe en espaniol porfavor"
+        return "Escribe más, por favor."
+
+    if detector.detect_language_of(text) != Language.SPANISH:
+        return "Escribe en español, por favor."
+
     return True
 
 
-def _build_ml_response(recommendation):
-    destinations_ml = []
-    all_destinations = recommendation.get("top", []) + recommendation.get("bottom", [])
+# ============================================================
+# RECUPERACIÓN SEMÁNTICA Y EXPLICACIONES
+# ============================================================
 
-    for dest in all_destinations:
-        destination_id = dest.get("destination_id")
-        if not destination_id:
-            continue
+def _run_fallback_query(
+    query: str,
+    generate_explanations: bool = True,
+):
+    """
+    Recupera destinos mediante ML-02 y genera explicaciones
+    individuales mediante Ollama cuando está disponible.
+    """
 
-        features_by_id = {}
-        for pr in dest.get("preference_results", []):
-            feature_id = pr.get("feature_id")
-            if not feature_id:
-                continue
+    print("\nEjecutando recuperación semántica con ML-02...")
 
-            if feature_id not in features_by_id:
-                features_by_id[feature_id] = []
+    # --------------------------------------------------------
+    # 1. Recuperación de destinos
+    # --------------------------------------------------------
 
-            for ev in pr.get("evidence", []):
-                doc_id = ev.get("doc_id")
-                text = ev.get("text", "")
-                assertion = ev.get("assertion", "affirmed")
-                similarity = ev.get("similarity")
+    try:
+        destinations = fallback_retriever.retrieve(
+            query=query,
+            top_k=5,
+            evidence_per_destination=3,
+        )
 
-                evidence_id = f"{destination_id}::{feature_id}::{doc_id}"
-                evidence_item = {
-                    "id": evidence_id,
-                    "entity_type": "evidence",
-                    "score": float(similarity) if similarity is not None else None,
-                    "content": text,
-                    "metadata": {
-                        "doc_id": doc_id,
-                        "destination_id": destination_id,
-                        "feature_id": feature_id,
-                        "assertion": assertion,
-                    },
-                }
-                features_by_id[feature_id].append(evidence_item)
-
-        features_list = []
-        for feature_id, evidences in features_by_id.items():
-            features_list.append({"feature_id": feature_id, "evidence": evidences})
-
-        destinations_ml.append({"destination_id": destination_id, "features": features_list})
-
-    return {"results": {"destinations": destinations_ml}}
-
-
-
-
-def _run_stack_query(query):
-    interpreter = _stack["interpreter"]
-    engine = _stack["engine"]
-    rag_pipeline = _stack["rag_pipeline"]
-
-    print("Interpretando tu consulta con el LLM...")
-    interpretation = interpreter.interpret(query)
-
-    if interpretation["status"] == "invalid":
-        print("No pude entender tu consulta. Intenta de nuevo.")
-        print(f"Errores: {interpretation.get('errors', [])}")
+    except Exception as exc:
+        print(f"Error durante la recuperación semántica: {exc}")
         return
 
-    contract = interpretation.get("contract")
-    if contract is None:
-        print("No se pudo extraer un contrato de preferencias.")
+    top_destinations = destinations.get("top", [])
+    bottom_destinations = destinations.get("bottom", [])
+
+    if not top_destinations and not bottom_destinations:
+        print("No se encontraron destinos con evidencias disponibles.")
         return
 
-    if interpretation["status"] == "needs_clarification":
-        unresolved = contract.get("unresolved", [])
-        if unresolved:
-            print("Algunas partes de tu consulta no se pudieron interpretar completamente:")
-            for item in unresolved:
-                print(f"  ⚠ '{item.get('original_text', '')}' — {item.get('reason', '')}")
-            print("Se procesarán las preferencias que sí se entendieron.")
+    # --------------------------------------------------------
+    # 2. Generación de explicaciones
+    # --------------------------------------------------------
 
-    unsupported = contract.get("unsupported_conditions", [])
-    for item in unsupported:
-        print(f"⚠ No se puede garantizar esta condición: '{item.get('original_text', '')}'")
+    explanations = {}
 
-    if not contract.get("preferences") and not unsupported:
-        print("Ninguna preferencia se pudo mapear a la ontología, usando búsqueda vectorial directa...")
-        _run_fallback_query(query)
-        return
+    if generate_explanations:
+        print("\nGenerando explicaciones con Ollama...")
 
-    print("Procesando recomendaciones con el engine...")
-    resultado = engine.recommend(contract)
+        try:
+            explanation_generator = FallbackExplanationGenerator(
+                model=os.getenv("OLLAMA_MODEL"),
+            )
 
-    if resultado["status"] != "ready":
-        print("No se pudo procesar la recomendación.")
-        print(f"Errores: {resultado.get('errors', [])}")
-        return
+            explanations = explanation_generator.explain(
+                query=query,
+                destinations=destinations,
+            )
 
-    top = resultado["top"]
-    bottom = resultado["bottom"]
+            if not isinstance(explanations, dict):
+                explanations = {}
 
-    ml_response = _build_ml_response(resultado)
+        except Exception as exc:
+            print(f"⚠ No se pudieron generar explicaciones: {exc}")
+            print("Se mostrarán las evidencias recuperadas por ML-02.")
+            explanations = {}
 
-    # Ejecutar RAG para generar explicaciones
-    print("Generando explicaciones con RAG...")
-    rag_result = rag_pipeline.run(resultado, ml_response)
-    print(rag_result)
-    # Crear un mapa de explicaciones por destino
-    explanations_by_dest = {}
-    if rag_result.get("destinations"):
-        for dest_exp in rag_result["destinations"]:
-            dest_id = dest_exp.get("destination_id")
-            explanation = dest_exp.get("explanation")
-            if dest_id and explanation:
-                explanations_by_dest[dest_id] = explanation
-
-    print(f'\nTu consulta: {query}')
-
-    if top:
-        print("\nLos 5 destinos mas compatibles contigo son:")
-        for i, dest in enumerate(top, 1):
-            compat = dest.get("compatibility")
-            compat_str = f" ({compat:.2f})" if compat is not None else ""
-            print(f"  {i}. {dest['town_name']} ({dest['region']}){compat_str}")
-
-            dest_id = dest.get("destination_id")
-            if dest_id and dest_id in explanations_by_dest:
-                exp = explanations_by_dest[dest_id]
-                if isinstance(exp, dict):
-                    exp_text = exp.get("explanation", "")
-                else:
-                    exp_text = str(exp)
-                if exp_text:
-                    print(f"     💡 {exp_text[:300]}")
-            else:
-                # Fallback: mostrar snippets de evidencia
-                pref_results = dest.get("preference_results", [])
-                for pr in pref_results:
-                    evidence = pr.get("evidence", [])
-                    if evidence:
-                        snippet = evidence[0].get("text", "")[:150]
-                        if snippet:
-                            print(f"      → {snippet}...")
-                            break
     else:
-        print("\nNo se encontraron destinos compatibles con evidencia suficiente.")
+        print(
+            "\n⚠ Ollama no está disponible. "
+            "Se mostrarán únicamente las evidencias de ML-02."
+        )
 
-    if bottom:
-        print("\nLos 5 menos compatibles son:")
-        for i, dest in enumerate(bottom, 1):
-            incompat = dest.get("incompatibility")
-            incompat_str = f" ({incompat:.2f})" if incompat is not None else ""
-            print(f"  {i}. {dest['town_name']} ({dest['region']}){incompat_str}")
+    # --------------------------------------------------------
+    # 3. Impresión de resultados
+    # --------------------------------------------------------
 
-            dest_id = dest.get("destination_id")
-            if dest_id and dest_id in explanations_by_dest:
-                exp = explanations_by_dest[dest_id]
-                if isinstance(exp, dict):
-                    exp_text = exp.get("explanation", "")
-                else:
-                    exp_text = str(exp)
-                if exp_text:
-                    print(f"     💡 {exp_text[:300]}")
+    print(f"\nTu consulta: {query}")
 
-    warnings = resultado.get("warnings", [])
-    rag_warnings = rag_result.get("warnings", [])
-    all_warnings = warnings + rag_warnings
-    if all_warnings:
-        print("\nAdvertencias:")
-        for w in all_warnings:
-            print(f"  ⚠ {w}")
+    def print_destinations(
+        items: list[dict],
+        title: str,
+    ) -> None:
+        print(f"\n{title}")
 
+        if not items:
+            print("No hay suficientes destinos disponibles.")
+            return
 
+        for position, destination in enumerate(items, start=1):
 
-def _run_fallback_query(query):
-    """Ejecuta la consulta usando búsqueda vectorial directa (fallback sin Ollama)."""
-    query_emb = model.encode(
-        query,
-        normalize_embeddings=config.get("normalized", True)
+            town = destination.get("town_name", "Destino desconocido")
+            region = destination.get("region_name", "Región desconocida")
+            score = destination.get("score", 0.0)
+            destination_key = destination.get("destination_key")
+
+            print(
+                f"\n{position}. {town} ({region}) "
+                f"[Porcentaje: {score:.4f}]"
+            )
+
+            # ------------------------------------------------
+            # Explicación de Ollama
+            # ------------------------------------------------
+
+            explanation = explanations.get(destination_key)
+
+            if isinstance(explanation, dict):
+                explanation = explanation.get("explanation", "")
+
+            if explanation:
+                print(f"\n   💡 Explicación de Ollama:")
+                print(f"      {explanation}")
+            else:
+                print("\n   💡 Explicación: No disponible.")
+
+            # ------------------------------------------------
+            # Evidencias originales de ML-02
+            # ------------------------------------------------
+
+            evidence = destination.get("evidence", [])
+
+            if evidence:
+                print("\n   📚 Evidencias recuperadas por ML-02:")
+
+                for index, item in enumerate(evidence, start=1):
+
+                    doc_id = item.get("doc_id")
+                    similarity = item.get("similarity")
+                    text = item.get("text", "").strip()
+
+                    similarity_str = (
+                        f"{similarity:.4f}"
+                        if similarity is not None
+                        else "N/D"
+                    )
+
+                    print(
+                        f"\n      Evidencia {index} "
+                        f"[Porcentaje: {similarity_str}]"
+                    )
+
+                    if text:
+                        print(
+                            "      "
+                            + text.replace("\n", "\n      ")
+                        )
+                    else:
+                        print("      Sin texto disponible.")
+
+            else:
+                print(
+                    "\n   ⚠ No hay reseñas disponibles "
+                    "para justificar este resultado."
+                )
+
+    # --------------------------------------------------------
+    # 4. TOP-5 y BOTTOM-5
+    # --------------------------------------------------------
+
+    print_destinations(
+        top_destinations,
+        "TOP-5: Destinos mejor relacionados con tu consulta",
     )
 
-    similarities = doc_embeddings @ query_emb
+    print_destinations(
+        bottom_destinations,
+        "BOTTOM-5: Destinos menos relacionados con tu consulta",
+    )
 
-    top_indices_pos = np.argsort(similarities)[::-1][:5]
-    top_indices_neg = np.argsort(similarities)[:5]
+    # --------------------------------------------------------
+    # 5. Consideraciones metodológicas
+    # --------------------------------------------------------
 
-    top_5 = []
-    bottom_5 = []
-    for rank, idx in enumerate(top_indices_pos, start=1):
-        doc_row = docs.iloc[idx]
-        part = f"[{rank}] {doc_row['town_name']} ({doc_row['region_name']})"
-        top_5.append(part)
+    print(
+        "\nNota:"
+        "\n- ML-02 recupera y ordena los destinos mediante similitud semántica."
+        "\n- Las evidencias corresponden a reseñas originales del dataset."
+        "\n- Ollama genera explicaciones a partir de las evidencias."
+        "\n- Las explicaciones no modifican el ranking."
+        "\n- Una menor similitud no demuestra incompatibilidad "
+        "con las preferencias del usuario."
+    )
 
-    for rank, idx in enumerate(top_indices_neg, start=1):
-        doc_row = docs.iloc[idx]
-        part = f"[{rank}] {doc_row['town_name']} ({doc_row['region_name']})"
-        bottom_5.append(part)
 
-    print(f'tu query inicial: {query}')
-    print("los 5 destinos mas compatibles contigo son: ")
-    for i in range(5):
-        print(f"{i + 1}: {top_5[i]}")
-
-    print("y los 5 menos compatibles son: ")
-    for i in range(5):
-        print(f"{i + 1}: {bottom_5[i]}")
-
+# ============================================================
+# MENÚ
+# ============================================================
 
 def menu():
+
     respuesta = questionary.select(
-        "Que quieres hacer?",
+        "¿Qué quieres hacer?",
         [
             "1. Ingresar consulta",
-            "2. Que es un pueblo magico?",
+            "2. ¿Qué es un Pueblo Mágico?",
             "3. Salir",
         ],
         qmark="->",
@@ -297,31 +291,63 @@ def menu():
             ("selected", "fg:#5F819D"),
             ("pointer", "fg:#FF9D00 bold"),
             ("answer", "fg:#5F819D bold"),
-        ])
+        ]),
     ).ask()
 
     if respuesta == "1. Ingresar consulta":
-        question = questionary.text("Describe tu lugar turistico ideal", validate=validator, qmark="*")
-        query = question.ask()
 
-        if _stack is not None:
-            _run_stack_query(query)
-        else:
-            print("Ollama no disponible, usando busqueda vectorial directa...")
-            _run_fallback_query(query)
+        query = questionary.text(
+            "Describe tu lugar turístico ideal",
+            validate=validator,
+            qmark="*",
+        ).ask()
 
-        print("que quieres hacer ahora?")
-        menu()
-    elif respuesta == "2. Que es un pueblo magico?":
-        questionary.print("Un Pueblo Mágico es un sitio con símbolos y leyendas, poblados con historia que en muchos casos han sido escenario de \n"
-                          "hechos trascendentes para nuestro país, son lugares que muestran la identidad nacional en cada uno de sus rincones, \n"
-                          "con una magia que emana de sus atractivos; visitarlos es una oportunidad para descubrir el encanto de México")
-        questionary.print("informacion obtenida del sectur", "italic")
-        questionary.print("link: https://www.gob.mx/sectur/articulos/pueblos-magicos-206528")
-        menu()
-    elif respuesta == "3. Salir":
-        exit()
+        if query is None:
+            return menu()
 
+        # Todas las consultas utilizan ML-02.
+        # Ollama se utiliza únicamente para generar explicaciones.
+
+        ollama_available = _check_ollama()
+
+        _run_fallback_query(
+            query=query,
+            generate_explanations=ollama_available,
+        )
+
+        return menu()
+
+    elif respuesta == "2. ¿Qué es un Pueblo Mágico?":
+
+        questionary.print(
+            "Un Pueblo Mágico es un sitio con símbolos y leyendas, "
+            "poblados con historia que en muchos casos han sido "
+            "escenario de hechos trascendentes para nuestro país, "
+            "son lugares que muestran la identidad nacional en cada "
+            "uno de sus rincones, con una magia que emana de sus "
+            "atractivos; visitarlos es una oportunidad para descubrir "
+            "el encanto de México."
+        )
+
+        questionary.print(
+            "Información obtenida de SECTUR.",
+            "italic",
+        )
+
+        questionary.print(
+            "Link: https://www.gob.mx/sectur/articulos/pueblos-magicos-206528"
+        )
+
+        return menu()
+
+    elif respuesta == "3. Salir" or respuesta is None:
+        print("¡Hasta luego!")
+        return
+
+
+# ============================================================
+# MAIN
+# ============================================================
 
 def main():
     menu()
@@ -329,3 +355,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

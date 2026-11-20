@@ -308,6 +308,39 @@ Campos obligatorios:
 - relation: id, clause, predicate, predicate_occurrence, arguments y evidence.
 - modifier: id, kind (mandatory/flexible/priority), text, occurrence y evidence.
 - qualifies: modifier, clause y evidence.
+COBERTURA OBLIGATORIA:
+- Cada característica explícita que el usuario busca o rechaza debe tener
+  exactamente una clause y un node target.
+- No omitas características por ser adjetivos, complementos o estar introducidas
+  por "con", "de" o "que".
+- "Una playa cálida con agua cristalina" contiene, como mínimo, las preferencias
+  "playa", "cálida" y "agua cristalina".
+- "playa" y "cálida" son conceptos independientes cuando pueden expresar
+  características evaluables por separado.
+- "agua cristalina" puede conservarse como un único concepto compuesto.
+- Las palabras que no puedan interpretarse con seguridad deben conservarse
+  como unresolved; nunca las descartes.
+- Antes de responder, comprueba que cada preferencia explícita esté representada
+  y que no haya nodes concept sin una clause.
+
+ "con" NO es un predicate admitido.
+
+Cuando "con" introduce una característica, atributo, actividad,
+servicio o elemento que el usuario desea, representa ese elemento
+como una clause independiente.
+
+Ejemplos:
+- "playa con agua cristalina":
+  want playa; want agua cristalina.
+- "montaña con cabañas":
+  want montaña; want cabañas.
+- "pueblo con gastronomía tradicional":
+  want pueblo; want gastronomía tradicional.
+- "hotel con piscina":
+  want hotel; want piscina.
+
+No conviertas "con" en una relation.
+No omitas el complemento introducido por "con". 
 Cada ID referido debe existir. occurrence cuenta desde cero la aparición literal de text.
 text y evidence deben copiar exactamente mayúsculas, minúsculas y acentos de original_query.
 evidence debe ser un fragmento literal que cubra el elemento al que respalda.
@@ -335,13 +368,30 @@ def generic_graph_examples():
         return {"id": identifier, "kind": kind, "text": text, "occurrence": 0,
                 "evidence": evidence or text}
     return [
-        ("Quiero piramide arriba del cerro", {
-            "clauses": [{"id": "c1", "intent": "want", "target": "n1", "evidence": "Quiero piramide arriba del cerro"}],
-            "nodes": [node("n1", "concept", "piramide"), node("n2", "entity", "cerro")],
-            "relations": [{"id": "r1", "clause": "c1", "predicate": "arriba del", "predicate_occurrence": 0,
-                           "arguments": ["n1", "n2"], "evidence": "piramide arriba del cerro"}],
-            "modifiers": [], "qualifies": [],
-        }),
+        ("Quiero playas calidas  chidas", {
+                    "clauses": [
+                {
+                    "id": "c1",
+                    "intent": "want",
+                    "target": "n1",
+                    "evidence": "Quiero playas"
+                },
+                {
+                    "id": "c2",
+                    "intent": "want",
+                    "target": "n2",
+                    "evidence": "calidas"
+                }
+            ],
+            "nodes": [
+                node("n1", "concept", "playas"),
+                node("n2", "concept", "calidas"),
+                node("n3", "unresolved", "chidas")
+            ],
+            "relations": [],
+            "modifiers": [],
+            "qualifies": [],
+    }),
         ("Busco hostal entre bosque y rio", {
             "clauses": [{"id": "c1", "intent": "want", "target": "n1", "evidence": "Busco hostal entre bosque y rio"}],
             "nodes": [node("n1", "concept", "hostal"), node("n2", "entity", "bosque"), node("n3", "entity", "rio")],
@@ -395,7 +445,15 @@ No vacíes nodes para reparar un error. Conserva cada deseo, rechazo y exclusió
 una enumeración con "y" requiere una clause y node por cada deseo. Si candidate_graph usa "y",
 "e" o un verbo como predicate, elimina esa relation y crea las clauses independientes que falten.
 Una exclusión debe tener target location. Si una relación no puede estructurarse literalmente,
-usa un nodo unresolved con la frase original."""},
+usa un nodo unresolved con la frase original. Si un node concept o location representa una petición explícita y no tiene
+una clause, crea la clause correspondiente.
+Si una preferencia explícita de original_query está ausente del candidate_graph,
+incorpórala conservando su texto literal.
+No elimines preferencias válidas para simplificar el grafo.
+"con" no es una relation válida. Si aparece como predicate,
+elimina esa relation y conserva el sujeto y su complemento como
+clauses independientes, cada uno con su node correspondiente.
+"""},
         {"role": "user", "content": json.dumps({"original_query": query,
             "candidate_graph": graph, "validation_errors": errors}, ensure_ascii=False)},
     ]

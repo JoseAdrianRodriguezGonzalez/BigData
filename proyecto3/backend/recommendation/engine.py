@@ -244,19 +244,103 @@ class RecommendationEngine:
         }
 
 
-def select_top_bottom(scored: list[dict[str, Any]], limit: int = 5) -> dict[str, Any]:
-    """Select demonstrated compatibility/incompatibility without filling unknowns."""
-    if limit < 0:
-        raise ValueError("limit no puede ser negativo")
-    top_candidates = [x for x in scored if x["eligibility"] == "eligible" and x["compatibility"] is not None]
-    bottom_candidates = [x for x in scored if x["incompatibility"] is not None]
-    top_candidates.sort(key=lambda x: (-x["compatibility"], -x["coverage"], x["destination_id"]))
-    bottom_candidates.sort(key=lambda x: (-x["incompatibility"], -x["coverage"], x["destination_id"]))
+
+
+def select_top_bottom(
+    scored: list[dict[str, Any]],
+    limit: int = 5,
+) -> dict[str, Any]:
+    """Selecciona destinos únicos con compatibilidad e incompatibilidad demostradas."""
+
+    if type(limit) is not int or limit < 0:
+        raise ValueError("limit debe ser un entero no negativo")
+
+    top_candidates = [
+        x for x in scored
+        if x["eligibility"] == "eligible"
+        and x["compatibility"] is not None
+    ]
+
+    bottom_candidates = [
+        x for x in scored
+        if x["incompatibility"] is not None
+    ]
+
+    top_candidates.sort(
+        key=lambda x: (
+            -x["compatibility"],
+            -x["coverage"],
+            x["destination_id"],
+        )
+    )
+
+    bottom_candidates.sort(
+        key=lambda x: (
+            -x["incompatibility"],
+            -x["coverage"],
+            x["destination_id"],
+        )
+    )
+
+    def unique_destinations(items):
+        """Conserva el primer registro de cada destination_id."""
+        seen = set()
+        unique = []
+        duplicates = 0
+
+        for item in items:
+            destination_id = item.get("destination_id")
+
+            if not isinstance(destination_id, str) or not destination_id:
+                raise ValueError("Destino sin destination_id válido")
+
+            if destination_id in seen:
+                duplicates += 1
+                continue
+
+            seen.add(destination_id)
+            unique.append(item)
+
+        return unique, duplicates
+
+    # Top: destinos únicos.
+    top_candidates, top_duplicates = unique_destinations(top_candidates)
     top = top_candidates[:limit]
+
+    # Bottom: destinos únicos y excluyendo los del Top.
     top_ids = {x["destination_id"] for x in top}
-    bottom = [x for x in bottom_candidates if x["destination_id"] not in top_ids][:limit]
-    unverified = [x for x in scored if x["eligibility"] == "unverified"]
+
+    bottom_candidates = [
+        x for x in bottom_candidates
+        if x["destination_id"] not in top_ids
+    ]
+
+    bottom_candidates, bottom_duplicates = unique_destinations(
+        bottom_candidates
+    )
+    bottom = bottom_candidates[:limit]
+
+    unverified, _ = unique_destinations(
+        [x for x in scored if x["eligibility"] == "unverified"]
+    )
+
     warnings = []
+
     if len(top) < limit or len(bottom) < limit:
-        warnings.append("No hay evidencia suficiente para justificar un Top o Bottom completo.")
-    return {"top": top, "bottom": bottom, "unverified": unverified, "warnings": warnings}
+        warnings.append(
+            "No hay evidencia suficiente para justificar un Top o Bottom completo."
+        )
+
+    if top_duplicates or bottom_duplicates:
+        warnings.append(
+            "Se detectaron registros duplicados de destinos y se conservaron "
+            "únicamente sus primeras apariciones en los rankings."
+        )
+
+    return {
+        "top": top,
+        "bottom": bottom,
+        "unverified": unverified,
+        "warnings": warnings,
+    }
+

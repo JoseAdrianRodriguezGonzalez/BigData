@@ -17,7 +17,7 @@ RELATION_PREDICATES = {
     "en", "cerca de", "cerca del", "cerca de la", "arriba de", "arriba del",
     "debajo de", "debajo del", "entre", "frente a", "frente al", "al lado de",
     "al lado del", "junto a", "a orillas de", "a orillas del", "detras de",
-    "detras del", "desde", "hasta", "sobre", "bajo",
+    "detras del", "desde", "hasta", "sobre", "bajo","con","al"
 }
 
 

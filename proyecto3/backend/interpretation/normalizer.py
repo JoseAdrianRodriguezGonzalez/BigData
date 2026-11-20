@@ -198,42 +198,64 @@ class PreferenceNormalizer:
                     return "mandatory"
         return "flexible"
 
+    
+
     def normalize_generic_graph(self, query: str, graph) -> dict:
         """Proyecta cláusulas independientes y conserva relaciones V3 como condiciones no soportadas."""
         checked = validate_generic_graph(graph, query)
         if not checked["valid"]:
-            return {"status": "invalid", "contract": None, "validation": None,
-                    "errors": checked["errors"], "warnings": [], "trace": []}
+            return {
+                "status": "invalid",
+                "contract": None,
+                "validation": None,
+                "errors": checked["errors"],
+                "warnings": [],
+                "trace": [],
+            }
+
         graph = checked["graph"]
         nodes = {item["id"]: item for item in graph["nodes"]}
         clauses = {item["id"]: item for item in graph["clauses"]}
-        related_clauses = {item["clause"] for item in graph["relations"]}
         projection = {"nodes": [], "edges": []}
         projected_targets = {}
         unsupported_conditions = []
 
         def add(kind, node):
             node_id = f"n{len(projection['nodes'])}"
-            projection["nodes"].append({"id": node_id, "kind": kind,
-                                        "text": node["text"], "occurrence": node["occurrence"],
-                                        "evidence": node["evidence"]})
+            projection["nodes"].append({
+                "id": node_id,
+                "kind": kind,
+                "text": node["text"],
+                "occurrence": node["occurrence"],
+                "evidence": node["evidence"],
+            })
             return node_id
 
         # Construir condiciones no soportadas para relaciones V3 válidas.
-        for index, relation in enumerate(graph["relations"]):
+        for relation in graph["relations"]:
             clause = clauses.get(relation["clause"])
             if clause is None:
                 continue
+
             subject_node = nodes.get(relation["arguments"][0])
-            argument_nodes = [nodes.get(arg) for arg in relation["arguments"][1:]]
+            argument_nodes = [
+                nodes.get(arg)
+                for arg in relation["arguments"][1:]
+            ]
+
             if subject_node is None or any(n is None for n in argument_nodes):
                 continue
-            # "en <lugar>" es un filtro geográfico, no una condición no soportada.
-            if (relation["predicate"].casefold() == "en"
-                    and len(relation["arguments"]) == 2
-                    and nodes.get(relation["arguments"][1]) is not None
-                    and nodes[relation["arguments"][1]]["kind"] == "location"):
+
+            # "en <ubicación>" se representa como filtro geográfico.
+            is_geographic = (
+                relation["predicate"].casefold() == "en"
+                and len(relation["arguments"]) == 2
+                and argument_nodes[0]["kind"] == "location"
+            )
+
+            if is_geographic:
                 continue
+
             unsupported_conditions.append({
                 "original_text": relation["evidence"],
                 "reason": "Relación preposicional entendida pero no puntuable por REC",
@@ -241,37 +263,106 @@ class PreferenceNormalizer:
                 "requirement": self._clause_requirement(clause["id"], graph),
             })
 
+        # Proyectar TODAS las cláusulas, incluso cuando participan
+        # en relaciones no soportadas por REC-01.
         for clause in graph["clauses"]:
             node = nodes[clause["target"]]
-            if clause["id"] in related_clauses:
-                location_relations = [relation for relation in graph["relations"]
-                                      if relation["clause"] == clause["id"]
-                                      and relation["predicate"].casefold() == "en"
-                                      and len(relation["arguments"]) == 2
-                                      and nodes[relation["arguments"][1]]["kind"] == "location"]
-                if location_relations:
-                    projected_targets[clause["id"]] = add(clause["intent"], node)
-                    for relation in location_relations:
-                        add("location", nodes[relation["arguments"][1]])
-                    continue
-                # Cláusula ligada a una relación no geográfica: ya está en unsupported_conditions.
-                continue
-            kind = "exclude" if clause["intent"] == "exclude" else ("location" if node["kind"] == "location" else clause["intent"])
+
+            kind = (
+                "exclude"
+                if clause["intent"] == "exclude"
+                else (
+                    "location"
+                    if node["kind"] == "location"
+                    else clause["intent"]
+                )
+            )
+
             projected_targets[clause["id"]] = add(kind, node)
+
+            # Las relaciones geográficas "en <ubicación>" se conservan
+            # como filtros de ubicación independientes.
+            location_relations = [
+                relation
+                for relation in graph["relations"]
+                if relation["clause"] == clause["id"]
+                and relation["predicate"].casefold() == "en"
+                and len(relation["arguments"]) == 2
+                and nodes[relation["arguments"][1]]["kind"] == "location"
+            ]
+
+            for relation in location_relations:
+                add("location", nodes[relation["arguments"][1]])
+
+        # Conservar nodos que el extractor marcó como no resueltos.
         for node in graph["nodes"]:
             if node["kind"] == "unresolved":
                 add("unresolved", node)
-        modifiers_by_id = {item["id"]: item for item in graph["modifiers"]}
+
+        # Proyectar modificadores asociados a sus cláusulas.
+        modifiers_by_id = {
+            item["id"]: item
+            for item in graph["modifiers"]
+        }
+
         for link in graph["qualifies"]:
             target = projected_targets.get(link["clause"])
             modifier = modifiers_by_id.get(link["modifier"])
+
             if target is None or modifier is None:
-                add("unresolved", {"text": link["evidence"], "occurrence": 0,
-                                   "evidence": link["evidence"]})
+                add("unresolved", {
+                    "text": link["evidence"],
+                    "occurrence": 0,
+                    "evidence": link["evidence"],
+                })
                 continue
+
             source = add(modifier["kind"], modifier)
-            projection["edges"].append({"source": source, "target": target,
-                                        "relation": "modifies", "evidence": link["evidence"]})
-        result = self.normalize(query, projection, unsupported_conditions)
+
+            projection["edges"].append({
+                "source": source,
+                "target": target,
+                "relation": "modifies",
+                "evidence": link["evidence"],
+            })
+
+        # Diagnóstico temporal.
+        print("\n" + "=" * 70)
+        print("DIAGNÓSTICO NORMALIZACIÓN V3")
+        print("=" * 70)
+
+        print("\nNODOS:")
+        for node in graph["nodes"]:
+            print(node)
+
+        print("\nCLÁUSULAS:")
+        for clause in graph["clauses"]:
+            print(clause)
+
+        print("\nRELACIONES:")
+        for relation in graph["relations"]:
+            print(relation)
+
+        print("\nPROYECCIÓN V1:")
+        for node in projection["nodes"]:
+            print(node)
+
+        print("\nARISTAS PROYECTADAS:")
+        for edge in projection["edges"]:
+            print(edge)
+
+        print("\nCONDICIONES NO SOPORTADAS:")
+        for condition in unsupported_conditions:
+            print(condition)
+
+        print("=" * 70)
+
+        result = self.normalize(
+            query,
+            projection,
+            unsupported_conditions,
+        )
+
         result["generic_graph"] = graph
         return result
+
