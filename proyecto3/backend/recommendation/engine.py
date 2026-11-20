@@ -202,16 +202,38 @@ class RecommendationEngine:
             warnings=["Señales semántica y estructurada pueden compartir reseña; revisar doble conteo."]
             if semantic is not None and structural is not None else [],
         )
+    def _aggregate(
+        self,
+        destination: Any,
+        results: list[PreferenceResult],
+    ) -> dict[str, Any]:
 
-    def _aggregate(self, destination: Any, results: list[PreferenceResult]) -> dict[str, Any]:
-        positives = [r for r in results if r.polarity == "positive" and r.compatibility is not None]
-        negatives = [r for r in results if r.polarity == "negative" and r.incompatibility is not None]
-        positive_weight = sum(r.weight for r in positives)
-        negative_weight = sum(r.weight for r in negatives)
-        compat = sum(r.compatibility * r.weight for r in positives) / positive_weight if positive_weight else None
-        incompat = sum(r.incompatibility * r.weight for r in negatives) / negative_weight if negative_weight else None
+        compatible = [
+            r for r in results
+            if r.compatibility is not None
+        ]
 
-        constraints = []
+        incompatible = [
+            r for r in results
+            if r.incompatibility is not None
+        ]
+
+        compatible_weight = sum(r.weight for r in compatible)
+        incompatible_weight = sum(r.weight for r in incompatible)
+
+        compat = (
+            sum(r.compatibility * r.weight for r in compatible)
+            / compatible_weight
+            if compatible_weight else None
+        )
+
+        incompat = (
+            sum(r.incompatibility * r.weight for r in incompatible)
+            / incompatible_weight
+            if incompatible_weight else None
+        )
+
+    # Continúa aquí el resto de tu implementación actual.        constraints = []
         for r in results:
             if r.requirement != "mandatory":
                 continue
