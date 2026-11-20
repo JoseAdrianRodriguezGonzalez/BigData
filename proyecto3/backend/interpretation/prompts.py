@@ -308,9 +308,11 @@ son sus referentes. arguments puede tener más de dos elementos: "entre bosque y
 tres. No crees nodos para preposiciones.
 
 Conserva relaciones como "en", "cerca de", "arriba de", "entre", "frente a", "desde" o
-"hasta" sin sustituirlas por otra relación. Si no puedes extraer una relación con evidencia
-literal, conserva la frase como unresolved. Una consulta no vacía nunca puede devolver nodes
-vacío. Las señales mandatory, flexible y priority se enlazan con qualifies a una clause."""
+"hasta" sin sustituirlas por otra relación. Extrae cada concepto concreto independiente:
+"playas calidas" contiene playas y calidas; los calificativos subjetivos como "chidas" van a
+unresolved. Si no puedes extraer una relación con evidencia literal, conserva la frase como
+unresolved. Una consulta no vacía nunca puede devolver nodes vacío. Las señales mandatory,
+flexible y priority se enlazan con qualifies a una clause."""
 
 
 def generic_graph_examples():
@@ -332,9 +334,9 @@ def generic_graph_examples():
                            "arguments": ["n1", "n2", "n3"], "evidence": "hostal entre bosque y rio"}],
             "modifiers": [], "qualifies": [],
         }),
-        ("Quiero playas calidas chidas", {
-            "clauses": [{"id": "c1", "intent": "want", "target": "n1", "evidence": "Quiero playas calidas chidas"}],
-            "nodes": [node("n1", "concept", "playas"), node("n2", "unresolved", "chidas")],
+        ("Quiero playas calidas  chidas", {
+            "clauses": [{"id": "c1", "intent": "want", "target": "n1", "evidence": "Quiero playas calidas  chidas"}, {"id": "c2", "intent": "want", "target": "n2", "evidence": "Quiero playas calidas  chidas"}],
+            "nodes": [node("n1", "concept", "playas"), node("n2", "concept", "calidas"), node("n3", "unresolved", "chidas")],
             "relations": [], "modifiers": [], "qualifies": [],
         }),
     ]
