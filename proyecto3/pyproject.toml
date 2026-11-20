@@ -16,6 +16,8 @@ dependencies = [
     "sentence-transformers",
     "torch",
     "faiss-cpu>=1.16.0",
+    "questionary>=2.1.1",
+    "lingua-language-detector>=2.1.1",
 ]
 
 [project.scripts]
