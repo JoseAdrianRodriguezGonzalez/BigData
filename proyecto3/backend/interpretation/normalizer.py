@@ -72,7 +72,8 @@ class PreferenceNormalizer:
                     "errors": checked["errors"], "warnings": [], "trace": []}
         nodes = {n["id"]: n for n in checked["graph"]["nodes"]}
         contract = {"schema_version": SCHEMA_VERSION, "original_query": query,
-                    "preferences": [], "locations": [], "excluded_destinations": [], "unresolved": []}
+                    "preferences": [], "locations": [], "excluded_destinations": [], "unresolved": [],
+                    "unsupported_conditions": []}
         warnings, trace = [], []
         unresolved_seen = set()
         force_clarification = False
@@ -152,7 +153,7 @@ class PreferenceNormalizer:
         # Se conserva el resultado normalizado del validador (deduplicación incluida),
         # separado de su envoltura status/errors/warnings.
         if validation["status"] != "invalid":
-            for key in ("preferences", "locations", "excluded_destinations", "unresolved"):
+            for key in ("preferences", "locations", "excluded_destinations", "unresolved", "unsupported_conditions"):
                 contract[key] = validation[key]
         return {"status": "needs_clarification" if force_clarification else validation["status"],
                 "contract": contract, "validation": validation, "errors": validation.get("errors", []),
