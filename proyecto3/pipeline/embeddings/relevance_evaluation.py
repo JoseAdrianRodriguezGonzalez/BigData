@@ -502,6 +502,7 @@ def evaluate_query(
 
         coverage_results.append({
             "model_name": model_name,
+            "query":query["query"],
             "query_id": query["query_id"],
             "intent": query["intent"],
             "scope": scope,

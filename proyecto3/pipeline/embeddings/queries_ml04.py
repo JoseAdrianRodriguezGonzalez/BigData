@@ -1,9 +1,20 @@
 """
 Queries para la evaluación final del sistema de embeddings.
 Contiene 60 consultas (Q001-Q060) cubriendo diversos intents turísticos.
+
+Incluye la función save_for_manual_evaluation() que ejecuta la recuperación con el modelo
+de embeddings y guarda un CSV donde la columna retrieval_result contiene los documentos
+recuperados automáticamente, mientras relevance_score y notes quedan vacías para juicio manual.
 """
-from pipeline.embeddings import queries
-from pipeline.embeddings.queries import QUERIES
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from pipeline.paths import ARTIFACTS_DIR
+from pipeline.embeddings.model_loader import load_ml02_model
+from pipeline.embeddings.embedding_store import EMBEDDINGS_DIR
 
 QUERIES = [
     {
@@ -371,3 +382,121 @@ QUERIES = [
 
 def get_queries() -> list[dict[str, object]]:
     return [query.copy() for query in QUERIES]
+
+
+def save_for_manual_evaluation(top_k: int = 10, output_dir: Path | None = None) -> Path:
+    """
+    Ejecuta la recuperación con el modelo de embeddings y guarda un CSV con los resultados.
+
+    Para cada query:
+    1. Genera el embedding usando el modelo seleccionado.
+    2. Calcula similitud coseno con todos los documentos.
+    3. Recupera los top_k documentos más similares.
+    4. Guarda en CSV con retrieval_result relleno por el modelo.
+
+    El CSV incluye:
+    - query_id: Identificador de la query (Q001-Q060).
+    - query: Texto original de la query.
+    - intent: Intento turístico de la query.
+    - expected_concepts: Conceptos esperados en la recuperación.
+    - retrieval_result: Documentos recuperados por el modelo (relleno automático).
+    - relevance_score: Columna vacía para el juicio de valor (1-5).
+    - notes: Columna vacía para notas adicionales.
+
+    Args:
+        top_k: Número de documentos a recuperar por query.
+        output_dir: Directorio donde guardar el CSV. Por defecto pipeline/evaluation/.
+
+    Returns:
+        Path al archivo CSV generado.
+    """
+    if output_dir is None:
+        output_dir = Path(__file__).parent.parent.parent / "pipeline" / "evaluation"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Cargar modelo y configuración
+    print("=" * 65)
+    print("RECUPERACIÓN DE DOCUMENTOS - ML-04 (60 queries)")
+    print("=" * 65)
+
+    model, config = load_ml02_model()
+    model_name = config["model_name"]
+    print(f"Modelo: {model_name}")
+
+    # Cargar documentos
+    docs_path = ARTIFACTS_DIR / "data03_docs.parquet"
+    docs = pd.read_parquet(docs_path)
+    print(f"Documentos cargados: {len(docs):,}")
+
+    # Cargar embeddings de documentos
+    vectors_path = EMBEDDINGS_DIR / "documents" / "vectors.npy"
+    doc_embeddings = np.load(vectors_path)
+    print(f"Embeddings cargados: {doc_embeddings.shape[0]:,} vectores de {doc_embeddings.shape[1]} dim")
+
+    # Normalizar embeddings para similitud coseno
+    if config.get("normalized", True):
+        norms = np.linalg.norm(doc_embeddings, axis=1, keepdims=True)
+        norms = np.where(norms == 0, 1, norms)
+        doc_embeddings = doc_embeddings / norms
+
+    queries = get_queries()
+    print(f"Queries a evaluar: {len(queries)}")
+    print(f"Top-k: {top_k}")
+    print()
+
+    rows = []
+    for q in queries:
+        query_text = q["query"]
+
+        # Generar embedding de la query
+        query_embedding = model.encode(
+            query_text,
+            normalize_embeddings=config.get("normalized", True)
+        )
+
+        # Calcular similitud coseno con todos los documentos
+        similarities = doc_embeddings @ query_embedding
+
+        # Obtener top_k índices
+        top_indices = np.argsort(similarities)[::-1][:top_k]
+
+        # Construir el resultado de recuperación como texto legible
+        retrieval_parts = []
+        for rank, idx in enumerate(top_indices, start=1):
+            sim_score = float(similarities[idx])
+            doc_row = docs.iloc[idx]
+            part = f"[{rank}] {doc_row['town_name']} ({doc_row['region_name']}): {doc_row['embedding_text'][:120]}... (sim: {sim_score:.4f})"
+            retrieval_parts.append(part)
+
+        retrieval_result = " | ".join(retrieval_parts)
+
+        top1_town = docs.iloc[top_indices[0]]["town_name"]
+        top1_sim = float(similarities[top_indices[0]])
+        print(f"  {q['query_id']}: Top-1 -> {top1_town} (sim: {top1_sim:.4f})")
+
+        rows.append({
+            "query_id": q["query_id"],
+            "query": q["query"],
+            "intent": q["intent"],
+            "expected_concepts": json.dumps(q["expected_concepts"], ensure_ascii=False),
+            "retrieval_result": retrieval_result,
+            "relevance_score": "",
+            "notes": "",
+        })
+
+    df = pd.DataFrame(rows)
+    csv_path = output_dir / "retrieval_evaluation_ml04.csv"
+    df.to_csv(csv_path, index=False, encoding="utf-8-sig")
+
+    print()
+    print(f"CSV guardado en: {csv_path}")
+    print(f"Total queries: {len(df)}")
+    print("Columna retrieval_result: rellena con resultados del modelo")
+    print("Columnas vacías para evaluación manual: relevance_score, notes")
+    print("=" * 65)
+
+    return csv_path
+
+
+if __name__ == "__main__":
+    save_for_manual_evaluation()
