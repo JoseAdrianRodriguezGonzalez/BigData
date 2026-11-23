@@ -1,0 +1,29 @@
+{
+  "config": {
+    "maxIter": 217,
+    "stepSize": 0.001580803982661233,
+    "blockSize": 32,
+    "tol": 1.8093802509881716E-4,
+    "solver": "l-bfgs",
+    "hiddenLayers": [17]
+  },
+  "valMacroF1": 0.999533322278852,
+  "testMacroF1": 0.9890731690173561,
+  "temperature": 0.8,
+  "classThresholds": [0.1,0.1,0.2,0.30000000000000004,0.35],
+  "logitAdjustment": [0.4210289502378939,1.5260899347195043,2.603343403921448,3.6343887210559203,3.656637882394799],
+  "polarityMetrics": {
+  "accuracy": 0.6786276661735936,
+  "f1Macro": 0.978387040887041,
+  "f1Weighted": 0.9806152306152306,
+  "precisionMacro": 0.978387040887041,
+  "recallMacro": 0.978387040887041
+},
+  "typeMetrics": {
+  "accuracy": 0.9550985350956721,
+  "f1Macro": 0.9997592971476712,
+  "f1Weighted": 0.9997592971476713,
+  "precisionMacro": 0.9997592971476712,
+  "recallMacro": 0.9997592971476712
+}
+}

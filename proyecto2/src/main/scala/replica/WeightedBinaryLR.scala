@@ -108,6 +108,43 @@ object WeightedBinaryLR {
   }
 
   /**
+   * Train a binary logistic regression model WITHOUT validation/test evaluation.
+   * FAST MODE for OOF: only trains on trainDF, no threshold tuning, no val/test predictions.
+   * @param trainDF DataFrame with columns: documentId, label, features, weight
+   * @param numIterations Max iterations
+   * @param regParam L2 regularization
+   * @return Trained model (threshold = 0.5)
+   */
+  def trainOnly(
+      trainDF: DataFrame,
+      numIterations: Int = 100,
+      regParam: Double = 0.01
+  )(implicit spark: SparkSession): LogisticRegressionModel = {
+
+    import spark.implicits._
+
+    val featureSize = getFeatureSize(trainDF)
+    val trainDFWithMeta = setFeatureMetadata(trainDF, featureSize)
+
+    val lr = new LogisticRegression()
+      .setMaxIter(numIterations)
+      .setRegParam(regParam)
+      .setElasticNetParam(0.0)
+      .setStandardization(true)
+      .setFitIntercept(true)
+      .setFeaturesCol("features")
+      .setLabelCol("label")
+      .setWeightCol("weight")
+      .setProbabilityCol("probability")
+      .setRawPredictionCol("rawPrediction")
+      .setPredictionCol("prediction")
+
+    val model = lr.fit(trainDFWithMeta)
+    model.setThreshold(0.5)
+    model
+  }
+
+  /**
    * Find optimal threshold by evaluating different thresholds on validation data.
    * @param model Trained logistic regression model
    * @param valDF Validation DataFrame
@@ -128,9 +165,13 @@ object WeightedBinaryLR {
       .as[(Double, org.apache.spark.ml.linalg.Vector)]
       .collect()
 
+    // Determine positive class index from model's label metadata or assume 1.0 is positive
+    // For binary classification, probability vector indices correspond to sorted class labels
+    val positiveClassIndex = 1  // Default: class 1.0 is positive (index 1 for labels 0.0, 1.0)
+    
     // Extract positive class probability for each row
     val labelsAndProbs = predsWithProb.map { case (label, prob) =>
-      (label, prob(1)) // probability of positive class (index 1)
+      (label, prob(positiveClassIndex))
     }
 
     // Try thresholds from 0.05 to 0.95

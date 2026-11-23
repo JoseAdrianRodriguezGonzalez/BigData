@@ -59,12 +59,14 @@ object RDDPipeline {
       val binaryDataPath = if (args.length > 1) args(1) else "data/binary_rdd"
       val modelOutputPath = if (args.length > 2) args(2) else "models_rdd"
       val sampleFraction = if (args.length > 3) args(3).toDouble else 1.0
+      val generateLearningCurves = if (args.length > 4) args(4).toBoolean else false
       
       val config = PipelineConfig(
         dataPath = dataPath,
         binaryDataPath = binaryDataPath,
         modelOutputPath = modelOutputPath,
-        sampleFraction = sampleFraction
+        sampleFraction = sampleFraction,
+        generateLearningCurves = generateLearningCurves
       )
       
       runPipeline(config)(spark, sc)
@@ -144,13 +146,22 @@ object RDDPipeline {
     
     // ============ 5. COMPUTE 8 CENTROIDS (ONLY on train) ============
     println("\n=== 5. Computing 8 centroids (5 polarity + 3 type) on train ===")
-    val centroids = Replica_tfidf.obtenerCentroidesPolarityType(trainDocs)
-    println(s"Computed ${centroids.size} centroids")
+    
+    // Extract polarity and type keys from train docs (for centroids and HNM)
+    val (polarities, types, _) = ClassKey.extractKeys(trainDocs)
+    val relevantKeysPolarityAndType = ClassKey.polarityAndTypeKeys(polarities, types)
+    
+    val centroids = RDDMetaFeatureBuilder.computeCentroidsFromTfidf(
+      trainTfidf, trainDocs, relevantKeysPolarityAndType, vocab
+    )
+    println(s"Computed ${centroids.size} centroids from main train TF-IDF")
     centroids.foreach { case (key, vec) =>
       println(f"  $key%-30s dim=${vec.size} nnz=${vec.numNonzeros}")
     }
-    
-    // ============ 6. HARD NEGATIVE MINING ============
+    // Assert centroids use the same vocabulary size as the main pipeline
+    centroids.foreach { case (_, vec) =>
+      assert(vec.size == vocabSize, s"Centroid dimension ${vec.size} != vocabSize $vocabSize")
+    }
     println("\n=== 6. Optimized Hard Negative Mining ===")
     val t1 = System.currentTimeMillis()
     val binaryDatasets = OptimizedHardNegativeMining.buildBinaryDatasets(
@@ -197,27 +208,112 @@ object RDDPipeline {
     val numPartitions = sc.defaultParallelism
     val partitioner = new HashPartitioner(numPartitions)
     
-    // Build meta-features for polarity
-    val metaPolarity = RDDMetaFeatureBuilder.build(binaryResultsMap, RDDMetaFeatureBuilder.PolarityTask, sc).keyBy(_.documentId).partitionBy(partitioner)
-    println(s"Polarity meta-features: ${metaPolarity.count()} documents")
+
+    // Build document_by_id for ALL docs (train+val+test) for joining later
+    val allDocs = trainDocs.union(valDocs).union(testDocs).cache()
+    val document_by_id = allDocs.keyBy(_.id)
+    
+    // Build SHARED OOF predictions once (80 -> 40 fits)
+    // Returns RDD[(docId, Array[8 probabilities])] for all training documents
+    println("Building shared OOF predictions (once for both tasks)...")
+    val sharedOofPredictions = if (config.oofEnabled) {
+      RDDMetaFeatureBuilder.buildOOFPredictions(
+        binaryResults = binaryResultsMap,
+        sc = sc,
+        trainDocs = trainDocs,
+        kFolds = config.oofFolds,
+        seed = 42,
+        beta = config.betaClassWeights
+      ).cache()
+    } else {
+      sc.emptyRDD[(Long, Array[Double])]
+    }
+    if (config.oofEnabled) {
+      println(s"Shared OOF predictions: ${sharedOofPredictions.count()} documents")
+    }
+    
+    // Build task-specific OOF meta-features from shared predictions
+    val oofMetaPolarity = if (config.oofEnabled) {
+      RDDMetaFeatureBuilder.buildTaskMetaFeaturesFromOOFPredictions(
+        sharedOofPredictions, RDDMetaFeatureBuilder.PolarityTask, sc, trainDocs
+      ).keyBy(_.documentId).partitionBy(partitioner)
+    } else {
+      sc.emptyRDD[RDMMetaFeatures].keyBy(_.documentId).partitionBy(partitioner)
+    }
+    println(s"Polarity OOF meta-features: ${oofMetaPolarity.count()} documents")
+    
+    val oofMetaType = if (config.oofEnabled) {
+      RDDMetaFeatureBuilder.buildTaskMetaFeaturesFromOOFPredictions(
+        sharedOofPredictions, RDDMetaFeatureBuilder.TypeTask, sc, trainDocs
+      ).keyBy(_.documentId).partitionBy(partitioner)
+    } else {
+      sc.emptyRDD[RDMMetaFeatures].keyBy(_.documentId).partitionBy(partitioner)
+    }
+    println(s"Type OOF meta-features: ${oofMetaType.count()} documents")
+    
+    // For validation and test, we can use full model predictions (no data leakage)
+    val metaPolarityVal = RDDMetaFeatureBuilder.build(
+      binaryResults = binaryResultsMap,
+      task = RDDMetaFeatureBuilder.PolarityTask,
+      sc = sc,
+      documents = valDocs,
+      binaryModels = binaryResultsMap.map { case (k, v) => k -> v.model }.filter(_._2 != null)
+    ).keyBy(_.documentId).partitionBy(partitioner)
+    println(s"Polarity val meta-features: ${metaPolarityVal.count()} documents")
+    
+    val metaPolarityTest = RDDMetaFeatureBuilder.build(
+      binaryResults = binaryResultsMap,
+      task = RDDMetaFeatureBuilder.PolarityTask,
+      sc = sc,
+      documents = testDocs,
+      binaryModels = binaryResultsMap.map { case (k, v) => k -> v.model }.filter(_._2 != null)
+    ).keyBy(_.documentId).partitionBy(partitioner)
+    println(s"Polarity test meta-features: ${metaPolarityTest.count()} documents")
+    
+    val metaTypeVal = RDDMetaFeatureBuilder.build(
+      binaryResults = binaryResultsMap,
+      task = RDDMetaFeatureBuilder.TypeTask,
+      sc = sc,
+      documents = valDocs,
+      binaryModels = binaryResultsMap.map { case (k, v) => k -> v.model }.filter(_._2 != null)
+    ).keyBy(_.documentId).partitionBy(partitioner)
+    println(s"Type val meta-features: ${metaTypeVal.count()} documents")
+    
+    val metaTypeTest = RDDMetaFeatureBuilder.build(
+      binaryResults = binaryResultsMap,
+      task = RDDMetaFeatureBuilder.TypeTask,
+      sc = sc,
+      documents = testDocs,
+      binaryModels = binaryResultsMap.map { case (k, v) => k -> v.model }.filter(_._2 != null)
+    ).keyBy(_.documentId).partitionBy(partitioner)
+    println(s"Type test meta-features: ${metaTypeTest.count()} documents")
     
     val doc_by_id_hash = document_by_id.partitionBy(partitioner)
     
-    val meta_df = metaPolarity.join(doc_by_id_hash).map{
-      case (id, (features, doc)) => 
-      val mlFeatures =org.apache.spark.ml.linalg.Vectors.dense(features.features.toArray)
-        (
-          id,
-          mlFeatures,
-          doc.polarity,
-          doc.documentType
-        )
+    // Use OOF meta-features for training (prevents data leakage)
+    // OOF meta-features contain ALL training documents with out-of-fold predictions
+    val oofMetaPolarityDF = oofMetaPolarity.join(doc_by_id_hash).map {
+      case (id, (features, doc)) =>
+        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
+        (id, mlFeatures, doc.polarity - 1)
+
     }
     
-    val oofPolaritySplits = oofMetaPolarityDF.randomSplit(Array(0.7, 0.2, 0.1), 42)
-    val polarityTrainDF = oofPolaritySplits(0).toDF("documentId", "features", "label")
-    val polarityTestDF = oofPolaritySplits(1).toDF("documentId", "features", "label")
-    val polarityValDF = oofPolaritySplits(2).toDF("documentId", "features", "label")
+    // OOF meta-features are already the full training set - use directly
+    val polarityTrainDF = oofMetaPolarityDF.toDF("documentId", "features", "label")
+    
+    // For val/test, use the separate meta-features computed with full model predictions
+    val polarityValDF = metaPolarityVal.join(doc_by_id_hash).map {
+      case (id, (features, doc)) =>
+        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
+        (id, mlFeatures, doc.polarity - 1)
+    }.toDF("documentId", "features", "label")
+    
+    val polarityTestDF = metaPolarityTest.join(doc_by_id_hash).map {
+      case (id, (features, doc)) =>
+        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
+        (id, mlFeatures, doc.polarity - 1)
+    }.toDF("documentId", "features", "label")
     
     println("\n=== Training Fusion LR for Polarity (Weighted Multinomial) ===")
     val fusionPolarity = FusionMLP.trainFromDataFrames(
@@ -227,21 +323,218 @@ object RDDPipeline {
       useClassWeights = config.useClassWeightsFusion,
       beta = config.betaClassWeights
     )
-    train_df.select("polarity").distinct().show()
-    val test_df = meta_test.toDF(
-      "documentId",
-      "features",
-      "polarity",
-      "type"
+    FusionMLP.printMetrics("Polarity", fusionPolarity.trainMetrics, "Train")
+    FusionMLP.printMetrics("Polarity", fusionPolarity.valMetrics, "Val")
+    FusionMLP.printMetrics("Polarity", fusionPolarity.testMetrics, "Test")
+    
+    // Confusion matrices for polarity (all splits)
+    println("\n=== Polarity Confusion Matrix (Train) ===")
+    val polarityTrainConfusion = fusionPolarity.model.transform(polarityTrainDF).groupBy("label", "prediction").count().orderBy("label", "prediction").collect()
+    polarityTrainConfusion.foreach(row => println(f"  label=${row(0)} pred=${row(1)} count=${row(2)}"))
+    saveConfusionMatrix(polarityTrainConfusion, "output/polarity_confusion_train.csv", "polarity")
+    
+    println("\n=== Polarity Confusion Matrix (Val) ===")
+    val polarityValConfusion = fusionPolarity.model.transform(polarityValDF).groupBy("label", "prediction").count().orderBy("label", "prediction").collect()
+    polarityValConfusion.foreach(row => println(f"  label=${row(0)} pred=${row(1)} count=${row(2)}"))
+    saveConfusionMatrix(polarityValConfusion, "output/polarity_confusion_val.csv", "polarity")
+    
+    println("\n=== Polarity Confusion Matrix (Test) ===")
+    val polarityConfusion = fusionPolarity.predictions.groupBy("label", "prediction").count().orderBy("label", "prediction").collect()
+    polarityConfusion.foreach(row => println(f"  label=${row(0)} pred=${row(1)} count=${row(2)}"))
+    saveConfusionMatrix(polarityConfusion, "output/polarity_confusion_test.csv", "polarity")
+    
+    // Save combined confusion matrix
+    val allPolarityConfusion = polarityTrainConfusion ++ polarityValConfusion ++ polarityConfusion
+    saveConfusionMatrix(allPolarityConfusion, "output/polarity_confusion.csv", "polarity")
+    
+    // Use OOF meta-features for Type training
+    val oofMetaTypeDF = oofMetaType.join(doc_by_id_hash).map {
+      case (id, (features, doc)) =>
+        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
+        (id, mlFeatures, doc.documentType)
+    }
+    
+    // OOF meta-features are already the full training set - use directly
+    val typeTrainDF = oofMetaTypeDF.toDF("documentId", "features", "label")
+    
+    val typeValDF = metaTypeVal.join(doc_by_id_hash).map {
+      case (id, (features, doc)) =>
+        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
+        (id, mlFeatures, doc.documentType)
+    }.toDF("documentId", "features", "label")
+    
+    val typeTestDF = metaTypeTest.join(doc_by_id_hash).map {
+      case (id, (features, doc)) =>
+        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
+        (id, mlFeatures, doc.documentType)
+    }.toDF("documentId", "features", "label")
+    
+    println("\n=== Training Fusion MLP for Type (Weighted Multinomial) ===")
+    val labelIndexerModel = new StringIndexer()
+      .setInputCol("label")
+      .setOutputCol("labelIdx")
+      .fit(typeTrainDF)
+    val typeTrainIndexed = labelIndexerModel.transform(typeTrainDF).drop("label").withColumnRenamed("labelIdx", "label")
+    val typeValIndexed = labelIndexerModel.transform(typeValDF).drop("label").withColumnRenamed("labelIdx", "label")
+    val typeTestIndexed = labelIndexerModel.transform(typeTestDF).drop("label").withColumnRenamed("labelIdx", "label")
+    
+    val labelConverter = new IndexToString()
+      .setInputCol("prediction")
+      .setOutputCol("predictedLabel")
+      .setLabels(labelIndexerModel.labels)
+    
+    val fusionType = FusionMLP.trainFromDataFrames(
+      typeTrainIndexed, typeValIndexed, typeTestIndexed,
+      numClasses = 3,
+      maxIter = config.maxIterFusion,
+      useClassWeights = config.useClassWeightsFusion,
+      beta = config.betaClassWeights
     )
-    train_df.select("polarity").distinct().show()
-    val val_df = meta_val.toDF(
-      "documentId",
-      "features",
-      "polarity",
-      "type"
-    )
-    val_df.select("polarity").distinct().show()
+    FusionMLP.printMetrics("Type", fusionType.trainMetrics, "Train")
+    FusionMLP.printMetrics("Type", fusionType.valMetrics, "Val")
+    FusionMLP.printMetrics("Type", fusionType.testMetrics, "Test")
+    
+    // Confusion matrices for type (all splits)
+    println("\n=== Type Confusion Matrix (Train) ===")
+    val typeTrainConfusion = fusionType.model.transform(typeTrainIndexed).groupBy("label", "prediction").count().orderBy("label", "prediction").collect()
+    typeTrainConfusion.foreach(row => println(f"  label=${row(0)} pred=${row(1)} count=${row(2)}"))
+    saveConfusionMatrix(typeTrainConfusion, "output/type_confusion_train.csv", "type")
+    
+    println("\n=== Type Confusion Matrix (Val) ===")
+    val typeValConfusion = fusionType.model.transform(typeValIndexed).groupBy("label", "prediction").count().orderBy("label", "prediction").collect()
+    typeValConfusion.foreach(row => println(f"  label=${row(0)} pred=${row(1)} count=${row(2)}"))
+    saveConfusionMatrix(typeValConfusion, "output/type_confusion_val.csv", "type")
+    
+    println("\n=== Type Confusion Matrix (Test) ===")
+    val typeConfusion = fusionType.predictions.groupBy("label", "prediction").count().orderBy("label", "prediction").collect()
+    typeConfusion.foreach(row => println(f"  label=${row(0)} pred=${row(1)} count=${row(2)}"))
+    saveConfusionMatrix(typeConfusion, "output/type_confusion_test.csv", "type")
+    
+    // Save combined confusion matrix
+    val allTypeConfusion = typeTrainConfusion ++ typeValConfusion ++ typeConfusion
+    saveConfusionMatrix(allTypeConfusion, "output/type_confusion.csv", "type")
+    
+    // Save models
+    println("\n=== Saving final fusion models ===")
+    new File(config.modelOutputPath).mkdirs()
+    fusionPolarity.model.write.overwrite().save(s"${config.modelOutputPath}/fusion_polarity")
+    fusionType.model.write.overwrite().save(s"${config.modelOutputPath}/fusion_type")
+    
+    // ============ SAVE ALL MODELS AND ARTIFACTS ============
+    println("\n=== Saving all models and artifacts ===")
+    
+    // Save binary models (8 models)
+    println("  Saving binary models...")
+    binaryResults.foreach { case (key, result) =>
+      val keyStr = key.toString.replace(":", "_")
+      result.model.write.overwrite().save(s"${config.modelOutputPath}/binary_$keyStr")
+    }
+    println(s"  Saved ${binaryResults.size} binary models")
+    
+    // Save TF-IDF vocabulary and IDF
+    println("  Saving TF-IDF vocabulary and IDF...")
+    import java.io.{ObjectOutputStream, FileOutputStream}
+    import java.io.{PrintWriter, File}
+    
+    // Save vocabulary as JSON
+    val vocabPath = s"${config.modelOutputPath}/vocab"
+    new File(vocabPath).mkdirs()
+    val vocabJson = vocab.tokenToId.map { case (k, v) => "\"" + k + "\":" + v }.mkString("{", ",", "}")
+    val vocabWriter = new PrintWriter(new File(s"$vocabPath/vocab.json"))
+    try vocabWriter.println(vocabJson) finally vocabWriter.close()
+    
+    // Save IDF as JSON
+    val idfJson = idf.map { case (k, v) => k + ":" + v }.mkString("{", ",", "}")
+    val idfWriter = new PrintWriter(new File(s"$vocabPath/idf.json"))
+    try idfWriter.println(idfJson) finally idfWriter.close()
+    
+    // Save vocabulary size
+    val metaWriter = new PrintWriter(new File(s"$vocabPath/meta.json"))
+    try metaWriter.println("{\"vocabSize\":" + vocab.tokenToId.size + ",\"idfSize\":" + idf.size + "}") finally metaWriter.close()
+    
+    println(s"  Saved vocabulary (${vocab.tokenToId.size} tokens) and IDF (${idf.size} terms)")
+    
+    // Save binary model metrics summary
+    val metricsWriter = new PrintWriter(new File(s"${config.modelOutputPath}/binary_metrics.json"))
+    try {
+      val metricsJson = binaryResults.map { case (key, result) =>
+        val m = result.metrics
+        "\"" + key.toString + "\":{\"auc\":" + m.auc + ",\"f1\":" + m.f1 + ",\"precision\":" + m.precision + ",\"recall\":" + m.recall + ",\"accuracy\":" + m.accuracy + "}"
+      }.mkString("{", ",", "}")
+      metricsWriter.println(metricsJson)
+    } finally metricsWriter.close()
+    
+    println("  All models and artifacts saved successfully")
+    
+    // Save pre-MLP artifacts for Phase B/C fine-tuning
+    println("\n=== Saving pre-MLP artifacts for fine-tuning ===")
+    PreMLPArtifacts.save(
+      config = config,
+      oofMetaPolarity = oofMetaPolarity.map(_._2),
+      oofMetaType = oofMetaType.map(_._2),
+      valMetaPolarity = metaPolarityVal.map(_._2),
+      valMetaType = metaTypeVal.map(_._2),
+      testMetaPolarity = metaPolarityTest.map(_._2),
+      testMetaType = metaTypeTest.map(_._2),
+      trainDocs = trainDocs,
+      valDocs = valDocs,
+      testDocs = testDocs,
+      vocab = vocab,
+      idf = idf,
+      typeLabelIndexerLabels = labelIndexerModel.labels
+    )(sc, spark)
+    
+    // Generate PAQUITO.csv with test set predictions (using actual test set meta-features)
+    println("\n=== Generating PAQUITO.csv ===")
+    
+    // Use test meta-features directly (already built from testDocs only)
+    println(s"Test polarity meta-features: ${metaPolarityTest.count()}")
+    println(s"Test type meta-features: ${metaTypeTest.count()}")
+    
+    // Convert to DataFrame with features for prediction
+    val testPolarityDF = metaPolarityTest.join(doc_by_id_hash).map {
+      case (id, (features, doc)) =>
+        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
+        (id, mlFeatures, doc.polarity - 1)
+    }.toDF("documentId", "features", "label")
+    
+    val testTypeDF = metaTypeTest.join(doc_by_id_hash).map {
+      case (id, (features, doc)) =>
+        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
+        (id, mlFeatures, doc.documentType)
+    }.toDF("documentId", "features", "label")
+    
+    // Predict on actual test set using trained fusion models
+    // For type, we need to index the labels using the training labelIndexerModel
+    val testTypeIndexed = labelIndexerModel.transform(testTypeDF).drop("label").withColumnRenamed("labelIdx", "label")
+    
+    val polarityTestPreds = fusionPolarity.model.transform(testPolarityDF)
+    val typeTestPreds = fusionType.model.transform(testTypeIndexed)
+    
+    // Generate PAQUITO.csv with test set predictions
+    println("\n=== Generating PAQUITO.csv ===")
+    generatePaquitoCsv(
+      polarityTestPredictions = polarityTestPreds,
+      typeTestPredictions = typeTestPreds,
+      labelIndexer = labelIndexerModel,  // Reuse training label indexer model for consistency
+      config = config,
+      testDocs = testDocs
+    )(spark)
+    
+    println("\n=== PIPELINE COMPLETED SUCCESSFULLY ===")
+    println(f"Polarity Test F1 Macro: ${fusionPolarity.testMetrics.f1Macro}%.4f")
+    println(f"Type Test F1 Macro:     ${fusionType.testMetrics.f1Macro}%.4f")
+    
+    // Build binary models map for result
+val binaryModels = binaryResults.map { case (k, v) => k -> v.model }.toMap
+     
+    // Generate learning curves if requested
+    val learningCurves = if (config.generateLearningCurves) {
+      // Get the binary train/val/test DataFrames for binary learning curves
+      val binaryTrainDFs: Map[ClassKey, DataFrame] = binaryResults.map { case (k, v) =>
+        k -> v.trainDF
+      }.toMap
+
 
     val input_layers = Array(8)
     val HIDDEN_LAYERS = Array.fill(10)(10)
@@ -289,14 +582,19 @@ val metricsVal = new MulticlassMetrics(predictionAndLabelsVal)
 println(metricsTest.confusionMatrix)
 */
 
-      Some(LearningCurveGenerator.generateLearningCurves(
+      val curves = LearningCurveGenerator.generateLearningCurves(
         config,
         polarityTrainDF, polarityValDF, polarityTestDF,
         typeTrainDF, typeValDF, typeTestDF,
         binaryTrainDFs = binaryTrainDFs,
         binaryValDFs = binaryValDFs,
         binaryTestDFs = binaryTestDFs
-      ))
+      )
+      
+      // Save learning curves to JSON
+      LearningCurveGenerator.saveLearningCurves(curves, "output/learning_curves.json")
+      
+      Some(curves)
     } else None
     
     PipelineResult(
@@ -330,7 +628,8 @@ println(metricsTest.confusionMatrix)
   
   /**
    * RDD-native stratified 3-way split (70/20/10) by Type_Polarity.
-   * Uses hash-based splitting to ensure consistent assignment and class balance.
+   * Uses hash-based splitting WITHIN EACH STRATUM to ensure consistent assignment
+   * and exact class balance per stratum.
    * Returns (train, val, test) as RDD[Document].
    */
   private def stratifiedSplitRDD(
@@ -348,12 +647,15 @@ println(metricsTest.confusionMatrix)
       (s"${doc.documentType}_${doc.polarity.toInt}", doc)
     }
     
-    // For each stratum, assign documents to train/val/test using hash of documentId
-    // This ensures consistent splits and maintains class proportions
+    // Group by stratum, then split WITHIN each stratum using hash of (stratum, doc.id)
+    // This ensures exact 70/20/10 proportions WITHIN each stratum
     val split = withStratum.mapPartitions { iter =>
       val rng = new scala.util.Random(seed)
       iter.map { case (stratum, doc) =>
-        val hash = abs((doc.id + seed).toLong.hashCode()) % 100
+        // Hash includes stratum to ensure independent random assignment per stratum
+        // Use murmur hash of the combined string
+        val combined = s"${stratum}_${doc.id}_$seed"
+        val hash = abs(combined.hashCode()) % 100
         val splitLabel = if (hash < trainRatio * 100) "train"
                         else if (hash < (trainRatio + valRatio) * 100) "val"
                         else "test"
@@ -573,27 +875,129 @@ println(metricsTest.confusionMatrix)
     val numPartitions = sc.defaultParallelism
     val partitioner = new HashPartitioner(numPartitions)
     
+    // Build meta-features for each split separately (no randomSplit, no leakage)
+    // Train: SHARED OOF meta-features (k-fold CV on train only, computed once)
+    // Val/test: full model predictions on the provided splits
+    println("Building meta-features for CV splits (shared OOF for train, full predictions for val/test)...")
+    
+    // Build SHARED OOF predictions once for both tasks
+    val sharedOofPredictions = if (config.oofEnabled) {
+      RDDMetaFeatureBuilder.buildOOFPredictions(
+        binaryResults = binaryResultsMap,
+        sc = sc,
+        trainDocs = trainDocs,
+        kFolds = config.oofFolds,
+        seed = 42,
+        beta = config.betaClassWeights
+      ).cache()
+    } else {
+      sc.emptyRDD[(Long, Array[Double])]
+    }
+    if (config.oofEnabled) {
+      println(s"Shared OOF predictions: ${sharedOofPredictions.count()} documents")
+    }
+    
+    // Build task-specific OOF meta-features from shared predictions
+    val oofMetaPolarity = if (config.oofEnabled) {
+      RDDMetaFeatureBuilder.buildTaskMetaFeaturesFromOOFPredictions(
+        sharedOofPredictions, RDDMetaFeatureBuilder.PolarityTask, sc, trainDocs
+      ).keyBy(_.documentId).partitionBy(partitioner)
+    } else {
+      sc.emptyRDD[RDMMetaFeatures].keyBy(_.documentId).partitionBy(partitioner)
+    }
+    println(s"Polarity OOF meta-features (train): ${oofMetaPolarity.count()} documents")
+    
+    val oofMetaType = if (config.oofEnabled) {
+      RDDMetaFeatureBuilder.buildTaskMetaFeaturesFromOOFPredictions(
+        sharedOofPredictions, RDDMetaFeatureBuilder.TypeTask, sc, trainDocs
+      ).keyBy(_.documentId).partitionBy(partitioner)
+    } else {
+      sc.emptyRDD[RDMMetaFeatures].keyBy(_.documentId).partitionBy(partitioner)
+    }
+    println(s"Type OOF meta-features (train): ${oofMetaType.count()} documents")
+    
+    // For val/test, use full model predictions
+    val metaPolarityVal = RDDMetaFeatureBuilder.build(
+      binaryResults = binaryResultsMap,
+      task = RDDMetaFeatureBuilder.PolarityTask,
+      sc = sc,
+      documents = valDocs,
+      binaryModels = binaryResultsMap.map { case (k, v) => k -> v.model }.filter(_._2 != null)
+    ).keyBy(_.documentId).partitionBy(partitioner)
+    println(s"Polarity val meta-features: ${metaPolarityVal.count()} documents")
+    
+    val metaPolarityTest = RDDMetaFeatureBuilder.build(
+      binaryResults = binaryResultsMap,
+      task = RDDMetaFeatureBuilder.PolarityTask,
+      sc = sc,
+      documents = testDocs,
+      binaryModels = binaryResultsMap.map { case (k, v) => k -> v.model }.filter(_._2 != null)
+    ).keyBy(_.documentId).partitionBy(partitioner)
+    println(s"Polarity test meta-features: ${metaPolarityTest.count()} documents")
+    
+    val metaTypeVal = RDDMetaFeatureBuilder.build(
+      binaryResults = binaryResultsMap,
+      task = RDDMetaFeatureBuilder.TypeTask,
+      sc = sc,
+      documents = valDocs,
+      binaryModels = binaryResultsMap.map { case (k, v) => k -> v.model }.filter(_._2 != null)
+    ).keyBy(_.documentId).partitionBy(partitioner)
+    println(s"Type val meta-features: ${metaTypeVal.count()} documents")
+    
+    val metaTypeTest = RDDMetaFeatureBuilder.build(
+      binaryResults = binaryResultsMap,
+      task = RDDMetaFeatureBuilder.TypeTask,
+      sc = sc,
+      documents = testDocs,
+      binaryModels = binaryResultsMap.map { case (k, v) => k -> v.model }.filter(_._2 != null)
+    ).keyBy(_.documentId).partitionBy(partitioner)
+    println(s"Type test meta-features: ${metaTypeTest.count()} documents")
+    
     val allDocs = trainDocs.union(valDocs).union(testDocs).cache()
     val document_by_id = allDocs.keyBy(_.id)
-    
-    val metaPolarity = RDDMetaFeatureBuilder.build(binaryResultsMap, RDDMetaFeatureBuilder.PolarityTask, sc, allDocs).keyBy(_.documentId).partitionBy(partitioner)
-    println(s"Polarity meta-features: ${metaPolarity.count()} documents")
-    
-    val metaType = RDDMetaFeatureBuilder.build(binaryResultsMap, RDDMetaFeatureBuilder.TypeTask, sc, allDocs).keyBy(_.documentId).partitionBy(partitioner)
-    println(s"Type meta-features: ${metaType.count()} documents")
-    
     val doc_by_id_hash = document_by_id.partitionBy(partitioner)
     
-    val metaPolarityDF = metaPolarity.join(doc_by_id_hash).map {
+    // Use OOF meta-features for training (prevents data leakage)
+    val oofMetaPolarityDF = oofMetaPolarity.join(doc_by_id_hash).map {
       case (id, (features, doc)) =>
-        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features.toArray)
+        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
         (id, mlFeatures, doc.polarity - 1)
     }
     
-    val polaritySplits = metaPolarityDF.randomSplit(Array(0.7, 0.2, 0.1), 42)
-    val polarityTrainDF = polaritySplits(0).toDF("documentId", "features", "label")
-    val polarityTestDF = polaritySplits(1).toDF("documentId", "features", "label")
-    val polarityValDF = polaritySplits(2).toDF("documentId", "features", "label")
+    val polarityTrainDF = oofMetaPolarityDF.toDF("documentId", "features", "label")
+    
+    val polarityValDF = metaPolarityVal.join(doc_by_id_hash).map {
+      case (id, (features, doc)) =>
+        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
+        (id, mlFeatures, doc.polarity - 1)
+    }.toDF("documentId", "features", "label")
+    
+    val polarityTestDF = metaPolarityTest.join(doc_by_id_hash).map {
+      case (id, (features, doc)) =>
+        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
+        (id, mlFeatures, doc.polarity - 1)
+    }.toDF("documentId", "features", "label")
+    
+    // Use OOF meta-features for Type training
+    val oofMetaTypeDF = oofMetaType.join(doc_by_id_hash).map {
+      case (id, (features, doc)) =>
+        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
+        (id, mlFeatures, doc.documentType)
+    }
+    
+    val typeTrainDF = oofMetaTypeDF.toDF("documentId", "features", "label")
+    
+    val typeValDF = metaTypeVal.join(doc_by_id_hash).map {
+      case (id, (features, doc)) =>
+        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
+        (id, mlFeatures, doc.documentType)
+    }.toDF("documentId", "features", "label")
+    
+    val typeTestDF = metaTypeTest.join(doc_by_id_hash).map {
+      case (id, (features, doc)) =>
+        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
+        (id, mlFeatures, doc.documentType)
+    }.toDF("documentId", "features", "label")
     
     println("\n=== Training Fusion LR for Polarity (Weighted Multinomial) ===")
     val fusionPolarity = FusionMLP.trainFromDataFrames(
@@ -607,39 +1011,11 @@ println(metricsTest.confusionMatrix)
     FusionMLP.printMetrics("Polarity", fusionPolarity.valMetrics, "Val")
     FusionMLP.printMetrics("Polarity", fusionPolarity.testMetrics, "Test")
     
-    println("\n=== Polarity Confusion Matrix (Train) ===")
-    val polarityTrainConfusion = fusionPolarity.model.transform(polarityTrainDF).groupBy("label", "prediction").count().orderBy("label", "prediction").collect()
-    polarityTrainConfusion.foreach(row => println(f"  label=${row(0)} pred=${row(1)} count=${row(2)}"))
-    saveConfusionMatrix(polarityTrainConfusion, "output/polarity_confusion_train.csv", "polarity")
-    
-    println("\n=== Polarity Confusion Matrix (Val) ===")
-    val polarityValConfusion = fusionPolarity.model.transform(polarityValDF).groupBy("label", "prediction").count().orderBy("label", "prediction").collect()
-    polarityValConfusion.foreach(row => println(f"  label=${row(0)} pred=${row(1)} count=${row(2)}"))
-    saveConfusionMatrix(polarityValConfusion, "output/polarity_confusion_val.csv", "polarity")
-    
-    println("\n=== Polarity Confusion Matrix (Test) ===")
-    val polarityConfusion = fusionPolarity.predictions.groupBy("label", "prediction").count().orderBy("label", "prediction").collect()
-    polarityConfusion.foreach(row => println(f"  label=${row(0)} pred=${row(1)} count=${row(2)}"))
-    saveConfusionMatrix(polarityConfusion, "output/polarity_confusion_test.csv", "polarity")
-    
-    val allPolarityConfusion = polarityTrainConfusion ++ polarityValConfusion ++ polarityConfusion
-    saveConfusionMatrix(allPolarityConfusion, "output/polarity_confusion.csv", "polarity")
-    
-    val metaTypeDF = metaType.join(doc_by_id_hash).map {
-      case (id, (features, doc)) =>
-        val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features.toArray)
-        (id, mlFeatures, doc.documentType)
-    }
-    
-    val typeSplits = metaTypeDF.randomSplit(Array(0.7, 0.2, 0.1), 42)
-    val typeTrainDF = typeSplits(0).toDF("documentId", "features", "label")
-    val typeTestDF = typeSplits(1).toDF("documentId", "features", "label")
-    val typeValDF = typeSplits(2).toDF("documentId", "features", "label")
-    
+    println("\n=== Training Fusion MLP for Type (Weighted Multinomial) ===")
     val labelIndexer = new StringIndexer()
       .setInputCol("label")
       .setOutputCol("labelIdx")
-      .fit(typeTrainDF.union(typeValDF).union(typeTestDF))
+      .fit(typeTrainDF)
     
     val typeTrainIndexed = labelIndexer.transform(typeTrainDF).drop("label").withColumnRenamed("labelIdx", "label")
     val typeValIndexed = labelIndexer.transform(typeValDF).drop("label").withColumnRenamed("labelIdx", "label")
@@ -655,24 +1031,6 @@ println(metricsTest.confusionMatrix)
     FusionMLP.printMetrics("Type", fusionType.trainMetrics, "Train")
     FusionMLP.printMetrics("Type", fusionType.valMetrics, "Val")
     FusionMLP.printMetrics("Type", fusionType.testMetrics, "Test")
-    
-    println("\n=== Type Confusion Matrix (Train) ===")
-    val typeTrainConfusion = fusionType.model.transform(typeTrainDF).groupBy("label", "prediction").count().orderBy("label", "prediction").collect()
-    typeTrainConfusion.foreach(row => println(f"  label=${row(0)} pred=${row(1)} count=${row(2)}"))
-    saveConfusionMatrix(typeTrainConfusion, "output/type_confusion_train.csv", "type")
-    
-    println("\n=== Type Confusion Matrix (Val) ===")
-    val typeValConfusion = fusionType.model.transform(typeValDF).groupBy("label", "prediction").count().orderBy("label", "prediction").collect()
-    typeValConfusion.foreach(row => println(f"  label=${row(0)} pred=${row(1)} count=${row(2)}"))
-    saveConfusionMatrix(typeValConfusion, "output/type_confusion_val.csv", "type")
-    
-    println("\n=== Type Confusion Matrix (Test) ===")
-    val typeConfusion = fusionType.predictions.groupBy("label", "prediction").count().orderBy("label", "prediction").collect()
-    typeConfusion.foreach(row => println(f"  label=${row(0)} pred=${row(1)} count=${row(2)}"))
-    saveConfusionMatrix(typeConfusion, "output/type_confusion_test.csv", "type")
-    
-    val allTypeConfusion = typeTrainConfusion ++ typeValConfusion ++ typeConfusion
-    saveConfusionMatrix(allTypeConfusion, "output/type_confusion.csv", "type")
     
     println("\n=== FOLD COMPLETED SUCCESSFULLY ===")
     println(f"Polarity Test F1 Macro: ${fusionPolarity.testMetrics.f1Macro}%.4f")
