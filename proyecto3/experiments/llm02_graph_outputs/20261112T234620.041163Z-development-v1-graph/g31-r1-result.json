@@ -1,0 +1,64 @@
+{
+  "case": {
+    "id": "g31",
+    "group": "development",
+    "query": "Algo bonito",
+    "nodes": [
+      [
+        "unresolved",
+        "bonito"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "unresolved": [
+        "bonito"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Aparición inexistente"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Aparición inexistente"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Aparición inexistente"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.4034929689987621
+}

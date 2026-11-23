@@ -1,0 +1,100 @@
+{
+  "case": {
+    "id": "g16",
+    "group": "development",
+    "query": "Quiero hotel cerca de la playa",
+    "nodes": [
+      [
+        "want",
+        "hotel",
+        "hotel cerca de la playa"
+      ],
+      [
+        "entity",
+        "playa"
+      ]
+    ],
+    "edges": [
+      [
+        "near",
+        0,
+        1,
+        "hotel cerca de la playa"
+      ]
+    ],
+    "expected": {
+      "unresolved": [
+        "hotel cerca de la playa"
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'playa'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'playa'"
+    },
+    {
+      "dimension": "classification",
+      "message": "ubicaciones: inesperado 'playa'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'playa'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'playa'"
+    },
+    {
+      "dimension": "classification",
+      "message": "ubicaciones: inesperado 'playa'"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'playa'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'playa'"
+    },
+    {
+      "dimension": "classification",
+      "message": "ubicaciones: inesperado 'playa'"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.39961599599701003
+}

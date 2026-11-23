@@ -1,0 +1,103 @@
+{
+  "case": {
+    "id": "g28",
+    "group": "development",
+    "query": "Quiero clima cálido",
+    "nodes": [
+      [
+        "want",
+        "clima cálido"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "clima:calido",
+          "positive",
+          "flexible",
+          "clima cálido"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [],
+  "extraction_errors": [],
+  "relation_errors": [],
+  "contract_errors": [],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Quiero clima cálido",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "clima",
+          "attribute": "calido",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "clima cálido"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": []
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "clima",
+          "attribute": "calido",
+          "polarity": "positive",
+          "requirement": "flexible",
+          "weight": 1.0,
+          "original_text": "clima cálido"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [],
+      "original_query": "Quiero clima cálido",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "want",
+        "span": {
+          "start": 7,
+          "end": 19,
+          "text": "clima cálido"
+        },
+        "feature_id": "clima:calido"
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "want",
+          "text": "clima cálido",
+          "occurrence": 0,
+          "evidence": "clima cálido"
+        }
+      ],
+      "edges": []
+    }
+  },
+  "passed": true,
+  "errors": [],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.4267744339995261
+}

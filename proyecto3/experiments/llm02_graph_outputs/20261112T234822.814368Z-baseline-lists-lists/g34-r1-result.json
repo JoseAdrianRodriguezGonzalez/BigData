@@ -1,0 +1,89 @@
+{
+  "case": {
+    "id": "g34",
+    "group": "development",
+    "query": "Quiero bosque y excluye Cancún",
+    "nodes": [
+      [
+        "want",
+        "bosque"
+      ],
+      [
+        "exclude",
+        "Cancún",
+        "excluye Cancún"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ]
+      ],
+      "unresolved": [
+        "excluye Cancún"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Cancún'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Cancún'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Cancún'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Cancún'"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'Cancún'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'Cancún'"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.4288542609974684
+}

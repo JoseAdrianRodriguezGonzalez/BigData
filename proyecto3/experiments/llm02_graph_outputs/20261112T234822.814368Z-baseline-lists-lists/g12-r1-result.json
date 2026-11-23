@@ -1,0 +1,116 @@
+{
+  "case": {
+    "id": "g12",
+    "group": "development",
+    "query": "Quiero bosque y sin playas",
+    "nodes": [
+      [
+        "want",
+        "bosque"
+      ],
+      [
+        "avoid",
+        "playas",
+        "sin playas"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ],
+        [
+          "paisaje:playa",
+          "negative",
+          "flexible",
+          "sin playas"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "literalness",
+      "message": "evita: fragmento no literal 'nada de playas'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'sin playas'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'nada de playas'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "literalness",
+      "message": "evita: fragmento no literal 'nada de playas'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'sin playas'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'nada de playas'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "literalness",
+      "message": "evita: fragmento no literal 'nada de playas'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'sin playas'"
+    },
+    {
+      "dimension": "classification",
+      "message": "evita: inesperado 'nada de playas'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Quiero', 'preferencia': 'bosque', 'tipo': 'obligatoriedad'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.5936987319983018
+}

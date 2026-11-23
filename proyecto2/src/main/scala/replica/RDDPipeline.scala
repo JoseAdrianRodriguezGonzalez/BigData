@@ -15,14 +15,8 @@ import preprocessing.{
 }
 import balancing.BalancingMethods
 import java.io.File
-import org.apache.spark.ml.classification.{MultilayerPerceptronClassifier, LogisticRegressionModel}
-import org.apache.spark.ml.evaluation.MulticlassClassificationEvaluator
-import org.apache.spark.ml.feature.{StringIndexer, IndexToString}
-import org.apache.spark.sql.DataFrame
-import org.apache.spark.ml.classification.LogisticRegressionModel
-import org.apache.spark.mllib.linalg.{Vector => MLLibVector, Vectors => MLLibVectors}
-import org.apache.spark.mllib.regression.LabeledPoint
-import org.apache.spark.rdd.RDD
+import org.apache.spark.ml.classification.MultilayerPerceptronClassifier
+import org.apache.spark.mllib.evaluation.MulticlassMetrics
 
 /**
  * RDD-Native Pipeline Orchestrator.
@@ -45,7 +39,7 @@ object RDDPipeline {
     val sparkLocalDir = sys.env.getOrElse("SPARK_LOCAL_DIR", "/home/laviria/spark-tmp")
     val conf = new SparkConf()
       .setAppName("RDD-Pipeline")
-      .setMaster("local[12]")
+      .setMaster("local[*]")
       .set("spark.sql.shuffle.partitions", "48")
       .set("spark.default.parallelism", "48")
       .set("spark.driver.memory", "16g")
@@ -192,31 +186,6 @@ object RDDPipeline {
       println(f"  ${key.toString}%-30s AUC=${result.metrics.auc}%.4f F1=${result.metrics.f1}%.4f Recall=${result.metrics.recall}%.4f")
     }
     
-    // DEBUG: Print binary model probability distributions
-    println("\n=== DEBUG: Binary Model Probability Stats ===")
-    binaryResults.foreach { case (key, result) =>
-      val trainProbs = result.trainPredictions.map(_._2).collect()
-      val valProbs = result.valPredictions.map(_._2).collect()
-      val testProbs = result.testPredictions.map(_._2).collect()
-      
-      def stats(name: String, probs: Array[Double]) = {
-        if (probs.nonEmpty) {
-          val sorted = probs.sorted
-          val mean = probs.sum / probs.length
-          val median = sorted(sorted.length / 2)
-          val min = sorted.head
-          val max = sorted.last
-          val q25 = sorted(sorted.length / 4)
-          val q75 = sorted(sorted.length * 3 / 4)
-          println(f"  $key $name: mean=$mean%.4f median=$median%.4f min=$min%.4f max=$max%.4f q25=$q25%.4f q75=$q75%.4f n=${probs.length}")
-        }
-      }
-      
-      stats("train", trainProbs)
-      stats("val", valProbs)
-      stats("test", testProbs)
-    }
-    
 // ============ 8. BUILD META-FEATURES (with OOF for training, full for val/test) ============
     println("\n=== 8. Building Meta-Features (with OOF for training) ===")
     val t5 = System.currentTimeMillis()
@@ -239,6 +208,7 @@ object RDDPipeline {
     val numPartitions = sc.defaultParallelism
     val partitioner = new HashPartitioner(numPartitions)
     
+
     // Build document_by_id for ALL docs (train+val+test) for joining later
     val allDocs = trainDocs.union(valDocs).union(testDocs).cache()
     val document_by_id = allDocs.keyBy(_.id)
@@ -326,6 +296,7 @@ object RDDPipeline {
       case (id, (features, doc)) =>
         val mlFeatures = org.apache.spark.ml.linalg.Vectors.dense(features.features)
         (id, mlFeatures, doc.polarity - 1)
+
     }
     
     // OOF meta-features are already the full training set - use directly
@@ -344,7 +315,7 @@ object RDDPipeline {
         (id, mlFeatures, doc.polarity - 1)
     }.toDF("documentId", "features", "label")
     
-    println("\n=== Training Fusion MLP for Polarity (Weighted Multinomial) ===")
+    println("\n=== Training Fusion LR for Polarity (Weighted Multinomial) ===")
     val fusionPolarity = FusionMLP.trainFromDataFrames(
       polarityTrainDF, polarityValDF, polarityTestDF,
       numClasses = 5,
@@ -564,13 +535,52 @@ val binaryModels = binaryResults.map { case (k, v) => k -> v.model }.toMap
         k -> v.trainDF
       }.toMap
 
-      val binaryValDFs: Map[ClassKey, DataFrame] = binaryResults.map { case (k, v) =>
-        k -> v.valDF
-      }.toMap
 
-      val binaryTestDFs: Map[ClassKey, DataFrame] = binaryResults.map { case (k, v) =>
-        k -> v.testDF
-      }.toMap
+    val input_layers = Array(8)
+    val HIDDEN_LAYERS = Array.fill(10)(10)
+    val output_classes_polarity = Array(5)
+    val output_classes_type = Array(3)
+
+    /*
+    val layers_polarity = input_layers ++ HIDDEN_LAYERS ++ output_classes_polarity
+    //val layers_type = input_layers ++ HIDDEN_LAYERS ++ output_classes_type
+
+    val model_polarity = new MultilayerPerceptronClassifier()
+    .setLayers(layers_polarity)
+    .setMaxIter(100)
+    .setBlockSize(128)
+    .setSeed(42)
+    .setFeaturesCol("features")
+    .setLabelCol("polarity")
+    .setPredictionCol("prediction")
+    .setSolver("l-bfgs")
+
+    val fit_model_polarity = model_polarity.fit(train_df)
+
+    val test_pred_polarity = fit_model_polarity.transform(test_df)
+    val val_pred_polarity = fit_model_polarity.transform(val_df)
+    //test_pred_polarity.select("polarity", "prediction").show(30, false)
+
+val predictionAndLabelsTest = test_pred_polarity
+  .select("prediction", "polarity")
+  .rdd
+  .map(row => (row.getDouble(0), row.getDouble(1)))
+
+val predictionAndLabelsVal = val_pred_polarity
+  .select("prediction", "polarity")
+  .rdd
+  .map(row => (row.getDouble(0), row.getDouble(1)))
+
+// Crear métricas
+val metricsTest = new MulticlassMetrics(predictionAndLabelsTest)
+val metricsVal = new MulticlassMetrics(predictionAndLabelsVal)
+
+// F1-score
+//val evaluacion_test_polarity = metricsTest.weightedFMeasure
+//val evaluacion_val_polarity = metricsVal.weightedFMeasure
+
+println(metricsTest.confusionMatrix)
+*/
 
       val curves = LearningCurveGenerator.generateLearningCurves(
         config,
@@ -686,8 +696,8 @@ val binaryModels = binaryResults.map { case (k, v) => k -> v.model }.toMap
    * Output format: Polarity (1-5), Type (Restaurant/Attractive/Hotel)
    */
   private def generatePaquitoCsv(
-      polarityTestPredictions: org.apache.spark.sql.DataFrame,
-      typeTestPredictions: org.apache.spark.sql.DataFrame,
+      polarityPredictions: org.apache.spark.sql.DataFrame,
+      typePredictions: org.apache.spark.sql.DataFrame,
       labelIndexer: org.apache.spark.ml.feature.StringIndexerModel,
       config: PipelineConfig,
       testDocs: RDD[DataDocuments.Document]
@@ -698,8 +708,8 @@ val binaryModels = binaryResults.map { case (k, v) => k -> v.model }.toMap
     // Get test document IDs and their original Type labels for reference
     val testDocLabels = testDocs.map(d => (d.id, d.documentType)).collectAsMap()
     
-    // Polarity predictions: documentId, prediction (0-4) -> convert to 1-5
-    val polarityPreds = polarityTestPredictions
+    // Polarity predictions: documentId, label (0-4), prediction (0-4)
+    val polarityPreds = polarityPredictions
       .select("documentId", "prediction")
       .as[(Long, Double)]
       .collect()
@@ -708,7 +718,7 @@ val binaryModels = binaryResults.map { case (k, v) => k -> v.model }.toMap
     
     // Type predictions: documentId, prediction (indexed), need to convert back to string
     val typeLabels = labelIndexer.labels // Array of original labels: Restaurant, Attractive, Hotel
-    val typePreds = typeTestPredictions
+    val typePreds = typePredictions
       .select("documentId", "prediction")
       .as[(Long, Double)]
       .collect()
@@ -735,75 +745,6 @@ val binaryModels = binaryResults.map { case (k, v) => k -> v.model }.toMap
     } finally writer.close()
     
     println(s"Saved PAQUITO.csv with ${allTestIds.size} predictions")
-    
-    // Verify PAQUITO.csv format
-    verifyPaquitoFormat(config)
-  }
-  
-  /**
-   * Verify PAQUITO.csv format compliance.
-   * Checks: row count, polarity range (1-5), type values (Restaurant/Attractive/Hotel), no nulls.
-   */
-  private def verifyPaquitoFormat(config: PipelineConfig): Unit = {
-    import java.io.{BufferedReader, FileReader, File}
-    val file = new File("output/PAQUITO.csv")
-    if (!file.exists()) {
-      println("ERROR: PAQUITO.csv not found!")
-      return
-    }
-    
-    val reader = new BufferedReader(new FileReader(file))
-    try {
-      val header = reader.readLine()
-      if (header != "Polarity,Type") {
-        println(f"WARNING: Unexpected header: '$header' (expected 'Polarity,Type')")
-      }
-      
-      var rowCount = 0
-      var polarityErrors = 0
-      var typeErrors = 0
-      var line: String = null
-      val validTypes = Set("Restaurant", "Attractive", "Hotel")
-      val validPolarities = Set(1, 2, 3, 4, 5)
-      
-      while ({ line = reader.readLine(); line != null }) {
-        rowCount += 1
-        val parts = line.split(",")
-        if (parts.length != 2) {
-          println(f"Row $rowCount: Invalid column count: ${parts.length}")
-        } else {
-          try {
-            val polarity = parts(0).trim.toInt
-            if (!validPolarities.contains(polarity)) {
-              println(f"Row $rowCount: Invalid polarity: $polarity (expected 1-5)")
-              polarityErrors += 1
-            }
-          } catch {
-            case _: NumberFormatException =>
-              println(f"Row $rowCount: Non-integer polarity: '${parts(0)}'")
-              polarityErrors += 1
-          }
-          
-          val typeLabel = parts(1).trim
-          if (!validTypes.contains(typeLabel)) {
-            println(f"Row $rowCount: Invalid type: '$typeLabel' (expected Restaurant/Attractive/Hotel)")
-            typeErrors += 1
-          }
-        }
-      }
-      
-      println(f"\n=== PAQUITO.csv Verification ===")
-      println(f"  Rows: $rowCount")
-      println(f"  Polarity errors: $polarityErrors")
-      println(f"  Type errors: $typeErrors")
-      if (polarityErrors == 0 && typeErrors == 0) {
-        println(f"  Status: PASS - Format compliant")
-      } else {
-        println(f"  Status: FAIL - $${polarityErrors + typeErrors} format errors")
-      }
-    } finally {
-      reader.close()
-    }
   }
 
   /**
@@ -820,15 +761,15 @@ val binaryModels = binaryResults.map { case (k, v) => k -> v.model }.toMap
     binaryDatasets.map { case (key, ds) =>
       println(s"Training weighted model for $key...")
       
-      // Convert to RDD[(docId, LabeledPoint)] for weight computation
-      val trainData = ds.train.map(lp => (lp.documentId, RDDLogisticRegression.toLabeledPoint(lp)))
-      val valData = ds.validation.map(lp => (lp.documentId, RDDLogisticRegression.toLabeledPoint(lp)))
-      val testData = ds.test.map(lp => (lp.documentId, RDDLogisticRegression.toLabeledPoint(lp)))
+      // Convert to MLlib LabeledPoint
+      val trainData = ds.train
+      val valData = ds.validation
+      val testData = ds.test
       
       // Convert to weighted DataFrames (handles class weights internally)
-      val trainDF = WeightedBinaryLR.toWeightedDF(trainData, config.betaClassWeights)
-      val valDF = WeightedBinaryLR.toWeightedDF(valData, config.betaClassWeights)
-      val testDF = WeightedBinaryLR.toWeightedDF(testData, config.betaClassWeights)
+      val trainDF = WeightedBinaryLR.toWeightedDF(trainData)
+      val valDF = WeightedBinaryLR.toWeightedDF(valData)
+      val testDF = WeightedBinaryLR.toWeightedDF(testData)
       
       // Train and evaluate with class weights
       val result = WeightedBinaryLR.trainAndEvaluate(trainDF, valDF, testDF)
@@ -1058,13 +999,13 @@ val binaryModels = binaryResults.map { case (k, v) => k -> v.model }.toMap
         (id, mlFeatures, doc.documentType)
     }.toDF("documentId", "features", "label")
     
-    println("\n=== Training Fusion MLP for Polarity (Weighted Multinomial) ===")
+    println("\n=== Training Fusion LR for Polarity (Weighted Multinomial) ===")
     val fusionPolarity = FusionMLP.trainFromDataFrames(
       polarityTrainDF, polarityValDF, polarityTestDF,
       numClasses = 5,
-      maxIter = config.maxIterFusion,
-      useClassWeights = config.useClassWeightsFusion,
-      beta = config.betaClassWeights
+      maxIter = 100,
+      useClassWeights = true,
+      beta = 0.9999
     )
     FusionMLP.printMetrics("Polarity", fusionPolarity.trainMetrics, "Train")
     FusionMLP.printMetrics("Polarity", fusionPolarity.valMetrics, "Val")
@@ -1081,11 +1022,11 @@ val binaryModels = binaryResults.map { case (k, v) => k -> v.model }.toMap
     val typeTestIndexed = labelIndexer.transform(typeTestDF).drop("label").withColumnRenamed("labelIdx", "label")
     
     val fusionType = FusionMLP.trainFromDataFrames(
-      typeTrainIndexed, typeValIndexed, typeTestIndexed,
+      typeTrainDF, typeValDF, typeTestDF,
       numClasses = 3,
-      maxIter = config.maxIterFusion,
-      useClassWeights = config.useClassWeightsFusion,
-      beta = config.betaClassWeights
+      maxIter = 100,
+      useClassWeights = true,
+      beta = 0.9999
     )
     FusionMLP.printMetrics("Type", fusionType.trainMetrics, "Train")
     FusionMLP.printMetrics("Type", fusionType.valMetrics, "Val")

@@ -1,0 +1,3 @@
+FROM ./qwen3-travel-style-Q4_K_M.gguf
+PARAMETER num_ctx 8192
+PARAMETER temperature 0

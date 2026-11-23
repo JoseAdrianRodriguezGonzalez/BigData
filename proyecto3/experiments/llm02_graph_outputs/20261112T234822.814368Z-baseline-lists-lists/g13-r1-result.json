@@ -1,0 +1,141 @@
+{
+  "case": {
+    "id": "g13",
+    "group": "regression",
+    "query": "Quiero bosque y no quiero bosque",
+    "nodes": [
+      [
+        "want",
+        "bosque"
+      ],
+      [
+        "avoid",
+        "bosque",
+        "no quiero bosque",
+        1
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ],
+        [
+          "paisaje:bosque",
+          "negative",
+          "flexible",
+          "no quiero bosque"
+        ]
+      ],
+      "status": "needs_clarification"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'bosque'"
+    },
+    {
+      "dimension": "literalness",
+      "message": "no_resueltas: fragmento no literal 'No quiero bosque'"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'No quiero', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'no quiero bosque'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'No quiero bosque'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No quiero', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'bosque'"
+    },
+    {
+      "dimension": "literalness",
+      "message": "no_resueltas: fragmento no literal 'No quiero bosque'"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'No quiero', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'no quiero bosque'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'No quiero bosque'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No quiero', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'bosque'"
+    },
+    {
+      "dimension": "literalness",
+      "message": "no_resueltas: fragmento no literal 'No quiero bosque'"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'No quiero', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'no quiero bosque'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'No quiero bosque'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No quiero', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.8244308630019077
+}

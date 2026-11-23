@@ -1,0 +1,128 @@
+{
+  "case": {
+    "id": "g37",
+    "group": "development",
+    "query": "Quiero museos, pero no es obligatorio",
+    "nodes": [
+      [
+        "want",
+        "museos"
+      ],
+      [
+        "flexible",
+        "no es obligatorio"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        1,
+        0,
+        "museos, pero no es obligatorio"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "actividades:historia",
+          "positive",
+          "flexible",
+          "museos"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'museos'"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'No es obligatorio', 'preferencia': 'museos', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'museos'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'no es obligatorio', 'preferencia': 'museos', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No es obligatorio', 'preferencia': 'museos', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'museos'"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'No es obligatorio', 'preferencia': 'museos', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'museos'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'no es obligatorio', 'preferencia': 'museos', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No es obligatorio', 'preferencia': 'museos', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "duplicates",
+      "message": "Fragmento duplicado: 'museos'"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'No es obligatorio', 'preferencia': 'museos', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'museos'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'no es obligatorio', 'preferencia': 'museos', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No es obligatorio', 'preferencia': 'museos', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.8308209599999827
+}

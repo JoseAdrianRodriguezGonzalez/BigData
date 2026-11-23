@@ -1,0 +1,121 @@
+=========================================================================
+Antes de correr, verifica que tengas todas las librerias descargadas,
+si no estoy mal, estas son todas las necesarias
+=========================================================================
+
+matplotlib>=3.10.9
+numpy>=2.2.6
+pandas>=2.3.3
+scikit-learn>=1.7.2
+seaborn>=0.13.2
+ftfy==6.3.1
+pyarrow==26.0.1
+sentence-transformers==6.2.0
+torch==2.13.0
+
+
+=========================================================================
+Si nunca antes lo habias ejecutado, ni siquiera el que antes habia
+hecho Emilio, entonces recomiendo que la primera vez sea así
+=========================================================================
+
+Instruccion para la terminal:
+    python -m pipeline.run_all
+
+=========================================================================
+Si ya habias ejecutado anteriormente el run_all con lo que hizo Emilio
+tons te recomiendo que lo hagas así, para que omita los archivos que
+ya tienes generados y solo haga lo del ML01. Para que este corra
+correctamente, fijate que tengas un archivo en la carpeta de
+experiments/embeddings/results/evaluation/relevance_candidates.csv
+Ese archivo te recomiendo que lo tengas directamente de github, ya que
+si se genera, pero manualmente tendras que agregarle unas cosas, por eso
+subi ese archivo ya completo en esa carpeta. Este codigo a mi me tardó
+una hora, y a Angel como 5-10 min
+=========================================================================
+
+Instruccion para la terminal:
+    python -m pipeline.run_all --skip-existing
+
+=========================================================================
+El ML01 crea los siguientes archivos:
+=========================================================================
+
+Estos archivos se guardan en: experiments/embeddings/results/.....
+
+Este lo crea solo si no existe, pero x eso es mejor descargarlo desde
+github
+- relevance_candidates.csv: contiene los candidatos de relevancia generados
+                            para evaluar los modelos.
+- model_selection_matrix.csv: contiene la matriz comparativa de los modelos
+                              y sus resultados de evaluación.
+
+- embedding_model.json: guarda la configuración del modelo seleccionado, en
+                        nuestro caso MiniLM.
+
+- corpus_documents.parquet: contiene los documentos del corpus preparados
+                            para generar los embeddings.
+
+- corpus_documents.csv: contiene el corpus en formato CSV.
+
+- queries.json: contiene las consultas utilizadas durante la evaluación de
+                los modelos.
+
+
+=========================================================================
+Para ejecutar el ML02 va a ser muy tardado, a mi me tardó un total de
+5 horas, ya que tiene que recorrer cada reseña y hacer sus pedos. Pero
+a Angel le tardó como mucho 15 min, tons depende de tu lap la velocidad
+en la que se ejecute, así que no te preocupes.
+Tambien, este código tiene una especificación para no sobre escribir en
+los archivos, entonces si ya lo ejecutaste una vez, y terminó, tendrás
+que borrar los documentos que genere para que se pueda volver a ejecutar
+=========================================================================
+
+Instruccion para la terminal:
+    python -m pipeline.ml02
+
+=========================================================================
+El ML02 crea los siguientes archivos:
+=========================================================================
+
+Estos archivos se guardan en: experiments/embeddings/results/models/.....
+Embeddings de los destinos.
+Embeddings de las características.
+Embeddings de las evidencias o reseñas.
+Archivos de almacenamiento de los vectores y sus identificadores.
+Metadatos necesarios para relacionar cada embedding con su documento original.
+
+Los archivos tienen nombres así, solo que se guardan en su carpeta
+correspondiente:
+    document_embeddings.npy
+    query_embeddings.npy
+    document_metadata.parquet
+    query_metadata.json
+    metrics.json
+
+
+=========================================================================
+El ML03 es una ejecucion muy rapida, para poder leer los lugares que
+predijo, por así decirlo, tienes que ejecutar otro código que está en
+pipeline/retrival/mostrar_destinos.py
+=========================================================================
+
+Instruccion para la terminal:
+    python -m pipeline.ML03
+
+Instruccion para ver los destinos:
+    python -m pipeline.retrieval.mostrar_destinos
+
+=========================================================================
+El ML03 crea los siguientes archivos:
+=========================================================================
+
+Estos archivos se guardan en: artifacts/ml03/
+retrieval_results.json: contiene los resultados de las consultas, incluyendo
+                        los destinos, sus características y las evidencias
+                        relacionadas.
+evaluation_summary.json: contiene el resumen de la ejecución, el modelo
+                         utilizado, el dispositivo, los parámetros y las
+                         métricas generales.
+evaluation_metrics.csv: contiene las métricas de evaluación en formato CSV.

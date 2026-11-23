@@ -1,0 +1,103 @@
+{
+  "case": {
+    "id": "h01",
+    "group": "reserved",
+    "query": "Me gustaría descansar en Chiapas",
+    "nodes": [
+      [
+        "want",
+        "descansar"
+      ],
+      [
+        "location",
+        "Chiapas",
+        "en Chiapas"
+      ],
+      [
+        "flexible",
+        "Me gustaría"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        2,
+        0,
+        "Me gustaría descansar"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "actividades:descanso",
+          "positive",
+          "flexible",
+          "descansar"
+        ]
+      ],
+      "regions": [
+        [
+          "Chiapas",
+          "mandatory"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'Me gustaría', 'preferencia': 'descansar', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Me gustaría', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'Me gustaría', 'preferencia': 'descansar', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Me gustaría', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'Me gustaría', 'preferencia': 'descansar', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'Me gustaría', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.5150762849989405
+}

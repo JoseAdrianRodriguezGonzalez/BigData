@@ -1,0 +1,33 @@
+{
+  "original_query": "Quiero una playa tranquila y no quiero ruido.",
+  "destinations": [
+    {
+      "destination_id": "dest_001",
+      "town_name": "Ejemplo",
+      "ranking": "top",
+      "rank": 1,
+      "rec_scores": {"compatibility": 0.82, "incompatibility": null, "coverage": 1.0},
+      "preferences": [
+        {
+          "preference_id": "p1",
+          "original_text": "playa tranquila",
+          "polarity": "positive",
+          "rec_status": "compatible_evidence",
+          "evidence_ids": ["ev_playa"]
+        }
+      ],
+      "evidences": [
+        {
+          "source_id": "ev_playa",
+          "text": "La reseña describe una playa tranquila durante la semana.",
+          "preference_ids": ["p1"],
+          "assertions": ["affirmed"]
+        }
+      ],
+      "missing_evidence": [],
+      "omitted_evidence": [],
+      "included_evidence_ids": ["ev_playa"],
+      "context_text": "Destino: Ejemplo [dest_001] | top #1\nREC: c=0.82; i=None; cobertura=1.0\nPreferencias:\np1: playa tranquila | positive | compatible_evidence\nEvidencias:\n[ev_playa] p1; affirmed; La reseña describe una playa tranquila durante la semana."
+    }
+  ]
+}

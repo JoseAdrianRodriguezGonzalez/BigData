@@ -1,0 +1,206 @@
+{
+  "case": {
+    "id": "h03",
+    "group": "reserved",
+    "query": "Es obligatorio clima templado y preferiría bosque",
+    "nodes": [
+      [
+        "want",
+        "clima templado"
+      ],
+      [
+        "want",
+        "bosque"
+      ],
+      [
+        "mandatory",
+        "Es obligatorio"
+      ],
+      [
+        "flexible",
+        "preferiría"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        2,
+        0,
+        "Es obligatorio clima templado"
+      ],
+      [
+        "modifies",
+        3,
+        1,
+        "preferiría bosque"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "clima:templado",
+          "positive",
+          "mandatory",
+          "clima templado"
+        ],
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 3,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'bosque'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'Es obligatorio'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'preferiría', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'bosque'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'Es obligatorio'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'preferiría', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "relation_errors": [],
+  "contract_errors": [
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: [('clima:templado', 'positive', 'mandatory', 'clima templado')]"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['Es obligatorio']"
+    }
+  ],
+  "normalized": {
+    "status": "ready",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Es obligatorio clima templado y preferiría bosque",
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "clima",
+          "attribute": "templado",
+          "polarity": "positive",
+          "requirement": "mandatory",
+          "weight": 1.0,
+          "original_text": "clima templado"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "Es obligatorio",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ]
+    },
+    "validation": {
+      "status": "ready",
+      "errors": [],
+      "warnings": [],
+      "preferences": [
+        {
+          "id": "p1",
+          "category": "clima",
+          "attribute": "templado",
+          "polarity": "positive",
+          "requirement": "mandatory",
+          "weight": 1.0,
+          "original_text": "clima templado"
+        }
+      ],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "Es obligatorio",
+          "reason": "Expresión no resuelta por el extractor"
+        }
+      ],
+      "original_query": "Es obligatorio clima templado y preferiría bosque",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [],
+    "trace": [
+      {
+        "node_id": "n0",
+        "kind": "want",
+        "span": {
+          "start": 15,
+          "end": 29,
+          "text": "clima templado"
+        },
+        "feature_id": "clima:templado"
+      },
+      {
+        "node_id": "n1",
+        "kind": "unresolved",
+        "span": {
+          "start": 0,
+          "end": 14,
+          "text": "Es obligatorio"
+        }
+      },
+      {
+        "node_id": "n2",
+        "kind": "mandatory",
+        "span": {
+          "start": 0,
+          "end": 14,
+          "text": "Es obligatorio"
+        }
+      }
+    ]
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'bosque'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'Es obligatorio'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Falta señal vinculada: {'texto': 'preferiría', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: [('clima:templado', 'positive', 'mandatory', 'clima templado')]"
+    },
+    {
+      "dimension": "unresolved",
+      "message": "No resueltos diferentes: ['Es obligatorio']"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.8697635190001165
+}

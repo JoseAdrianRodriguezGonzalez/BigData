@@ -1,0 +1,152 @@
+{
+  "case": {
+    "id": "g39",
+    "group": "development",
+    "query": "playa no, bosque sí",
+    "nodes": [
+      [
+        "avoid",
+        "playa",
+        "playa no"
+      ],
+      [
+        "want",
+        "bosque"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:playa",
+          "negative",
+          "flexible",
+          "playa no"
+        ],
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ]
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'No', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'No', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'bosque'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'playa'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'playa no'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'playa no'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'No', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'No', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'bosque'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'playa'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'playa no'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'playa no'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "literalness",
+      "message": "Señal no literal: {'texto': 'No', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'No', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'bosque'"
+    },
+    {
+      "dimension": "classification",
+      "message": "busca: inesperado 'playa'"
+    },
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'playa no'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'playa no'"
+    },
+    {
+      "dimension": "signal_scope",
+      "message": "Señal inesperada: {'texto': 'No', 'preferencia': 'bosque', 'tipo': 'flexibilidad'}"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.7956125650016475
+}

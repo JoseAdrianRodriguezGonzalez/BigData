@@ -1,0 +1,190 @@
+{
+  "request": {
+    "model": "qwen2.5:1.5b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Eres un segmentador de consultas turísticas en español.\nDevuelve SOLO un objeto JSON con seis listas: busca, evita, excluye_destinos,\nubicaciones, no_resueltas y senales. Copia fragmentos EXACTOS de la consulta actual.\nNo elijas destinos, categorías, atributos de ontología, pesos ni puntuaciones.\n\nLas listas:\n- \"busca\": fragmentos concretos de lo que el usuario QUIERE (clima, paisaje,\n  actividades, comida, arquitectura, ambiente, servicios).\n- \"evita\": fragmentos concretos de lo que el usuario RECHAZA (frases como\n  \"nada de...\", \"sin...\", \"evito...\").\n- \"excluye_destinos\": nombres de lugares concretos (pueblos, ciudades) que el\n  usuario pide EXCLUIR (\"nada de Tulum\", \"excluye X\", \"excepto Y\").\n- \"ubicaciones\": nombres de lugares o estados que el usuario BUSCA como destino.\n- \"no_resueltas\": fragmentos subjetivos, coloquiales o vagos que no sabes\n  clasificar, cada uno con su \"razon\" en español.\n- \"senales\": objetos {\"texto\": frase literal de importancia u obligatoriedad,\n  \"preferencia\": fragmento EXACTO de busca, evita o ubicaciones al que se refiere,\n  \"tipo\": \"obligatoriedad\", \"flexibilidad\" o \"importancia\"}.\n\nReglas:\n- Cada fragmento debe aparecer EXACTAMENTE como está en la consulta.\n- No repitas fragmentos en las cinco listas de contenido. Las referencias en\n  senales sí repiten la preferencia para vincularla. No dupliques la misma señal.\n- Un lugar EXCLUIDO va únicamente en excluye_destinos: excepto Bacalar ->\n  excluye_destinos [\"Bacalar\"]. No es un atributo rechazado ni ubicación deseada.\n- Si la consulta no menciona nada para una lista, déjala vacía [].\n- No agregues fragmentos que no estén en la consulta. No inventes nada.\n- Rechazos de atributos van en evita CON su negación: \"sin fiesta\", \"No quiero\n  playas\". No son ubicaciones. Bosque, mar, montañas y playas no son nombres de lugar.\n- Extrae todas las preferencias concretas, aunque su concepto no esté en un catálogo.\n  Conserva en no_resueltas lo vago (chido, bonito), alternativas indecisas y peticiones\n  incompletas. No conviertas \"no sé si A o B\" en deseos confirmados de A y B.\n- Si se pide y rechaza una característica, conserva ambos fragmentos con su polaridad;\n  no resuelvas la contradicción ni borres una parte.\n- Conserva mayúsculas, minúsculas y acentos del texto original.\n- Señales: \"necesito\", \"es indispensable\", \"es obligatorio\" indican obligatoriedad;\n  \"preferiría\", \"si se puede\", \"no es obligatorio\" indican flexibilidad;\n  \"lo más importante\", \"mi prioridad\" indican importancia. Copia la grafía original.\n  \"quiero\", \"busco\" o \"prefiero\" por sí solos no añaden una señal explícita.\n- Vincula cada señal solo con las preferencias que modifica. Una señal compartida\n  por una enumeración requiere un objeto por preferencia; un cambio de verbo o\n  cláusula limita su alcance. Nunca asignes importancia numérica.\n- Antes de responder revisa: todos los fragmentos están literalmente en la consulta,\n  no faltan negaciones, cada exclusión está en su lista y las señales tienen enlace.\n"
+      },
+      {
+        "role": "user",
+        "content": "Quiero playas cálidas chidas"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [\"playas\", \"cálidas\"], \"evita\": [], \"excluye_destinos\": [], \"ubicaciones\": [], \"no_resueltas\": [{\"texto\": \"chidas\", \"razon\": \"Expresión subjetiva; no se sabe qué atributo señala\"}], \"senales\": []}"
+      },
+      {
+        "role": "user",
+        "content": "Deme algo bonito para vacacionar"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [], \"evita\": [], \"excluye_destinos\": [], \"ubicaciones\": [], \"no_resueltas\": [{\"texto\": \"bonito\", \"razon\": \"Expresión vaga; no se asocia con seguridad a un atributo\"}], \"senales\": []}"
+      },
+      {
+        "role": "user",
+        "content": "Necesito clima frío con bosque, nada de playas y excluye Tulum"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [\"clima frío\", \"bosque\"], \"evita\": [\"nada de playas\"], \"excluye_destinos\": [\"Tulum\"], \"ubicaciones\": [], \"no_resueltas\": [], \"senales\": [{\"texto\": \"Necesito\", \"preferencia\": \"clima frío\", \"tipo\": \"obligatoriedad\"}, {\"texto\": \"Necesito\", \"preferencia\": \"bosque\", \"tipo\": \"obligatoriedad\"}]}"
+      },
+      {
+        "role": "user",
+        "content": "Busco algo con cenotes en Bacalar, lo más importante es descansar"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [\"cenotes\", \"descansar\"], \"evita\": [], \"excluye_destinos\": [], \"ubicaciones\": [\"Bacalar\"], \"no_resueltas\": [], \"senales\": [{\"texto\": \"lo más importante\", \"preferencia\": \"descansar\", \"tipo\": \"importancia\"}]}"
+      },
+      {
+        "role": "user",
+        "content": "Quiero bosque sin fiesta en Puebla, excepto Atlixco"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [\"bosque\"], \"evita\": [\"sin fiesta\"], \"excluye_destinos\": [\"Atlixco\"], \"ubicaciones\": [\"Puebla\"], \"no_resueltas\": [], \"senales\": []}"
+      },
+      {
+        "role": "user",
+        "content": "Es imprescindible tener laguna; si es posible, prefiero artesanías"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [\"laguna\", \"artesanías\"], \"evita\": [], \"excluye_destinos\": [], \"ubicaciones\": [], \"no_resueltas\": [], \"senales\": [{\"texto\": \"Es imprescindible\", \"preferencia\": \"laguna\", \"tipo\": \"obligatoriedad\"}, {\"texto\": \"si es posible\", \"preferencia\": \"artesanías\", \"tipo\": \"flexibilidad\"}]}"
+      },
+      {
+        "role": "user",
+        "content": "No sé si visitar ruinas o nadar"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"busca\": [], \"evita\": [], \"excluye_destinos\": [], \"ubicaciones\": [], \"no_resueltas\": [{\"texto\": \"No sé si visitar ruinas o nadar\", \"razon\": \"Alternativas sin decidir\"}], \"senales\": []}"
+      },
+      {
+        "role": "user",
+        "content": "No quiero playas"
+      }
+    ],
+    "format": {
+      "type": "object",
+      "properties": {
+        "busca": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evita": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "excluye_destinos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ubicaciones": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "no_resueltas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "texto": {
+                "type": "string"
+              },
+              "razon": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "texto",
+              "razon"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "senales": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "texto": {
+                "type": "string"
+              },
+              "preferencia": {
+                "type": "string"
+              },
+              "tipo": {
+                "type": "string",
+                "enum": [
+                  "obligatoriedad",
+                  "flexibilidad",
+                  "importancia"
+                ]
+              }
+            },
+            "required": [
+              "texto",
+              "preferencia",
+              "tipo"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "busca",
+        "evita",
+        "excluye_destinos",
+        "no_resueltas",
+        "senales",
+        "ubicaciones"
+      ],
+      "additionalProperties": false
+    },
+    "stream": false,
+    "keep_alive": "15m",
+    "options": {
+      "temperature": 0.0,
+      "num_ctx": 8192,
+      "num_predict": 1536
+    }
+  },
+  "raw_body": "{\"model\":\"qwen2.5:1.5b\",\"created_at\":\"2026-11-12T23:48:25.320047598Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"busca\\\": [], \\\"evita\\\": [\\\"playas\\\"], \\\"excluye_destinos\\\": [], \\\"ubicaciones\\\": [], \\\"no_resueltas\\\": [{\\\"texto\\\": \\\"No quiero playas\\\", \\\"razon\\\": \\\"Expresión subjetiva; no se asocia con seguridad a un atributo\\\"}], \\\"senales\\\": []}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":653083433,\"load_duration\":924488,\"prompt_eval_count\":1580,\"prompt_eval_cached_count\":1571,\"prompt_eval_duration\":12943000,\"eval_count\":73,\"eval_duration\":632037000}",
+  "elapsed_seconds": 0.6538047380017815,
+  "parsed": {
+    "busca": [],
+    "evita": [
+      "playas"
+    ],
+    "excluye_destinos": [],
+    "ubicaciones": [],
+    "no_resueltas": [
+      {
+        "texto": "No quiero playas",
+        "razon": "Expresión subjetiva; no se asocia con seguridad a un atributo"
+      }
+    ],
+    "senales": []
+  },
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "evita: falta 'No quiero playas'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'No quiero playas'"
+    }
+  ]
+}

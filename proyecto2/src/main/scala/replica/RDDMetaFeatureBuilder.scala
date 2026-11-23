@@ -61,9 +61,17 @@ object RDDMetaFeatureBuilder {
     
     println(s"MetaFeatureBuilder: Using ${relevantKeys.size} binary models")
     
-    // Check if we have binary models for OOF predictions
-    val hasModels = binaryResults.values.exists(_.model != null)
-    val useOOF = binaryResults.values.exists(_.model != null)
+    // Get all unique document IDs from first model's predictions
+val allDocIds = relevantKeys
+  .map { key =>
+    binaryResults(key).trainPredictions
+      .union(binaryResults(key).valPredictions)
+      .union(binaryResults(key).testPredictions)
+      .map { case (id, valor) => id }
+  }
+  .reduce(_.union(_))
+  .distinct()
+  .cache()
     
     if (useOOF && trainDocs != null) {
       println(s"MetaFeatureBuilder: Using OOF predictions with ${relevantKeys.size} binary models (${kFolds}-fold CV)")

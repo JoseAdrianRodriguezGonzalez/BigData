@@ -1,0 +1,13 @@
+{
+  "total": 18,
+  "passed": 4,
+  "failed": 14,
+  "cases_with_error_dimension": {
+    "classification": 12,
+    "duplicates": 6,
+    "literalness": 8,
+    "extraction": 10,
+    "signal_scope": 7
+  },
+  "run_dir": "/home/laviria/Documentos/temporal/Uni_Jorge/BigData/proyecto3/experiments/llm02_outputs/20261112T182608.157577Z-selected-schema"
+}

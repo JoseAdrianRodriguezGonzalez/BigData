@@ -1,0 +1,176 @@
+{
+  "case": {
+    "id": "g21",
+    "group": "development",
+    "query": "Quiero bosque en Bacalar",
+    "nodes": [
+      [
+        "want",
+        "bosque"
+      ],
+      [
+        "location",
+        "Bacalar",
+        "en Bacalar"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:bosque",
+          "positive",
+          "flexible",
+          "bosque"
+        ]
+      ],
+      "unresolved": [
+        "en Bacalar"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "extraction",
+      "message": "ubicaciones: falta 'Bacalar'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    },
+    {
+      "dimension": "scope",
+      "message": "Relaciones o alcance distintos del grafo esperado"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Relaciones near/in ausentes o diferentes"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "status",
+      "message": "Esperado ready, recibido needs_clarification"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: []"
+    }
+  ],
+  "normalized": {
+    "status": "needs_clarification",
+    "contract": {
+      "schema_version": "1.0",
+      "original_query": "Quiero bosque en Bacalar",
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "bosque en Bacalar",
+          "reason": "Relación near no representable en REC-01 v1.0"
+        }
+      ]
+    },
+    "validation": {
+      "status": "needs_clarification",
+      "errors": [],
+      "warnings": [
+        "No hay preferencias reconocidas ni filtros suficientes"
+      ],
+      "preferences": [],
+      "locations": [],
+      "excluded_destinations": [],
+      "unresolved": [
+        {
+          "original_text": "bosque en Bacalar",
+          "reason": "Relación near no representable en REC-01 v1.0"
+        }
+      ],
+      "original_query": "Quiero bosque en Bacalar",
+      "schema_version": "1.0"
+    },
+    "errors": [],
+    "warnings": [
+      "No hay preferencias reconocidas ni filtros suficientes"
+    ],
+    "trace": [
+      {
+        "node_id": "a",
+        "kind": "want",
+        "span": {
+          "start": 7,
+          "end": 13,
+          "text": "bosque"
+        }
+      },
+      {
+        "node_id": "b",
+        "kind": "entity",
+        "span": {
+          "start": 17,
+          "end": 24,
+          "text": "Bacalar"
+        }
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "want",
+          "text": "bosque",
+          "occurrence": 0,
+          "evidence": "bosque en Bacalar"
+        },
+        {
+          "id": "b",
+          "kind": "entity",
+          "text": "Bacalar",
+          "occurrence": 0,
+          "evidence": "Bacalar"
+        }
+      ],
+      "edges": [
+        {
+          "source": "a",
+          "target": "b",
+          "relation": "near",
+          "evidence": "bosque en Bacalar"
+        }
+      ]
+    }
+  },
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "extraction",
+      "message": "Nodos/funciones/apariciones distintos del grafo esperado"
+    },
+    {
+      "dimension": "scope",
+      "message": "Relaciones o alcance distintos del grafo esperado"
+    },
+    {
+      "dimension": "relations",
+      "message": "Relaciones near/in ausentes o diferentes"
+    },
+    {
+      "dimension": "status",
+      "message": "Esperado ready, recibido needs_clarification"
+    },
+    {
+      "dimension": "normalization",
+      "message": "Preferencias distintas: []"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.9935734440005035
+}

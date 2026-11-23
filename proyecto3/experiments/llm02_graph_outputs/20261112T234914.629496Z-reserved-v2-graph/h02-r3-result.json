@@ -1,0 +1,113 @@
+{
+  "case": {
+    "id": "h02",
+    "group": "reserved",
+    "query": "Excluye TEQUILA y busca cenotes",
+    "nodes": [
+      [
+        "exclude",
+        "TEQUILA",
+        "Excluye TEQUILA"
+      ],
+      [
+        "want",
+        "cenotes"
+      ]
+    ],
+    "edges": [],
+    "expected": {
+      "preferences": [
+        [
+          "paisaje:cenotes",
+          "positive",
+          "flexible",
+          "cenotes"
+        ]
+      ],
+      "excluded": [
+        "Tequila"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 3,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Evidencia no literal o no cubre la aparición seleccionada"
+    },
+    {
+      "dimension": "literalness",
+      "message": "b: Evidencia no literal o no cubre la aparición seleccionada"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Evidencia de arista no cubre ambas apariciones"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Evidencia no literal o no cubre la aparición seleccionada"
+    },
+    {
+      "dimension": "literalness",
+      "message": "b: Evidencia no literal o no cubre la aparición seleccionada"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Evidencia de arista no cubre ambas apariciones"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "literalness",
+      "message": "a: Evidencia no literal o no cubre la aparición seleccionada"
+    },
+    {
+      "dimension": "literalness",
+      "message": "b: Evidencia no literal o no cubre la aparición seleccionada"
+    },
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "literalness",
+      "message": "Evidencia de arista no cubre ambas apariciones"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 1.0258744909988309
+}

@@ -1,0 +1,48 @@
+{
+  "version": "1.0",
+  "policy": "Casos V3 independientes del oráculo V1. Los predicados se conservan literalmente y no se comparan contra la ontología REC.",
+  "cases": [
+    {
+      "id": "r01", "group": "development", "query": "Quiero piramide arriba del cerro",
+      "graph": {
+        "clauses": [{"id": "c1", "intent": "want", "target": "n1", "evidence": "Quiero piramide arriba del cerro"}],
+        "nodes": [{"id": "n1", "kind": "concept", "text": "piramide", "occurrence": 0, "evidence": "piramide"}, {"id": "n2", "kind": "entity", "text": "cerro", "occurrence": 0, "evidence": "cerro"}],
+        "relations": [{"id": "r1", "clause": "c1", "predicate": "arriba del", "predicate_occurrence": 0, "arguments": ["n1", "n2"], "evidence": "piramide arriba del cerro"}],
+        "modifiers": [], "qualifies": []
+      }
+    },
+    {
+      "id": "r02", "group": "development", "query": "Quiero playas calidas  chidas",
+      "graph": {
+        "clauses": [{"id": "c1", "intent": "want", "target": "n1", "evidence": "Quiero playas calidas  chidas"}, {"id": "c2", "intent": "want", "target": "n2", "evidence": "Quiero playas calidas  chidas"}],
+        "nodes": [{"id": "n1", "kind": "concept", "text": "playas", "occurrence": 0, "evidence": "playas"}, {"id": "n2", "kind": "concept", "text": "calidas", "occurrence": 0, "evidence": "calidas"}, {"id": "n3", "kind": "unresolved", "text": "chidas", "occurrence": 0, "evidence": "chidas"}],
+        "relations": [], "modifiers": [], "qualifies": []
+      }
+    },
+    {
+      "id": "r03", "group": "development", "query": "Busco hostal entre bosque y rio",
+      "graph": {
+        "clauses": [{"id": "c1", "intent": "want", "target": "n1", "evidence": "Busco hostal entre bosque y rio"}],
+        "nodes": [{"id": "n1", "kind": "concept", "text": "hostal", "occurrence": 0, "evidence": "hostal"}, {"id": "n2", "kind": "entity", "text": "bosque", "occurrence": 0, "evidence": "bosque"}, {"id": "n3", "kind": "entity", "text": "rio", "occurrence": 0, "evidence": "rio"}],
+        "relations": [{"id": "r1", "clause": "c1", "predicate": "entre", "predicate_occurrence": 0, "arguments": ["n1", "n2", "n3"], "evidence": "hostal entre bosque y rio"}],
+        "modifiers": [], "qualifies": []
+      }
+    },
+    {
+      "id": "r04", "group": "reserved", "query": "quiero playas y mucha arena y no quiero ir a tulum",
+      "graph": {
+        "clauses": [
+          {"id": "c1", "intent": "want", "target": "n1", "evidence": "quiero playas"},
+          {"id": "c2", "intent": "want", "target": "n2", "evidence": "mucha arena"},
+          {"id": "c3", "intent": "exclude", "target": "n3", "evidence": "no quiero ir a tulum"}
+        ],
+        "nodes": [
+          {"id": "n1", "kind": "concept", "text": "playas", "occurrence": 0, "evidence": "playas"},
+          {"id": "n2", "kind": "concept", "text": "mucha arena", "occurrence": 0, "evidence": "mucha arena"},
+          {"id": "n3", "kind": "location", "text": "tulum", "occurrence": 0, "evidence": "tulum"}
+        ],
+        "relations": [], "modifiers": [], "qualifies": []
+      }
+    }
+  ]
+}

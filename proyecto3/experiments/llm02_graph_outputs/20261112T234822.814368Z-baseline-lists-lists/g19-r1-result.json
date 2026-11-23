@@ -1,0 +1,107 @@
+{
+  "case": {
+    "id": "g19",
+    "group": "development",
+    "query": "Lo más importante es descansar",
+    "nodes": [
+      [
+        "want",
+        "descansar"
+      ],
+      [
+        "priority",
+        "Lo más importante"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        1,
+        0,
+        "Lo más importante es descansar"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "actividades:descanso",
+          "positive",
+          "flexible",
+          "descansar"
+        ]
+      ],
+      "unresolved": [
+        "Lo más importante es descansar"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 1,
+  "mode": "lists",
+  "common_errors": [
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'Lo más importante', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'descansar'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'Lo más importante es descansar'"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'Lo más importante', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'descansar'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'Lo más importante es descansar'"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "signal_link",
+      "message": "Señal sin preferencia exacta: {'texto': 'Lo más importante', 'preferencia': 'descansar', 'tipo': 'importancia'}"
+    },
+    {
+      "dimension": "extraction",
+      "message": "busca: falta 'descansar'"
+    },
+    {
+      "dimension": "classification",
+      "message": "no_resueltas: inesperado 'Lo más importante es descansar'"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 0.833508547002566
+}

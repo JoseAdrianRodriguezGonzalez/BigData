@@ -1,0 +1,21 @@
+{
+  "version":"1.0",
+  "cases":[
+    {"id":"bad_json","kind":"parse","body":"{"},
+    {"id":"empty","kind":"empty","body":""},
+    {"id":"missing_nodes","kind":"structure","graph":{"edges":[]}},
+    {"id":"wrong_type","kind":"structure","graph":{"nodes":"bosque","edges":[]}},
+    {"id":"unknown_relation","kind":"relations","mutation":"unknown_relation"},
+    {"id":"missing_reference","kind":"references","mutation":"missing_reference"},
+    {"id":"duplicate_id","kind":"references","mutation":"duplicate_id"},
+    {"id":"fabricated_text","kind":"literalness","mutation":"fabricated_text"},
+    {"id":"wrong_occurrence","kind":"literalness","mutation":"wrong_occurrence"},
+    {"id":"orphan_modifier","kind":"references","mutation":"orphan_modifier"},
+    {"id":"invented_signal","kind":"signal","mutation":"invented_signal"},
+    {"id":"wrong_scope_evidence","kind":"literalness","mutation":"wrong_scope_evidence"},
+    {"id":"truncated","kind":"truncation","transport":"truncated"},
+    {"id":"timeout","kind":"transport","transport":"timeout"},
+    {"id":"server_error","kind":"transport","transport":"http_503"},
+    {"id":"no_content","kind":"protocol","transport":"missing_message"}
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "case": {
+    "id": "h11",
+    "group": "reserved",
+    "query": "Necesito descanso y no quiero ir a Bacalar",
+    "nodes": [
+      [
+        "want",
+        "descanso"
+      ],
+      [
+        "mandatory",
+        "Necesito"
+      ],
+      [
+        "exclude",
+        "Bacalar",
+        "no quiero ir a Bacalar"
+      ]
+    ],
+    "edges": [
+      [
+        "modifies",
+        1,
+        0,
+        "Necesito descanso"
+      ]
+    ],
+    "expected": {
+      "preferences": [
+        [
+          "actividades:descanso",
+          "positive",
+          "mandatory",
+          "descanso"
+        ]
+      ],
+      "excluded": [
+        "Bacalar"
+      ],
+      "status": "ready"
+    }
+  },
+  "repetition": 2,
+  "mode": "graph",
+  "common_errors": [
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    }
+  ],
+  "extraction_errors": [
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    }
+  ],
+  "relation_errors": [
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    }
+  ],
+  "contract_errors": [
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "normalized": null,
+  "passed": false,
+  "errors": [
+    {
+      "dimension": "relations",
+      "message": "Tipos incompatibles para la arista"
+    },
+    {
+      "dimension": "relations",
+      "message": "Sin grafo validado para comprobar relaciones"
+    },
+    {
+      "dimension": "contract",
+      "message": "Sin contrato validado"
+    }
+  ],
+  "attempt_count": 1,
+  "elapsed_seconds": 1.2190852189996804
+}
