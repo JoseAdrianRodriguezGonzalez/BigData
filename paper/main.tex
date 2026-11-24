@@ -10,6 +10,11 @@
 % Other font encondings may result in incorrect characters.
 %
 \usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{url}
+\usepackage{subcaption}
 % Used for displaying a sample figure. If possible, figure files should
 % be included in EPS format.
 %
@@ -80,7 +85,7 @@ The work of \cite{10.1145/48529.48535}, make a theorical approach to problems wh
   \label{eq:1}
 \end{equation}
 Another thing to have in mind about making a big data definition is that not just matter the amount of data that can be storage in memory but  the type of processing that it has to make it is important too. In this work, calculates statistics in a data sequence, and to calculate each statistic moment, had to implement stochastic algorithms \cite{ALON1999137} . They found that the first third moments can be aproximated by logarithmic memory and for $k \geq 6$ moments, required polynomical space complexity.
-And finally, as an attempt to find out a Big Data definition, it looks to systematically retrieve some big data articles related with heatlh care, and the researchers defined as $\log n \cdot p \geq 10^{7}$, being $n$ as the amount of statiscal individuals and $p$, the amount of variables per individual\cite{https://doi.org/10.1155/2015/639021}. However the limitation with the definition lies on its lack of formal mathematical definition and that formula is based on heatlhcare. 
+And finally, as an attempt to find out a Big Data definition, it looks to systematically retrieve some big data articles related with heatlh care, and the researchers defined as $\log n \cdot p \geq 10^{7}$, being $n$ as the amount of statiscal individuals and $p$, the amount of variables per individual\cite{Baro}. However the limitation with the definition lies on its lack of formal mathematical definition and that formula is based on heatlhcare. 
 
 Again, despite of having an epistemological definition, it still lacks a uniqeu quantitative definition, and there is a recent research \cite{10.3389/fdata.2024.1441869}, that finds out this problem, and it concludes Big Data is actually a huge spectrum in its definition and will have its own meaning according to the area, industry and year. However, the technological solutions, the phylosofical or \textit{abstract concepts}, large datasets and the denominated \textit{Big Data Ecosystem} is shared among the fields of research
 
@@ -130,9 +135,54 @@ With these models registered, the process start and it will test the following m
 \end{itemize}
 Once that the model is chosen, a last test set were applied to verify the generalization from the model.
 The dataset KDD had to be changed the target due to the difficulty of classifying 22 labels and mostly, that all of them were strongly unbalanced. So the problem it simplified into splitting the labels between \textit{Normal activity} and \textit{Intrussive activity}.
-In this challenge were used several platforms to run the experiment ... but it used python 
+In this challenge were used different platforms with different Operating Systems, (See the table\ref{tab:computer-specifications}).
+
+\input{tables/computer-specifications.tex}
 \subsection{Second challenge}.
-For the second challenge, it as used the Spark technology and MapReduce technologies seen in the book  \cite{white2009hadoop}. However the limitation was using the Scala language, where it can not be used embedding models or Deep learning models, due to the self architechture of Spark. TO address this problem was approached by different paths, from using classic techinques in the state of the art such as using One Hot encoding vector based models, such as TfIDF, and using the unqieu embedding model available in scala-spark, Word2Vec. With the proper vectorial representation it could be passed into a Machine Learning model, however, the problem that has the dataset is that it requires to predict the polarity and the type of destination that is reviewed. For the $y_{type}$ target, the unbalanced were pretty neat and it does not require to make someting different for it, but for the polariy, most of the comments were positive. 
+For the second challenge, it as used the Spark technology and MapReduce technologies seen in the book  \cite{white2009hadoop}. However the limitation was using the Scala language, where it can not be used embedding models or Deep learning models, due to the self architechture of Spark. TO address this problem was approached by different paths, from using classic techinques in the state of the art such as using One Hot encoding vector based models, such as TfIDF, and using the unqieu embedding model available in scala-spark, Word2Vec. With the proper vectorial representation it could be passed into a Machine Learning model, however, the problem that has the dataset is that it requires to predict the polarity and the type of destination that is reviewed. For the $y_{type}$ target, the unbalanced were pretty neat and it does not require to make someting different for it, but for the polariy, most of the comments were positive. In the figure \ref{fig:plots-grid}, can be seen these imbalances in Polarity,whereas type's distribution does not present a strong unbalanced. The last plot shows most of 5 polarity reviews are for restaruants, for reivews with a polarity 4 are for turistic attractive in the place. In the other hand,most of the bad reviews in polarity 1 and 2 involves hotels and both polarities follow the same distribution. And the neutral option it has the hotel as first place. 
+
+As it can be seen, it could be easy to distinguish between bad and good reviews, but the most problematic issue it is with the similarity of distributions from 1 to 3. Increase the problem that as in the first figure of \ref{fig:polarity}, more negative is the review less samples there are.
+To detect the main topics talked in the dataset, has been implemented a Bertopic based architechture model \cite{grootendorst2022bertopicneuraltopicmodeling}. The topics segmentation is relevant for a posterior feature extraction.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/distribution_polarity.png}
+        \caption{Distribution over polarity label}
+        \label{fig:polarity}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/distribution_type.png}
+        \caption{Distribution over Type label}
+        \label{fig:type}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/type_over_polarity.png}
+        \caption{Distribution of types for each polarity}
+        \label{fig:polatype}
+    \end{subfigure}
+
+    \caption{From left to right: a) It shows the polarity distribution where most of the comments are positive and some a few have described negative experiences, whereas b) it shows the type distribution, where both classes are approximately balanced and C) shows the distribution of type in polarity}
+    \label{fig:plots-grid}
+\end{figure}
+
+To address the problem, three different paths were taken. The first one consisted in clean the data, normalizing the text and finally, transferring the text nto a vectorial reprresentation such as Tf-IDF, present in Rest-MEX 2026. The second path was a an implementation of \cite{jurado2025binary} where they address the problem of imbalance converting it into a binary problem, where the first label corresponds to the target addressed and the second one corresponds to the rest, but each label will be learned by an invidivual model, such as a logistic regression. And the probabilities resulted by the models, correspond to the inputs from a Multilayer Perceptron that will classify according to the amount of the targets that are available from the experts. Despite that in its work, they use \cite{morales2023roberta} as the vectorial representation, here it can be interchanged by using or tfidf or word2vec that is available in Scala. And a last approach were extract semantic,lexical,syntax,statistical review features,sentiment and negation features,Named Entities, Word N-gramsa and TF-representations. These features were used to train classical Machine Learning models such as Support Vector Machine, Random Forest, Decision trees, logistic regressions and bayesian models. Finalizing with the usage of ensemble learning to fusion the features learned by each expert. And a ML model will learn to classify according to the probabilities extracted from the other models. 
+\subsection{The RAG system}
+The last experiment comprehends in the development of a Recommender System based in Retrieval Augmented Generation architechture \cite{DBLP:journals/corr/abs-2005-11401}. In recent years, several Natural Language Processing tasks have been address with this architechture and there are automatic solutions that helps to develop an Agentic Retrieval Augmented Generation infrastructure such as LangChain \cite{202411.0566}, in that work, presents the usage of that tool to automate the customer service, otherwise the work by \cite{maragheh2025aragagenticretrievalaugmented} shows how an hybrid architechture of Agents and RAGs can work as a Recommender System. 
+In based of these architechtures from these works, the figure \ref{RAG}, shows the complete pipelined. There are two parallel pipelines an \textit{Offline} and \textit{Online}.
+\subsubsection{Offline pipeline}:
+\begin{figure}[ht]
+ \centering 
+  \includegraphics[width=\linewidth]{figures/RAG.png}
+  \caption{The pipeline's diagram used in the third challenge}
+  \label{RAG}
+\end{figure}
+
 
 \section{Results}
 \section{Discussion}
