@@ -232,8 +232,20 @@ The LLM used was qwen3 with 4B parameter the version instruct 2507. This model w
 
 \input{tables/destination.tex}
 
-\section{Results}
-\section{Discussion}
+\section{Discussion and results}
+Seeing ....
+\subsection{First challenge}
+The best model for the KDD problem was CatBoost with an accuracy of 99.96\% and F1 macro of 99.49\%. The best hyperparameters for Catboost from the hyperparameter search were of 276 estimators and a learning rate of 0.096 \ref{tab:model_comparison}. For the second dataset, RLCP, the best model were LightGBM with 99.99\% of accuracy and f1 macro of 99.91\%, being 342 estimators,a learning rate of  0.050, with 127 number of leaves, a max depth of 14,bein the minimum child samples 52,subsampling 0.786 and the column sample by tree is 0.880 \ref{tab:rlcp_model_comparison}.
+
+
+\input{tables/KDD.tex}
+\input{tables/RCLP.tex}
+The table \ref{tab:higgs_model_comparison} shows the benchmark results for Higgs problem, and XGBoost obtained an accuracy of 75.49\% and F1 macro of 75.34 \%. Finally in \ref{tab:epsilon_model_comparison}with a max depth of 11, a learning rate of 0.099 and 28 estimators as its hyperparameters, the model which preformanced better was Logistic Regression with 89.86 \% of accuracy and F1 macro of 86,96\% with value of $C=0.0011$ and 97 as the maximum value of iterations.
+\input{tables/higgs.tex}
+\input{tables/epsilon.tex}
+\subsection{Second challenge}
+For the second challenge
+\subsection{Third challenge}
 \section{Conclusion}
 
 %
