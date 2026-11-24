@@ -15,6 +15,9 @@
 \usepackage{array}
 \usepackage{url}
 \usepackage{subcaption}
+\usepackage{tikz-cd}
+\usepackage{amsmath}
+\usepackage{amssymb}
 % Used for displaying a sample figure. If possible, figure files should
 % be included in EPS format.
 %
@@ -175,14 +178,59 @@ To address the problem, three different paths were taken. The first one consiste
 \subsection{The RAG system}
 The last experiment comprehends in the development of a Recommender System based in Retrieval Augmented Generation architechture \cite{DBLP:journals/corr/abs-2005-11401}. In recent years, several Natural Language Processing tasks have been address with this architechture and there are automatic solutions that helps to develop an Agentic Retrieval Augmented Generation infrastructure such as LangChain \cite{202411.0566}, in that work, presents the usage of that tool to automate the customer service, otherwise the work by \cite{maragheh2025aragagenticretrievalaugmented} shows how an hybrid architechture of Agents and RAGs can work as a Recommender System. 
 In based of these architechtures from these works, the figure \ref{RAG}, shows the complete pipelined. There are two parallel pipelines an \textit{Offline} and \textit{Online}.
-\subsubsection{Offline pipeline}:
+\subsubsection{Offline pipeline}: It consist in normalizing the dataset Rest-MEX, deleting inconsistencies in text such as formating in error, code switching, text being translated to spanish and the feature extraction.  
 \begin{figure}[ht]
  \centering 
   \includegraphics[width=\linewidth]{figures/RAG.png}
   \caption{The pipeline's diagram used in the third challenge}
   \label{RAG}
 \end{figure}
+It is important to notice that several towns contains a few reviews compared to the most popular such as Tulum that has $45345$ meanwhile Tapalpa almost has $725$ \ref{tab:reviews_per_town}. So the problem had to be constructed into creating profile destinations, this represents that Let $\mathcal{R}$ denote the set of reviews and $\mathcal{F}$
+the space of destination profiles. We define the transformation:
 
+\begin{equation}
+    f: \mathcal{R} \rightarrow \mathcal{F}
+\end{equation}
+
+Each review is also transformed into a vector representation
+through an embedding function:
+
+\begin{equation}
+    \mathcal{E}: \mathcal{R} \rightarrow \mathbb{R}^d
+\end{equation}
+
+Let $p = f(r)$ and $v = \mathcal{E}(r)$, where
+$v \in \mathbb{R}^d$. Thus, each review is mapped to a pair:
+
+\begin{equation}
+    r \mapsto (p,v)
+\end{equation}
+Let define $v=\mathcal{E}(r)$, and $v \in \mathbb{R}^d$, so each register will be 
+\begin{equation}
+  r \mapsto (p,v) 
+\end{equation}
+\begin{tikzcd}[row sep=large, column sep=large]
+    & \mathcal{R}
+        \arrow[dl, "f"']
+        \arrow[dr, "E"]
+    & \\
+    \mathcal{P}
+        \arrow[dr, "g"']
+    &&
+    \mathcal{V}
+        \arrow[dl, "h"]
+    \\
+    & \mathcal{L}
+    &
+\end{tikzcd}
+Let $\operatorname{Obj}=\{\mathcal{R},\mathcal{P},\mathcal{V},\mathcal{L}\}$, where $\mathcal{V}$, represents the vector space from the embeddings and $\mathcal{L}$, the LLMs joint. Finally, the data from $\mathcal{P},\mathcal{V}$ will be stored in the vector database. At this stage it will be trained a little model for vectorial search in the dataset.
+
+So, the feature extraction was made using an onthology defined by ... and with topic extraction techniques. Also, the dataset was complemented with information from \cite{sectur_pueblos_magicos_2020}.
+The embedding used for the task was e5-multilingual-small and it was tested the best embedding motor with human reviews and statistical techniques such as Krippendorff and Cronbach $\alpha$.
+\subsubsection{Online}: This part corresponds to the end-to-end product where an user will write a prompt to a CLI and there will be a preprocessor stage where will take the information proportioned from the user, and LLM will ratify this info and it will make the vectorial search in the database, will retrieve the Top-5 and Bottom-5 result to the LLM and generate its recommendation with the proper evidence from that destination complementing the information from the user prompt. 
+The LLM used was qwen3 with 4B parameter the version instruct 2507. This model was finetuned with the data from the reviews and profiles. And it was used QLora techniques to fine tune it and quantify it \cite{dettmers2023qloraefficientfinetuningquantized}. 
+
+\input{tables/destination.tex}
 
 \section{Results}
 \section{Discussion}
