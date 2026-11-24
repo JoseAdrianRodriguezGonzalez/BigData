@@ -172,6 +172,16 @@ To detect the main topics talked in the dataset, has been implemented a Bertopic
 \end{figure}
 
 To address the problem, three different paths were taken. The first one consisted in clean the data, normalizing the text and finally, transferring the text nto a vectorial reprresentation such as Tf-IDF, present in Rest-MEX 2026. The second path was a an implementation of \cite{jurado2025binary} where they address the problem of imbalance converting it into a binary problem, where the first label corresponds to the target addressed and the second one corresponds to the rest, but each label will be learned by an invidivual model, such as a logistic regression. And the probabilities resulted by the models, correspond to the inputs from a Multilayer Perceptron that will classify according to the amount of the targets that are available from the experts. Despite that in its work, they use \cite{morales2023roberta} as the vectorial representation, here it can be interchanged by using or tfidf or word2vec that is available in Scala. And a last approach were extract semantic,lexical,syntax,statistical review features,sentiment and negation features,Named Entities, Word N-gramsa and TF-representations. These features were used to train classical Machine Learning models such as Support Vector Machine, Random Forest, Decision trees, logistic regressions and bayesian models. Finalizing with the usage of ensemble learning to fusion the features learned by each expert. And a ML model will learn to classify according to the probabilities extracted from the other models. 
+\subsection{The RAG system}
+The last experiment comprehends in the development of a Recommender System based in Retrieval Augmented Generation architechture \cite{DBLP:journals/corr/abs-2005-11401}. In recent years, several Natural Language Processing tasks have been address with this architechture and there are automatic solutions that helps to develop an Agentic Retrieval Augmented Generation infrastructure such as LangChain \cite{202411.0566}, in that work, presents the usage of that tool to automate the customer service, otherwise the work by \cite{maragheh2025aragagenticretrievalaugmented} shows how an hybrid architechture of Agents and RAGs can work as a Recommender System. 
+In based of these architechtures from these works, the figure \ref{RAG}, shows the complete pipelined. There are two parallel pipelines an \textit{Offline} and \textit{Online}.
+\subsubsection{Offline pipeline}:
+\begin{figure}[ht]
+ \centering 
+  \includegraphics[width=\linewidth]{figures/RAG.png}
+  \caption{The pipeline's diagram used in the third challenge}
+  \label{RAG}
+\end{figure}
 
 
 \section{Results}
