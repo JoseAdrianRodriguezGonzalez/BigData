@@ -13,6 +13,7 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
+\usepackage{url}
 \usepackage{subcaption}
 % Used for displaying a sample figure. If possible, figure files should
 % be included in EPS format.
@@ -143,10 +144,8 @@ For the second challenge, it as used the Spark technology and MapReduce technolo
 As it can be seen, it could be easy to distinguish between bad and good reviews, but the most problematic issue it is with the similarity of distributions from 1 to 3. Increase the problem that as in the first figure of \ref{fig:polarity}, more negative is the review less samples there are.
 To detect the main topics talked in the dataset, has been implemented a Bertopic based architechture model \cite{grootendorst2022bertopicneuraltopicmodeling}. The topics segmentation is relevant for a posterior feature extraction.
 
-
 \begin{figure}[htbp]
     \centering
-
     \begin{subfigure}[b]{0.32\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/distribution_polarity.png}
@@ -172,6 +171,7 @@ To detect the main topics talked in the dataset, has been implemented a Bertopic
     \label{fig:plots-grid}
 \end{figure}
 
+To address the problem, three different paths were taken. The first one consisted in clean the data, normalizing the text and finally, transferring the text nto a vectorial reprresentation such as Tf-IDF, present in Rest-MEX 2026. The second path was a an implementation of \cite{jurado2025binary} where they address the problem of imbalance converting it into a binary problem, where the first label corresponds to the target addressed and the second one corresponds to the rest, but each label will be learned by an invidivual model, such as a logistic regression. And the probabilities resulted by the models, correspond to the inputs from a Multilayer Perceptron that will classify according to the amount of the targets that are available from the experts. Despite that in its work, they use \cite{morales2023roberta} as the vectorial representation, here it can be interchanged by using or tfidf or word2vec that is available in Scala. And a last approach were extract semantic,lexical,syntax,statistical review features,sentiment and negation features,Named Entities, Word N-gramsa and TF-representations. These features were used to train classical Machine Learning models such as Support Vector Machine, Random Forest, Decision trees, logistic regressions and bayesian models. Finalizing with the usage of ensemble learning to fusion the features learned by each expert. And a ML model will learn to classify according to the probabilities extracted from the other models. 
 
 
 \section{Results}
