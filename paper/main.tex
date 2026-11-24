@@ -243,6 +243,7 @@ The best model for the KDD problem was CatBoost with an accuracy of 99.96\% and 
 The table \ref{tab:higgs_model_comparison} shows the benchmark results for Higgs problem, and XGBoost obtained an accuracy of 75.49\% and F1 macro of 75.34 \%. Finally in \ref{tab:epsilon_model_comparison}with a max depth of 11, a learning rate of 0.099 and 28 estimators as its hyperparameters, the model which preformanced better was Logistic Regression with 89.86 \% of accuracy and F1 macro of 86,96\% with value of $C=0.0011$ and 97 as the maximum value of iterations.
 \input{tables/higgs.tex}
 \input{tables/epsilon.tex}
+Due to the big data problem, ir was needed to sampling the data at least that may fit in RAM and could make this processes of Machine Learning and Hyperparameter search. The winner technique of samplings was the stratified.
 \subsection{Second challenge}
 For the second challenge
 \subsection{Third challenge}
