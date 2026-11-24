@@ -1,0 +1,15 @@
+\begin{table}[ht]
+    \centering
+    \caption{Comparación del rendimiento de los modelos de clasificación en RLCP.}
+    \label{tab:rlcp_model_comparison}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Modelo} & \textbf{Accuracy (\%)} & \textbf{F1 macro (\%)} & \textbf{Precision (\%)} & \textbf{Recall (\%)} \\
+        \midrule
+        LightGBM          & 99.99 & 99.91 & 99.90 & 99.92 \\
+        Árbol de Decisión & 99.99 & 99.90 & 99.88 & 99.92 \\
+        Random Forest     & 99.99 & 99.89 & 99.95 & 99.83 \\
+        Naive Bayes       & 99.99 & 94.63 & 99.36 & 99.90 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
