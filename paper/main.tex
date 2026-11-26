@@ -92,7 +92,33 @@ And finally, as an attempt to find out a Big Data definition, it looks to system
 
 Again, despite of having an epistemological definition, it still lacks a uniqeu quantitative definition, and there is a recent research \cite{10.3389/fdata.2024.1441869}, that finds out this problem, and it concludes Big Data is actually a huge spectrum in its definition and will have its own meaning according to the area, industry and year. However, the technological solutions, the phylosofical or \textit{abstract concepts}, large datasets and the denominated \textit{Big Data Ecosystem} is shared among the fields of research
 
-With that in mind, we propose a formula or a method to define Big Data, grabbing some of the previous definitions retrieved in the state of art. This definition will be constructed and tested with three different problems and finding the patterns to define them as \textit{Big Data}
+With that in mind, we propose a formula or a method to define Big Data, grabbing some of the previous definitions retrieved in the state of art. This definition will be constructed and tested with three different problems and finding the patterns to define them as \textit{Big Data}.
+So, let define Big data, as an object of 4 sets.
+\begin{equation}
+  \operatorname{BigData}=f(D,W,H,C)
+\end{equation}
+Where $D$ stands for the dataset of the problem. And $V(D)$ specifies the volume which represents, defining it as 
+\begin{equation}
+  V(D)=N \cdot P\cdot b 
+\end{equation}
+Where $N$ are the register numbers, $P$ the amount of attributes and $b$ the amount of bytes that takes to represent each attribute.And taking in note, the following restriction 
+\begin{equation}
+  V_{disk}(D) \neq V_{memory}(D)
+\end{equation}
+This is because the amount of memory that will take the file by itself in disk is different to the amount of memory that RAM will take for the same dataset.
+The next set, $W$, represents the computational workload, that means the amount of operations and time that could require a specific task. This Object will have the following conditions
+\begin{equation}
+  W = (R_M,R_T,R_O) 
+\end{equation}
+These three conditions are defined as it follows 
+\begin{align}
+  R_M & = \frac{M_{required}}{M_{available}} \\ 
+  R_T & = \frac{T_{execution}}{T_{deadline}} \\ 
+  R_{IO} &= \frac{IO_{required}}{IO_{available}} \\
+  IO_{available}&=B_{IO} \cdot T_{deadline}
+\end{align}
+The first condition $R_M$ is the memory requirement, if the value is $R_M<1$, the process fits in memory, meanwhile is greater than 1, will surpass the memory limit and if it is equal will be at the limit of memory. The $R_T$ restrictions goes for time restriction, if the value is less than 1, will be done in the establoshed time,meanwhile it $R_t=1$ it gets to the limit, and finally, if is greater than 1, the process will not be done by the time established. The $R_{IO}$ stands for Input output requirements, where the denominator is defined as the multiplication of the Bandwith available and the deadline time. This metric stands for the same rules as the previous metrics defined.
+The third object represents the \textit{Hardware} $H$, the parameters included for the set are: $M$ Ram avaialble, $B_{IO}$ input/output Bandwith, $CPU$ processing storage, $GPU$ processing storage. $B_{network}$ the network bandwith and $S$ the storage available.
 \section{Methodology}
 We will correspond to the following parameters to define if a $P$ problem, can be determined as a \textit{Big Data problem}.
 \subsection{Indicator's proposal}
@@ -225,7 +251,7 @@ Let define $v=\mathcal{E}(r)$, and $v \in \mathbb{R}^d$, so each register will b
 \end{tikzcd}
 Let $\operatorname{Obj}=\{\mathcal{R},\mathcal{P},\mathcal{V},\mathcal{L}\}$, where $\mathcal{V}$, represents the vector space from the embeddings and $\mathcal{L}$, the LLMs joint. Finally, the data from $\mathcal{P},\mathcal{V}$ will be stored in the vector database. At this stage it will be trained a little model for vectorial search in the dataset.
 
-So, the feature extraction was made using an onthology defined by ... and with topic extraction techniques. Also, the dataset was complemented with information from \cite{sectur_pueblos_magicos_2020}.
+So, the feature extraction was made using an onthology defined by \cite{sectur_pueblos_magicos_2020} and with topic extraction techniques.
 The embedding used for the task was e5-multilingual-small and it was tested the best embedding motor with human reviews and statistical techniques such as Krippendorff and Cronbach $\alpha$.
 \subsubsection{Online}: This part corresponds to the end-to-end product where an user will write a prompt to a CLI and there will be a preprocessor stage where will take the information proportioned from the user, and LLM will ratify this info and it will make the vectorial search in the database, will retrieve the Top-5 and Bottom-5 result to the LLM and generate its recommendation with the proper evidence from that destination complementing the information from the user prompt. 
 The LLM used was qwen3 with 4B parameter the version instruct 2507. This model was finetuned with the data from the reviews and profiles. And it was used QLora techniques to fine tune it and quantify it \cite{dettmers2023qloraefficientfinetuningquantized}. 
@@ -233,7 +259,7 @@ The LLM used was qwen3 with 4B parameter the version instruct 2507. This model w
 \input{tables/destination.tex}
 
 \section{Discussion and results}
-Seeing ....
+At this section, it is discussed the three results and finally summarizing it with our defintion of big data.
 \subsection{First challenge}
 The best model for the KDD problem was CatBoost with an accuracy of 99.96\% and F1 macro of 99.49\%. The best hyperparameters for Catboost from the hyperparameter search were of 276 estimators and a learning rate of 0.096 \ref{tab:model_comparison}. For the second dataset, RLCP, the best model were LightGBM with 99.99\% of accuracy and f1 macro of 99.91\%, being 342 estimators,a learning rate of  0.050, with 127 number of leaves, a max depth of 14,bein the minimum child samples 52,subsampling 0.786 and the column sample by tree is 0.880 \ref{tab:rlcp_model_comparison}.
 
@@ -241,12 +267,37 @@ The best model for the KDD problem was CatBoost with an accuracy of 99.96\% and 
 \input{tables/KDD.tex}
 \input{tables/RCLP.tex}
 The table \ref{tab:higgs_model_comparison} shows the benchmark results for Higgs problem, and XGBoost obtained an accuracy of 75.49\% and F1 macro of 75.34 \%. Finally in \ref{tab:epsilon_model_comparison}with a max depth of 11, a learning rate of 0.099 and 28 estimators as its hyperparameters, the model which preformanced better was Logistic Regression with 89.86 \% of accuracy and F1 macro of 86,96\% with value of $C=0.0011$ and 97 as the maximum value of iterations.
-\input{tables/higgs.tex}
+\input{tables/higgs.tex} 
 \input{tables/epsilon.tex}
 Due to the big data problem, if it was needed to sampling the data at least that may fit in RAM and could make this processes of Machine Learning and Hyperparameter search. The winner technique of samplings was the stratified.
 \subsection{Second challenge}
-  For the second challenge, the topics most frequent topics were religious zones and archeology zones, as also eco-turism and water destinations. This information have helped to improve the accuracy of the model. The baseline from the train split were of 0.44 of f1 score, meanwhile, the best model achieved were that one which used more than a source of language feature as also, the ensembling technique resulted in the best way to approach the problem
+  For the second challenge, the topics most frequent topics were religious zones and archeology zones, as also eco-turism and water destinations. This information have helped to improve the accuracy of the model. The baseline from the train split were of 0.44 of f1 score, meanwhile, the best model achieved were that one which used more than a source of language feature as also, the ensembling technique resulted in the best way to approach the problem.
+  The model results corresponds to those ones seen in the table \ref{tab:global_classification_results}. The highest f1 macro was of $0.5475$ and $0.7113$ of accuracy for polarity and for type  obtained a f1 macro and accuracy of $0.9589$. But, for the unseen test set it obtained a f1 macro of $0.546$ for polarity and $0.957$  for type, quite similar values from train, meaning that despite that it got low values, these ones were not a result of overfitting and this can be proved with the figure \ref{fig:learning_rates}.
+  \input{tables/Restmex.tex}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/learning_curve_polarity.png}
+        \caption{Polarity learning rate}
+        \label{fig:polarity_learn}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/learning_curve_type.png}
+        \caption{Type learning rate}
+        \label{fig:type_learn}
+    \end{subfigure}
+    \hfill
+    \caption{From left to right: a) It shows the polarity learning rate where the model at first starts \textit{knowing} everything but at the end, the train curve starts to converge along with the validation curve, this behavior can be seen too, in b) for the type label}
+    \label{fig:learning_rates}
+\end{figure}
+
+
 \subsection{Third challenge}
+For the third challenge, the metrics involved along the RAG system were Retrieval Precision that obtained $0.93\%$, and the human evaluation metric was Cronbach and Krippendorff alphas, and obtained $0.858$ and $0.717$ of its evaluation. The final model used for LLM was the fine tuned with the text extracted by the onthology. It required a long 9 hours in a NVIDIA rtx 5060 ti of 16 gb vram to be fine tuned and quantized into Q4\_K\_M. 
 \section{Conclusion}
 
 %
