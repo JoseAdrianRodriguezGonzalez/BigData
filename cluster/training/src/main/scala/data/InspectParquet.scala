@@ -2,7 +2,7 @@ package data
 import org.apache.spark.sql.{DataFrame, SparkSession}
 
 object InspectParquet {
-  private val datasetPath = "/mnt/epsilon/datasets"
+  private val datasetPath = "/data/datasets/epsilon"
 
   def loadTrain(
       spark: SparkSession
@@ -13,7 +13,7 @@ object InspectParquet {
   def loadTest(
       spark: SparkSession
   ): DataFrame = {
-    spark.read.parquet(s"$datasetPath/train-*.parquet")
+    spark.read.parquet(s"$datasetPath/test-*.parquet")
   }
   def inspect(data: DataFrame): Unit = {
     data.printSchema()
