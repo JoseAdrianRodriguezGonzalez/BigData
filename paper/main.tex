@@ -119,6 +119,20 @@ These three conditions are defined as it follows
 \end{align}
 The first condition $R_M$ is the memory requirement, if the value is $R_M<1$, the process fits in memory, meanwhile is greater than 1, will surpass the memory limit and if it is equal will be at the limit of memory. The $R_T$ restrictions goes for time restriction, if the value is less than 1, will be done in the establoshed time,meanwhile it $R_t=1$ it gets to the limit, and finally, if is greater than 1, the process will not be done by the time established. The $R_{IO}$ stands for Input output requirements, where the denominator is defined as the multiplication of the Bandwith available and the deadline time. This metric stands for the same rules as the previous metrics defined.
 The third object represents the \textit{Hardware} $H$, the parameters included for the set are: $M$ Ram avaialble, $B_{IO}$ input/output Bandwith, $CPU$ processing storage, $GPU$ processing storage. $B_{network}$ the network bandwith and $S$ the storage available.
+The restrictions under our model, defined as C, are the limitations set, for example, $C_M=M_{available}$, $C_{IO}=B_{IO}$ and $C_s=S_{available}$, in other words, the available memory in ram, the bandwith and the availability storage and the Temporal constraint $C_T$. Finally, we have the VOlume restriction 
+\begin{equation}
+  R_V=\frac{\lambda}{\mu}
+\end{equation}
+Where $\lambda$ is the input data ratio and $\mu$ is the processing capacity. With this defined, we can define the Big Data classification as 
+
+\begin{equation} 
+\Phi(W,H,C)=
+\begin{cases}
+1 & R_M\leq1\land R_T\leq1\land R_{IO}\leq1\\
+  & \land R_V\leq1\\
+0 & \text{otherwise}
+\end{cases}
+\end{equation}
 \section{Methodology}
 We will correspond to the following parameters to define if a $P$ problem, can be determined as a \textit{Big Data problem}.
 \subsection{Indicator's proposal}
@@ -259,7 +273,37 @@ The LLM used was qwen3 with 4B parameter the version instruct 2507. This model w
 \input{tables/destination.tex}
 
 \section{Discussion and results}
+
 At this section, it is discussed the three results and finally summarizing it with our defintion of big data.
+\subsection{Memory Requirements and Hardware Constraints}
+
+The experimental evaluation revealed memory limitations across the three challenges when using the reference hardware configuration, which consisted of 8 GB of RAM, an eight-core CPU, no dedicated GPU, and a 512 GB SSD. The workloads could not be completed under this configuration because their computational requirements exceeded the available hardware resources.
+
+For the first challenge, successful executions were achieved using computers with higher memory capacities. The maximum RAM consumption observed during the execution of each dataset was 72 GB for EPSILON, 28 GB for HIGGS, 20 GB for KDD, and 18 GB for RLCP. These measurements demonstrate that the memory requirements varied considerably across datasets, depending not only on their dimensions but also on their data representation, preprocessing operations, intermediate structures, and model execution.
+
+According to the proposed memory ratio,
+
+\[
+R_M=\frac{M_{\mathrm{required}}}{M_{\mathrm{available}}},
+\]
+
+and considering the 8 GB reference configuration, the resulting ratios were:
+
+\[
+\begin{aligned}
+R_M(\text{EPSILON}) &= \frac{72}{8}=9,\\
+R_M(\text{HIGGS}) &= \frac{28}{8}=3.5,\\
+R_M(\text{KDD}) &= \frac{20}{8}=2.5,\\
+R_M(\text{RLCP}) &= \frac{18}{8}=2.25.
+\end{aligned}
+\]
+
+All four workloads exceeded the memory capacity of the reference hardware. EPSILON presented the highest memory requirement, reaching nine times the available RAM, whereas RLCP presented the lowest ratio, still requiring more than twice the reference memory capacity.
+
+Furthermore, memory limitations were also observed in the REST-MEX classification and RAG challenges when executed under the reference configuration. In the third challenge, however, the most demanding stage was not exclusively associated with system RAM. The fine-tuning process of the large language model required a peak of 12 GB of GPU memory (VRAM). Since the reference hardware did not include a dedicated GPU, this requirement represented an additional hardware constraint that prevented the execution of this stage under the baseline configuration.
+
+These findings highlight the importance of distinguishing between system memory and GPU memory when characterizing computational workloads. While RAM requirements were a limiting factor across the three challenges, GPU memory became a decisive resource for the fine-tuning stage of the RAG system.
+For the computer baseline, these problem are clearly big data problems, but for a computer with more resources such as the previously described, it does not represent a big data problem. This factor helps to find a quantitative estimatio about if a problem it has to be address with big data technologies.
 \subsection{First challenge}
 The best model for the KDD problem was CatBoost with an accuracy of 99.96\% and F1 macro of 99.49\%. The best hyperparameters for Catboost from the hyperparameter search were of 276 estimators and a learning rate of 0.096 \ref{tab:model_comparison}. For the second dataset, RLCP, the best model were LightGBM with 99.99\% of accuracy and f1 macro of 99.91\%, being 342 estimators,a learning rate of  0.050, with 127 number of leaves, a max depth of 14,bein the minimum child samples 52,subsampling 0.786 and the column sample by tree is 0.880 \ref{tab:rlcp_model_comparison}.
 
