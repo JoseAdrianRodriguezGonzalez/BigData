@@ -2,46 +2,67 @@
 
 \begin{table}[htbp]
     \centering
-    \caption{Hardware specifications of the computing platforms used}
+    \caption{Hardware specifications of the computing platforms used.}
     \label{tab:computer-specifications}
-    \begin{tabularx}{\textwidth}{l l c c X}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\textwidth}{
+        l l c c
+        >{\raggedright\arraybackslash}X
+        >{\raggedright\arraybackslash}X
+    }
         \toprule
         \textbf{Device} &
-        \textbf{Operating System} &
+        \textbf{OS} &
         \textbf{RAM} &
         \textbf{Storage} &
-        \textbf{CPU and GPU} \\
+        \textbf{CPU} &
+        \textbf{GPU} \\
         \midrule
+
         Dell &
         Arch Linux &
         36 GB &
         2 TB SSD &
-        Intel Core i7-7820HQ; NVIDIA Quadro P3000 (6 GB VRAM) \\
+        Intel Core i7-7820HQ &
+        NVIDIA Quadro P3000 (6 GB) \\
 
         MSI &
         NixOS &
         16 GB &
         512 GB SSD &
-        Intel Core i7-13620H; NVIDIA GeForce RTX 4060 (8 GB VRAM) \\
+        Intel Core i7-13620H &
+        NVIDIA GeForce RTX 4060 (8 GB) \\
+        MSI &
+        Ubuntu &
+        16 GB &
+        512 GB SSD &
+        Intel Core i7-13620H &
+        NVIDIA GeForce RTX 4060 (8 GB) \\
 
         Lenovo &
         Gentoo &
         12 GB &
         1 TB SSD &
-        Intel Core i5; integrated graphics (no dedicated GPU) \\
+        Intel Core i5 &
+        Integrated graphics \\
 
         Samsung &
         Linux Mint &
         16 GB &
-        512 GB NVMe SSD &
-        Intel Core i7-1360P; Intel Iris Xe Graphics (no dedicated GPU) \\
-        Intel Core i5; integrated graphics / no dedicated GPU \\
+        512 GB NVMe &
+        Intel Core i7-1360P &
+        Intel Iris Xe \\
 
         Thunderobot &
         Windows 11 Pro &
         32 GB &
         1 TB SSD &
-        Intel Core i9-13900HX; NVIDIA GeForce RTX 5060 (12 GB VRAM) \\
+        Intel Core i9-13900HX &
+        NVIDIA GeForce RTX 5060 (12 GB) \\
+
         \bottomrule
     \end{tabularx}
 \end{table}
+
