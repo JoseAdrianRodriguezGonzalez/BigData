@@ -1,31 +1,37 @@
-\begin{table}[ht]
+
+\begin{table}[htbp]
     \centering
-    \caption{System Classification Global results }
+    \caption{Overall Classification Performance Across Target Variables}
     \label{tab:global_classification_results}
+    \small
+    \setlength{\tabcolsep}{4pt}
     \begin{tabular}{lcccccc}
         \toprule
-        \textbf{Variable objetivo} &
+        \textbf{Target Variable} &
         \textbf{Macro-F1} &
         \textbf{Accuracy} &
-        \textbf{Macro-Precision} &
-        \textbf{Macro-Recall} &
-        \textbf{Aciertos} &
+        \textbf{Macro-Prec.} &
+        \textbf{Macro-Rec.} &
+        \textbf{Correct} &
         \textbf{Total} \\
         \midrule
-        Polarity (5 clases ordinales)
+
+        Polarity (5 ordinal classes)
         & 0.5475 & 0.7113 & 0.5479 & 0.5503 & 14,778 & 20,775 \\
 
-        Type (3 clases nominales)
+        Type (3 nominal classes)
         & 0.9589 & 0.9598 & 0.9599 & 0.9580 & 19,940 & 20,775 \\
 
         \midrule
-        \textbf{Promedio global}
+
+        \textbf{Overall Average}
         & \textbf{0.7532}
         & \textbf{0.8356}
         & \textbf{0.7539}
         & \textbf{0.7542}
         & \textbf{34,718}
         & \textbf{41,550} \\
+
         \bottomrule
     \end{tabular}
 \end{table}
