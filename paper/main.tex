@@ -52,10 +52,9 @@ he.valdesvelazquez,ea.ruizvazquez,ar.lopezhernandez\}@ugto.mx}}
 \maketitle              % typeset the header of the contribution
 %
 \begin{abstract}
-The abstract should briefly summarize the contents of the paper in
-150--250 words.
+Traditional definitions of Big Data predominantly rely on heuristic ``$V$'' frameworks, which lack quantitative rigor and fail to capture computational bottlenecks relative to available system resources. In this paper, we propose an operational, resource-relative definition formulated as $\operatorname{BigData} = f(D, W, H, C)$, where problem complexity is characterized through dimensionless ratios across memory ($R_M$), execution time ($R_T$), I/O throughput ($R_{IO}$), and ingestion velocity ($R_V$). We validate this formulation empirically across three progressively complex experimental benchmarks: (1) massive tabular dataset processing across diverse hardware configurations; (2) multi-class sentiment and domain text classification on the REST-MEX 2025 corpus ($N=208,051$); and (3) an agentic, ontology-driven Retrieval-Augmented Generation (RAG) system with Bayesian smoothing and QLoRA fine-tuning for Mexican tourist recommendation. Our findings show that computational boundaries dynamically shift according to workload and hardware constraints: while distributed memory management governs tabular processing, modern agentic LLM pipelines shift the critical bottleneck toward dedicated GPU accelerator memory (VRAM). This confirms that Big Data is not an intrinsic, static volume threshold, but rather a dynamic regime defined by resource saturation across computational architectures.
 
-\keywords{Big Data  \and AI \and Spark \and Definition}
+\keywords{Big Data Definition \and Operational Metrics \and Dimensionless Ratios \and REST-MEX 2025 \and Agentic RAG \and Hardware Saturation}
 \end{abstract}
 
 \section{Introduction}
@@ -343,36 +342,11 @@ Due to the big data problem, if it was needed to sampling the data at least that
 \subsection{Third challenge}
 For the third challenge, the metrics involved along the RAG system were Retrieval Precision that obtained $0.93\%$, and the human evaluation metric was Cronbach and Krippendorff alphas, and obtained $0.858$ and $0.717$ of its evaluation. The final model used for LLM was the fine tuned with the text extracted by the onthology. It required a long 9 hours in a NVIDIA rtx 5060 ti of 16 gb vram to be fine tuned and quantized into Q4\_K\_M. 
 \section{Conclusion}
+This work has introduced a quantitative, operational definition of Big Data formulated through dimensionless ratios ($\operatorname{BigData} = f(D, W, H, C)$), moving beyond static, volume-centric characterizations toward a resource-relative operational paradigm. By evaluating memory saturation ($R_M$), temporal feasibility ($R_T$), I/O bottlenecks ($R_{IO}$), and stream capacity ($R_V$), this formulation objectively demarcates standard data engineering from authentic Big Data regimes across heterogeneous computing environments.
 
-%
-%
+The empirical evaluation across three demanding experimental challenges rigorously validated this model. In tabular processing, memory and cache saturation dictated throughput thresholds, demonstrating that datasets exceeding physical RAM require partitioned processing engines. In NLP classification, high-throughput text representation exposed algorithmic scalability bottlenecks. Crucially, the third challenge---encompassing ontology-guided extraction, Bayesian-smoothed profiling, multi-backend vector retrieval (achieving a retrieval precision of $0.93$), and QLoRA fine-tuning for LLMs (achieving Cronbach's $\alpha = 0.858$ and Krippendorff's $\alpha = 0.717$)---demonstrated that the primary bottleneck in modern AI pipelines shifts decisively from system RAM to accelerator VRAM, where peak memory footprints and long quantization phases ($9$ hours on an NVIDIA RTX GPU) establish new computational barriers.
 
-%\begin{table}
-%\caption{Table captions should be placed above the
-%tables.}\label{tab1}
-%\begin{tabular}{|l|l|l|}
-%\hline
-%Heading level &  Example & Font size and style\\
-%\hline
-%Title (centered) &  {\Large\bfseries Lecture Notes} & 14 point, bold\\
-%1st-level heading &  {\large\bfseries 1 Introduction} & 12 point, bold\\
-%2nd-level heading & {\bfseries 2.1 Printing Area} & 10 point, bold\\
-%3rd-level heading & {\bfseries Run-in Heading in Bold.} Text follows & 10 point, bold\\
-%4th-level heading & {\itshape Lowest Level Heading.} Text follows & 10 point, italic\\
-%\hline
-%\end{tabular}
-%\end{table}
-%\begin{figure}
-%\includegraphics[width=\textwidth]{fig1.eps}
-%\caption{A figure caption is always placed below the illustration.
-%Please note that short captions are centered, while long ones are
-%justified by the macro package automatically.} \label{fig1}
-%\end{figure}
-
-%
-% the environments 'definition', 'lemma', 'proposition', 'corollary',
-% 'remark', and 'example' are defined in the LLNCS documentclass as well.
-%
+Consequently, modern Big Data engineering cannot treat computational resources as monolithic. System viability depends intrinsically on matching pipeline characteristics with targeted architectural capacity, spanning CPU parallelism, disk bandwidth, system RAM, and dedicated accelerator memory. Future work will extend this formalization to automated pipeline profiling, dynamic resource provisioning in hybrid cloud-edge topologies, and the integration of continuous inference constraints for real-time generative agents.
 
 %
 % ---- Bibliography ----
