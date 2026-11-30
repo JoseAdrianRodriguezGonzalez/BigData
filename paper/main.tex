@@ -52,7 +52,7 @@ he.valdesvelazquez,ea.ruizvazquez,ar.lopezhernandez\}@ugto.mx}}
 \maketitle              % typeset the header of the contribution
 %
 \begin{abstract}
-Traditional definitions of Big Data predominantly rely on heuristic ``$V$'' frameworks, which lack quantitative rigor and fail to capture computational bottlenecks relative to available system resources. In this paper, we propose an operational, resource-relative definition formulated as $\operatorname{BigData} = f(D, W, H, C)$, where problem complexity is characterized through dimensionless ratios across memory ($R_M$), execution time ($R_T$), I/O throughput ($R_{IO}$), and ingestion velocity ($R_V$). We validate this formulation empirically across three progressively complex experimental benchmarks: (1) massive tabular dataset processing across diverse hardware configurations; (2) multi-class sentiment and domain text classification on the REST-MEX 2025 corpus ($N=208,051$); and (3) an agentic, ontology-driven Retrieval-Augmented Generation (RAG) system with Bayesian smoothing and QLoRA fine-tuning for Mexican tourist recommendation. Our findings show that computational boundaries dynamically shift according to workload and hardware constraints: while distributed memory management governs tabular processing, modern agentic LLM pipelines shift the critical bottleneck toward dedicated GPU accelerator memory (VRAM). This confirms that Big Data is not an intrinsic, static volume threshold, but rather a dynamic regime defined by resource saturation across computational architectures.
+Traditional definitions of Big Data predominantly rely on heuristic ``$V$'' frameworks, which lack quantitative rigor and fail to capture computational bottlenecks relative to available system resources. In this paper, we propose an operational, resource-relative definition formulated as $\operatorname{BigData} = f(D, W, H, C)$, where problem complexity is characterized through dimensionless ratios across memory ($R_M$), execution time ($R_T$), I/O throughput ($R_{IO}$), and ingestion velocity ($R_V$). We examine this formulation empirically across three progressively complex experimental benchmarks: (1) massive tabular dataset processing across diverse hardware configurations; (2) multi-class sentiment and domain text classification on the REST-MEX 2025 corpus ($N=208,051$); and (3) an agentic, ontology-driven Retrieval-Augmented Generation (RAG) system with Bayesian smoothing and QLoRA fine-tuning for Mexican tourist recommendation. Our findings illustrate how computational boundaries dynamically shift according to workload and hardware constraints: while distributed memory management governs tabular processing, modern agentic LLM pipelines shift the critical bottleneck toward dedicated GPU accelerator memory (VRAM). This confirms that Big Data is not an intrinsic, static volume threshold, but rather a dynamic regime defined by resource saturation across computational architectures.
 
 \keywords{Big Data Definition \and Operational Metrics \and Dimensionless Ratios \and REST-MEX 2025 \and Agentic RAG \and Hardware Saturation}
 \end{abstract}
@@ -125,7 +125,7 @@ The restrictions under our model, defined as C, are the limitations set, for exa
 Where $\lambda$ is the input data ratio and $\mu$ is the processing capacity. With this defined, we can define the Big Data classification as 
 
 \begin{equation} 
-\Phi(W,H,C)=
+f(W,H,C)=
 \begin{cases}
 1 & R_M\leq1\land R_T\leq1\land R_{IO}\leq1\\
   & \land R_V\leq1\\
