@@ -17,7 +17,24 @@ from pipeline.paths import ARTIFACTS_DIR
 
 from backend.fallback.semantic_retriever import SemanticFallbackRetriever
 from backend.fallback.explanation_generator import FallbackExplanationGenerator
+#######animacion 
 
+from rich.console import Console
+from rich.status import Status
+
+console = Console()
+
+
+def run_with_status(message: str, function, *args, **kwargs):
+    """Ejecuta una función mostrando una animación de carga."""
+
+    with console.status(
+        f"[bold cyan]{message}[/bold cyan]",
+        spinner="dots",
+    ):
+        result = function(*args, **kwargs)
+
+    return result
 
 # ============================================================
 # CONFIGURACIÓN
@@ -101,14 +118,15 @@ def _run_fallback_query(
     individuales mediante Ollama cuando está disponible.
     """
 
-    print("\nEjecutando recuperación semántica con ML-02...")
 
     # --------------------------------------------------------
     # 1. Recuperación de destinos
     # --------------------------------------------------------
 
     try:
-        destinations = fallback_retriever.retrieve(
+        destinations = run_with_status(
+            "Recuperando y buscando..",
+            fallback_retriever.retrieve,
             query=query,
             top_k=5,
             evidence_per_destination=3,
@@ -132,14 +150,15 @@ def _run_fallback_query(
     explanations = {}
 
     if generate_explanations:
-        print("\nGenerando explicaciones con Ollama...")
 
         try:
             explanation_generator = FallbackExplanationGenerator(
                 model=os.getenv("OLLAMA_MODEL"),
             )
 
-            explanations = explanation_generator.explain(
+            explanations = run_with_status(
+                "Generando explicaciones con Ollama...",
+                explanation_generator.explain,
                 query=query,
                 destinations=destinations,
             )
